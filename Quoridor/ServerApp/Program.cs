@@ -26,7 +26,9 @@ namespace ServerApp
             {
                 while (MenuForm.started)
                 {
-                    Server server = new Server();
+                    var port=MenuForm.port;
+                    var players = MenuForm.players;
+                    Server server = new Server(players);
                        Console.WriteLine("acceptiong");
                     while (server.accepting)
                     {

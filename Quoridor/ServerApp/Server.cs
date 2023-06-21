@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using Quoridor;
 
 namespace ServerApp
 {
@@ -13,16 +14,20 @@ namespace ServerApp
 
         private readonly TcpListener server;
         private readonly Thread listenThread;
-        private  Dictionary<string, TcpClient> connectedClients = new Dictionary<string, TcpClient>();
+        private Dictionary<string, TcpClient> connectedClients = new Dictionary<string, TcpClient>();
         private int i;
         private List<string> clientIds = new();
         private string? currentTurnClientId = null;
+        private int players;
+        private bool gameStart = false;
+        Game game = new Game(9);
 
         public bool accepting { get; private set; }
 
-        public Server(int port = 1234)
+        public Server(int players = 2, int port = 1234)
         {
-            Console.WriteLine("Starting server...");
+            Console.WriteLine($"Starting server on port {port} for {players} players...");
+            this.players = players;
 
             server = new TcpListener(IPAddress.Parse("127.0.0.1"), port);
 
@@ -45,14 +50,30 @@ namespace ServerApp
 
             while (true)
             {
-                TcpClient client = server.AcceptTcpClient();
-                Console.WriteLine("Accepted new client.");
+                //if (!gameStart && players == connectedClients.Count - 1)
+                //{
+                //    gameStart = true;
+                //    BroadcastGameState("start");
+                //}
 
-                Thread clientThread = new Thread(new ParameterizedThreadStart(HandleClientComm));
-                clientThread.Start(client);
+                //if (connectedClients.Count < players)
+                //{
+                    TcpClient client = server.AcceptTcpClient();
+                    Console.WriteLine("Accepted new client.");
+
+                    Thread clientThread = new Thread(new ParameterizedThreadStart(HandleClientComm));
+                    clientThread.Start(client);
+               // }
+                //else
+                //{
+                //    Console.WriteLine("Maximum number of clients reached. Cannot accept more connections.");
+                //    Thread.Sleep(1000); // sleep for a while to reduce CPU usage
+                //}
+
+
             }
         }
-        private  void HandleClientComm(object client)
+        private void HandleClientComm(object client)
         {
             TcpClient tcpClient = (TcpClient)client;
             NetworkStream clientStream = tcpClient.GetStream();
@@ -90,15 +111,18 @@ namespace ServerApp
                     break;
                 }
 
-                Console.WriteLine($"Received message from client {clientId}: " + encoder.GetString(message, 0, bytesRead));
 
+                Console.WriteLine($"Received message from client {clientId}: " + encoder.GetString(message, 0, bytesRead));
+               
                 if (clientId == clientIds[i]) // Check if it's the client's turn
                 {
                     //Handle the move here and broadcast the updated game state to all clients
                     BroadcastGameState(encoder.GetString(message, 0, bytesRead));
                     i++;
-                    
+                    i = i % players;
+
                 }
+
                 else
                 {
                     Console.WriteLine($"It's not client {clientId}'s turn.");
@@ -106,6 +130,7 @@ namespace ServerApp
             }
 
             tcpClient.Close();
+            
             connectedClients.Remove(clientId);
             Console.WriteLine($"Client {clientId} disconnected.");
         }
@@ -118,9 +143,10 @@ namespace ServerApp
                 clientStream.Write(message, 0, message.Length);
             }
         }
+
     }
 }
 
 
-    
+
 

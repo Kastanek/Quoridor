@@ -14,21 +14,33 @@ namespace QuoridorGUI
         private TcpClient client;
         private NetworkStream stream;
         private string clientId;
+        private Panel gamePanel;
+        public static int port;
+        public static int players { get; set; }
         public static bool started { get; set; }
         public MenuForm()
         {
+            WindowState = FormWindowState.Maximized;
+
+            // Set the client size to match the working area of the screen
+            Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
+            ClientSize = new Size(workingArea.Width, workingArea.Height);
             started = false;
             InitializeComponent();
+            gamePanel = createPanel(600);
+            createGameBoard(9, gamePanel);
             SwitchPanel(MenuPanel);
             clientId = Guid.NewGuid().ToString();
+
 
         }
 
         private void StartButton_Click(object sender, EventArgs e)
 
         {
-            started = true;
-            new GameForm().Show();
+            SwitchPanel(startPanel);
+            //started = true;
+            //new GameForm().Show();
 
         }
 
@@ -49,7 +61,7 @@ namespace QuoridorGUI
         }
         private void SwitchPanel(Panel panelToShow)
         {
-            // Hide all panels
+            
             foreach (Control control in Controls)
             {
                 if (control is Panel panel)
@@ -62,10 +74,11 @@ namespace QuoridorGUI
 
         private void startServer_Click(object sender, EventArgs e)
         {
-            //Server server = new Server();
-            //server.Start();
-            GameForm game = new GameForm();
-            game.Show();
+            port = (int)numericUpDown1.Value;
+            players = (int)numericUpDown2.Value;
+            started = true;
+
+
 
         }
 
@@ -93,7 +106,7 @@ namespace QuoridorGUI
                 Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
                 serverListenThread.Start();
             }
-            catch (Exception e)
+            catch (IOException e)
             {
                 MessageBox.Show("Could not connect to server: " + e.Message);
             }
@@ -109,6 +122,7 @@ namespace QuoridorGUI
         private void sender_Click(object sender, EventArgs e)
         {
             SendMoveToServer(input.Text);
+           // SwitchPanel(startPanel);
         }
         private void SendClientIdToServer()
         {
@@ -130,15 +144,28 @@ namespace QuoridorGUI
                 if (!string.IsNullOrEmpty(serverMessage))
                 {
                     Console.WriteLine("Received update from server: " + serverMessage);
-                    
-                     this.Invoke((MethodInvoker)delegate
-                     {
-                         input.Text = serverMessage;
-                     });
+                    if (serverMessage == "start")
+                    {
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            SwitchPanel(gamePanel);
+                        });
+                    }
+                    else
+                    {
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            var a = serverMessage.Split(',');
+                            var x = int.Parse(a[0]);
+                            var y = int.Parse(a[1]);
+                            borders[x, y, 0].BackColor = Color.SaddleBrown;
+                        });
+                    }
                 }
 
 
             }
+
         }
     }
 }

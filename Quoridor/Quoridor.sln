@@ -7,9 +7,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuoridorGUI", "QuoridorGUI\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quoridor", "Quoridor\Quoridor.csproj", "{E202D9D1-B950-4C73-8E99-4EA7826E501D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServerApp", "ServerApp\ServerApp.csproj", "{87043902-94D2-41E3-B904-95F972AF19F4}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client", "Client\Client.csproj", "{1C0E87BC-2F20-4CC6-9CB9-784BAA0239C2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServerApp", "ServerApp\ServerApp.csproj", "{87043902-94D2-41E3-B904-95F972AF19F4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -29,10 +27,6 @@ Global
 		{87043902-94D2-41E3-B904-95F972AF19F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{87043902-94D2-41E3-B904-95F972AF19F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{87043902-94D2-41E3-B904-95F972AF19F4}.Release|Any CPU.Build.0 = Release|Any CPU
-		{1C0E87BC-2F20-4CC6-9CB9-784BAA0239C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{1C0E87BC-2F20-4CC6-9CB9-784BAA0239C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{1C0E87BC-2F20-4CC6-9CB9-784BAA0239C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{1C0E87BC-2F20-4CC6-9CB9-784BAA0239C2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

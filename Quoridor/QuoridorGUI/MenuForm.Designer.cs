@@ -34,18 +34,20 @@
             sender = new Button();
             input = new TextBox();
             startPanel = new Panel();
+            numericUpDown2 = new NumericUpDown();
             textBox1 = new TextBox();
             startServer = new Button();
             numericUpDown1 = new NumericUpDown();
             ExitButton = new Button();
             MenuPanel.SuspendLayout();
             startPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)numericUpDown2).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
             SuspendLayout();
             // 
             // StartButton
             // 
-            StartButton.Location = new Point(88, 469);
+            StartButton.Location = new Point(100, 469);
             StartButton.Margin = new Padding(3, 4, 3, 4);
             StartButton.Name = "StartButton";
             StartButton.Size = new Size(190, 92);
@@ -71,7 +73,7 @@
             MenuPanel.Controls.Add(input);
             MenuPanel.Controls.Add(StartButton);
             MenuPanel.Controls.Add(JoinButton);
-            MenuPanel.Location = new Point(130, 113);
+            MenuPanel.Location = new Point(127, 99);
             MenuPanel.Margin = new Padding(3, 4, 3, 4);
             MenuPanel.Name = "MenuPanel";
             MenuPanel.Size = new Size(1127, 604);
@@ -97,6 +99,7 @@
             // 
             // startPanel
             // 
+            startPanel.Controls.Add(numericUpDown2);
             startPanel.Controls.Add(textBox1);
             startPanel.Controls.Add(startServer);
             startPanel.Controls.Add(numericUpDown1);
@@ -106,6 +109,16 @@
             startPanel.Size = new Size(1127, 604);
             startPanel.TabIndex = 3;
             startPanel.Visible = false;
+            // 
+            // numericUpDown2
+            // 
+            numericUpDown2.Location = new Point(407, 307);
+            numericUpDown2.Maximum = new decimal(new int[] { 4, 0, 0, 0 });
+            numericUpDown2.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
+            numericUpDown2.Name = "numericUpDown2";
+            numericUpDown2.Size = new Size(190, 27);
+            numericUpDown2.TabIndex = 5;
+            numericUpDown2.Value = new decimal(new int[] { 2, 0, 0, 0 });
             // 
             // textBox1
             // 
@@ -129,7 +142,7 @@
             // 
             // numericUpDown1
             // 
-            numericUpDown1.Location = new Point(406, 319);
+            numericUpDown1.Location = new Point(406, 257);
             numericUpDown1.Margin = new Padding(3, 4, 3, 4);
             numericUpDown1.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
             numericUpDown1.Name = "numericUpDown1";
@@ -154,8 +167,8 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1317, 824);
-            Controls.Add(MenuPanel);
             Controls.Add(startPanel);
+            Controls.Add(MenuPanel);
             Controls.Add(ExitButton);
             Margin = new Padding(3, 4, 3, 4);
             Name = "MenuForm";
@@ -164,6 +177,7 @@
             MenuPanel.PerformLayout();
             startPanel.ResumeLayout(false);
             startPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)numericUpDown2).EndInit();
             ((System.ComponentModel.ISupportInitialize)numericUpDown1).EndInit();
             ResumeLayout(false);
         }
@@ -180,5 +194,6 @@
         private TextBox textBox1;
         private TextBox input;
         private Button sender;
+        private NumericUpDown numericUpDown2;
     }
 }
