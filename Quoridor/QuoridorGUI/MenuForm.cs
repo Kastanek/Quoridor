@@ -5,6 +5,8 @@ using System.Windows.Forms;
 using System.Drawing;
 using System.Diagnostics;
 using System.IO;
+using Quoridor;
+using System.Text.Json;
 
 namespace QuoridorGUI
 {
@@ -77,6 +79,7 @@ namespace QuoridorGUI
             port = (int)numericUpDown1.Value;
             players = (int)numericUpDown2.Value;
             started = true;
+            ConnectToServer();
 
 
 
@@ -118,6 +121,18 @@ namespace QuoridorGUI
             stream.Write(bytes, 0, bytes.Length);
             Console.WriteLine("Sent move to server: " + move);
         }
+        private void SendMoveToServer(Move move)
+        {
+            if (client != null)
+            {
+                if (client.Connected)
+                {
+                    string jsonMove = JsonSerializer.Serialize(move);
+                    byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
+                    stream.Write(buffer, 0, buffer.Length);
+                }
+            }
+        }
 
         private void sender_Click(object sender, EventArgs e)
         {
@@ -155,10 +170,16 @@ namespace QuoridorGUI
                     {
                         this.Invoke((MethodInvoker)delegate
                         {
-                            var a = serverMessage.Split(',');
-                            var x = int.Parse(a[0]);
-                            var y = int.Parse(a[1]);
-                            borders[x, y, 0].BackColor = Color.SaddleBrown;
+                            Move move = JsonSerializer.Deserialize<Move>(serverMessage);
+                            var btn =  borders[move.X, move.Y, move.horizontal?0:1];
+                            btn.BackColor = Color.SaddleBrown;
+                            var info = (ButtonInfo)btn.Tag;
+                            info.used = true;
+                            btn.Tag = info;
+                            DisableUnavailabvleButtons(btn);
+                            btn.BringToFront();
+                            btn.Enabled = false;
+
                         });
                     }
                 }
@@ -167,5 +188,8 @@ namespace QuoridorGUI
             }
 
         }
+
+
+      
     }
 }

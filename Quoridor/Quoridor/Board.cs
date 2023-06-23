@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Quoridor
 {
-    internal class Board
+   public class Board
     {
         private GameEntity[,] board;
 
@@ -39,6 +39,10 @@ namespace Quoridor
                 Console.WriteLine();
             }
 
+        }
+        public int size()
+        {
+            return board.GetLength(0);
         }
     }
 }

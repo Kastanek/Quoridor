@@ -6,6 +6,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using Quoridor;
+using System.Text.Json;
 
 namespace ServerApp
 {
@@ -20,7 +21,7 @@ namespace ServerApp
         private string? currentTurnClientId = null;
         private int players;
         private bool gameStart = false;
-        Game game = new Game(9);
+        private Game game = new Game(9);
 
         public bool accepting { get; private set; }
 
@@ -76,12 +77,12 @@ namespace ServerApp
         {
             while (!gameStart)
             {
-                if (!gameStart && players == connectedClients.Count - 1)
+                if (!gameStart && players == connectedClients.Count)
                 {
                     BroadcastGameState("start");
                     gameStart = true;
                 }
-                Console.WriteLine($"{players},   {connectedClients.Count}");
+                //Console.WriteLine($"{players},   {connectedClients.Count}");
             }
         }
         private void HandleClientComm(object client)
@@ -122,8 +123,9 @@ namespace ServerApp
                     break;
                 }
 
-
-                Console.WriteLine($"Received message from client {clientId}: " + encoder.GetString(message, 0, bytesRead));
+                string receivedMessage = encoder.GetString(message, 0, bytesRead);
+                Move move = JsonSerializer.Deserialize<Move>(receivedMessage);
+                Console.WriteLine($"Received message from client {clientId}: " + move);
                
                 if (clientId == clientIds[i]) // Check if it's the client's turn
                 {
@@ -145,9 +147,22 @@ namespace ServerApp
             connectedClients.Remove(clientId);
             Console.WriteLine($"Client {clientId} disconnected.");
         }
+        private void BroadcastGameState(Move move)
+        {
+            string gameState = JsonSerializer.Serialize(move);
+            byte[] message = ASCIIEncoding.ASCII.GetBytes(gameState);
+
+            foreach (var client in connectedClients.Values)
+            {
+                NetworkStream clientStream = client.GetStream();
+                clientStream.Write(message, 0, message.Length);
+            }
+        }
         private void BroadcastGameState(string gameState)
         {
+           
             byte[] message = ASCIIEncoding.ASCII.GetBytes(gameState);
+
             foreach (var client in connectedClients.Values)
             {
                 NetworkStream clientStream = client.GetStream();

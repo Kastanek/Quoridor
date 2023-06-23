@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Quoridor;
 
 namespace QuoridorGUI
 {
@@ -41,7 +42,8 @@ namespace QuoridorGUI
             btn.Enabled = false;
             int x = info.x;
             int y = info.y;
-            SendMoveToServer($"{x},{y}");
+            bool orientation = info.orientation;
+            SendMoveToServer(new Move(true,x,y,orientation));
 
 
         }

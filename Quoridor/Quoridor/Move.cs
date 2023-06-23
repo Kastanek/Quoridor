@@ -7,8 +7,9 @@ using System.Threading.Tasks;
 
 namespace Quoridor
 {
-    public class Move
+    public class Moves
     {
+      
         static bool IsValid(Player player, int x, int y, Board board)
         {
 
@@ -27,6 +28,26 @@ namespace Quoridor
             }
             if (Math.Abs(player.Y - y) > 1) return false;
             return true;
+        }
+    }
+    public class Move
+    {
+        public bool isWall { get; set; }
+        public int X { get; init; }
+        public int Y { get; init; }
+        public bool horizontal { get; set; }
+
+        public Move(bool isWall, int x, int y, bool horizontal)
+        {
+            this.isWall = isWall;
+            X = x;
+            Y = y;
+            this.horizontal = horizontal;
+        }
+
+        public override string ToString()
+        {
+            return $"{isWall}, {X}, {Y},{horizontal}";
         }
     }
 }
