@@ -47,23 +47,22 @@ namespace ServerApp
         private void ListenForClients()
         {
             server.Start();
+            Thread gameStartThread=new Thread(gameStartEvent); 
+            gameStartThread.Start();
 
             while (true)
-            {
-                //if (!gameStart && players == connectedClients.Count - 1)
-                //{
-                //    gameStart = true;
-                //    BroadcastGameState("start");
-                //}
 
+            {
                 //if (connectedClients.Count < players)
                 //{
-                    TcpClient client = server.AcceptTcpClient();
-                    Console.WriteLine("Accepted new client.");
+                TcpClient client = server.AcceptTcpClient();
+                Console.WriteLine("Accepted new client.");
 
-                    Thread clientThread = new Thread(new ParameterizedThreadStart(HandleClientComm));
-                    clientThread.Start(client);
-               // }
+                Thread clientThread = new Thread(new ParameterizedThreadStart(HandleClientComm));
+                clientThread.Start(client);
+                Console.WriteLine($"{players},  {connectedClients.Count}");
+
+                // }
                 //else
                 //{
                 //    Console.WriteLine("Maximum number of clients reached. Cannot accept more connections.");
@@ -71,6 +70,18 @@ namespace ServerApp
                 //}
 
 
+            }
+        }
+        private void gameStartEvent()
+        {
+            while (!gameStart)
+            {
+                if (!gameStart && players == connectedClients.Count - 1)
+                {
+                    BroadcastGameState("start");
+                    gameStart = true;
+                }
+                Console.WriteLine($"{players},   {connectedClients.Count}");
             }
         }
         private void HandleClientComm(object client)
