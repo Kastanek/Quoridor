@@ -88,7 +88,6 @@
             sender.TabIndex = 4;
             sender.Text = "send";
             sender.UseVisualStyleBackColor = true;
-            sender.Click += sender_Click;
             // 
             // input
             // 

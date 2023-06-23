@@ -7,12 +7,12 @@ using Quoridor;
 
 namespace QuoridorGUI
 {
-    public partial class MenuForm : Form
+    public partial class Client : Form
     {
         private ImageList imageList;
         private Button[,,] borders;
-        private Button[,] board;
-       
+        private GameButton[,] board;
+
         private void button3_MouseEnter(object sender, EventArgs e)
         {
             var btn = (Button)sender;
@@ -33,23 +33,38 @@ namespace QuoridorGUI
         private void button3_Click(object sender, EventArgs e)
         {
             var btn = (Button)sender;
-            btn.BackColor = Color.SaddleBrown;
+            // btn.BackColor = Color.SaddleBrown;
             var info = (ButtonInfo)btn.Tag;
-            info.used = true;
-            btn.Tag = info;
-            DisableUnavailabvleButtons(btn);
-            btn.BringToFront();
-            btn.Enabled = false;
+            //info.used = true;
+            //btn.Tag = info;
+            //DisableUnavailabvleButtons(btn);
+            //btn.BringToFront();
+            //btn.Enabled = false;
             int x = info.x;
             int y = info.y;
             bool orientation = info.orientation;
-            SendMoveToServer(new Move(true,x,y,orientation));
+            SendMoveToServer(new Move(true, x, y, orientation));
 
 
         }
+        private void move_Click(object sender, EventArgs e)
+        {
+            var btn = (Button)sender;
+            // btn.BackColor = Color.SaddleBrown;
+            var info = (ButtonInfo)btn.Tag;
+            //info.used = true;
+            //btn.Tag = info;
+            //DisableUnavailabvleButtons(btn);
+            //btn.BringToFront();
+            //btn.Enabled = false;
+            int x = info.x;
+            int y = info.y;
+
+            SendMoveToServer(new Move(false, x, y, false));
+        }
         private void createGameBoard(int size, Panel gamePanel)
         {
-            board = new Button[size, size];
+            board = new GameButton[size, size];
 
             this.Text = $"{gamePanel.Width},{gamePanel.Height}";
             int width = gamePanel.Width / (size + size / 2);
@@ -60,12 +75,21 @@ namespace QuoridorGUI
 
                 for (int j = 0; j < size; j++)
                 {
-                    var button = new Button();
+                  
+                   
+                   var button = new GameButton();
+                    
+                    button.Click += move_Click;
                     button.Width = width;
                     button.Height = height;
                     button.Left = i * width + i * width / 2;
                     button.Top = j * height + j * height / 2;
                     button.BackColor = Color.DarkGray;
+                    button.Tag = new ButtonInfo
+                    {
+                        x = j,
+                        y = i,
+                    };
 
                     // button.Text = $"button {width}, {height}";
                     gamePanel.Controls.Add(button);
@@ -75,6 +99,9 @@ namespace QuoridorGUI
 
 
             }
+            //gamePanel.Controls.Add(black);
+            // board[0, 4] = black;
+            // board[8, 4] = khaki;
 
             //create horizontal borders
             borders = new Button[size, size, 2];
