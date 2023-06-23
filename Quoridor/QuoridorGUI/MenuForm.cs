@@ -39,9 +39,7 @@ namespace QuoridorGUI
 
         private void JoinButton_Click(object sender, EventArgs e)
         {
-            var client = new Client();
-            client.Show();
-            this.Hide();
+            SwitchPanel(join);
 
         }
 
@@ -72,9 +70,7 @@ namespace QuoridorGUI
             port = (int)numericUpDown1.Value;
             players = (int)numericUpDown2.Value;
             started = true;
-            var client = new Client();
-            client.Show();
-            this.Hide();
+            SwitchPanel(join);
 
         }
 
@@ -91,5 +87,23 @@ namespace QuoridorGUI
             }
         }
 
+        private void changeColorButton_Click(object sender, EventArgs e)
+        {
+            var cd = new ColorDialog();
+            cd.SolidColorOnly = true;
+            cd.AllowFullOpen = true;
+            cd.FullOpen = true;
+            if (cd.ShowDialog() == DialogResult.OK)
+            {
+                colorPickPanel.BackColor = cd.Color;
+            }
+        }
+
+        private void joinGame_Click(object sender, EventArgs e)
+        {
+            var client = new Client(nameLabel.Text, colorPickPanel.BackColor);
+            client.Show();
+            this.Hide();
+        }
     }
 }

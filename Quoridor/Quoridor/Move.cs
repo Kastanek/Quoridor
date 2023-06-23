@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
@@ -36,13 +37,15 @@ namespace Quoridor
         public int X { get; init; }
         public int Y { get; init; }
         public bool horizontal { get; set; }
+        public int color { get; set; }
 
-        public Move(bool isWall, int x, int y, bool horizontal)
+        public Move(bool isWall, int x, int y, bool horizontal,int color)
         {
             this.isWall = isWall;
             X = x;
             Y = y;
             this.horizontal = horizontal;
+            this.color=color;
         }
 
         public override string ToString()

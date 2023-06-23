@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Quoridor;
 using System.Text.Json;
+using System.Drawing;
 
 namespace ServerApp
 {
@@ -22,6 +23,9 @@ namespace ServerApp
         private int players;
         private bool gameStart = false;
         private Game game = new Game(9);
+        private  Dictionary<string, Color> colors = new Dictionary<string, Color>();
+
+
 
         public bool accepting { get; private set; }
 

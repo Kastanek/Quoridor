@@ -1,0 +1,176 @@
+﻿using System.Net.Sockets;
+using System.Net;
+using System.Text;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Diagnostics;
+using System.IO;
+using Quoridor;
+using System.Text.Json;
+
+namespace QuoridorGUI
+{
+    public partial class Client : Form
+    {
+
+        private TcpClient client;
+        private NetworkStream stream;
+        private string clientId;
+        private Panel gamePanel;
+        private Color playerColor;
+        private string name;
+        private Point prev = new Point(2, 6);
+        public Client(string name, Color color)
+        {
+            //WindowState = FormWindowState.Maximized;
+            this.name = name;
+
+            // Set the client size to match the working area of the screen
+            //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
+            //ClientSize = new Size(workingArea.Width, workingArea.Height);
+            InitializeComponent();
+            gamePanel = createPanel(600);
+            createGameBoard(9, gamePanel);
+
+            clientId = Guid.NewGuid().ToString();
+            ConnectToServer();
+            SwitchPanel(waiting);
+            this.playerColor = color;
+
+        }
+
+
+
+
+
+        private void SwitchPanel(Panel panelToShow)
+        {
+
+            foreach (Control control in Controls)
+            {
+                if (control is Panel panel)
+                    panel.Visible = false;
+            }
+
+            // Show the desired panel
+            panelToShow.Visible = true;
+        }
+
+
+        private void ConnectToServer()
+        {
+            try
+            {
+                client = new TcpClient("localhost", 1234);
+                stream = client.GetStream();
+                SendClientIdToServer();
+                Console.WriteLine("Connected to server.");
+
+                Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
+                serverListenThread.Start();
+            }
+            catch (IOException e)
+            {
+                MessageBox.Show("Could not connect to server: " + e.Message);
+            }
+        }
+
+        private void SendMoveToServer(string move)
+        {
+            byte[] bytes = Encoding.ASCII.GetBytes(move);
+            stream.Write(bytes, 0, bytes.Length);
+            Console.WriteLine("Sent move to server: " + move);
+        }
+        private void SendMoveToServer(Move move)
+        {
+            if (client != null)
+            {
+                if (client.Connected)
+                {
+                    string jsonMove = JsonSerializer.Serialize(move);
+                    byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
+                    stream.Write(buffer, 0, buffer.Length);
+                }
+            }
+        }
+
+        private void SendClientIdToServer()
+        {
+            byte[] bytes = Encoding.ASCII.GetBytes(clientId);
+            stream.Write(bytes, 0, bytes.Length);
+            Console.WriteLine("Sent client ID to server: " + clientId);
+        }
+
+        private void ListenForServerUpdates()
+        {
+            byte[] message = new byte[4096];
+            int bytesRead;
+
+            while (true)
+            {
+                bytesRead = stream.Read(message, 0, 4096);
+                string serverMessage = Encoding.ASCII.GetString(message, 0, bytesRead);
+
+                if (!string.IsNullOrEmpty(serverMessage))
+                {
+                    Console.WriteLine("Received update from server: " + serverMessage);
+                    if (serverMessage == "start")
+                    {
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            SwitchPanel(gamePanel);
+                        });
+                    }
+                    else
+                    {
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            Move move = JsonSerializer.Deserialize<Move>(serverMessage);
+                          
+                            if (move.isWall)
+                            {
+                                var btn = borders[move.X, move.Y, move.horizontal ? 0 : 1];
+                                btn.BackColor = Color.SaddleBrown;
+                                var info = (ButtonInfo)btn.Tag;
+                                info.used = true;
+                                btn.Tag = info;
+                                DisableUnavailabvleButtons(btn);
+                                btn.BringToFront();
+                                btn.Enabled = false;
+                            }
+                            else
+                            {
+                                board[move.X, move.Y].DrawCircle(Color.FromArgb(move.color));
+
+                                //wow
+                                if (move.color == playerColor.ToArgb())
+                                {
+                                    board[prev.X, prev.Y].ClearCircle();
+                                    prev.X = move.X;
+                                    prev.Y = move.Y;
+                                }
+                            }
+
+                        });
+                    }
+                }
+
+
+            }
+
+        }
+
+        private void exitButton_Click_1(object sender, EventArgs e)
+        {
+            var result = MessageBox.Show("Are you sure to exit the game?", "Exit", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+            {
+                //client.Dispose();
+                Application.Exit();
+            }
+        }
+
+
+
+    }
+}

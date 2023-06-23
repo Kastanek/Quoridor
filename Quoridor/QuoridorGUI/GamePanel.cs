@@ -43,7 +43,8 @@ namespace QuoridorGUI
             int x = info.x;
             int y = info.y;
             bool orientation = info.orientation;
-            SendMoveToServer(new Move(true, x, y, orientation));
+            
+            SendMoveToServer(new Move(true, x, y, orientation,playerColor.ToArgb()));
 
 
         }
@@ -59,8 +60,8 @@ namespace QuoridorGUI
             //btn.Enabled = false;
             int x = info.x;
             int y = info.y;
-
-            SendMoveToServer(new Move(false, x, y, false));
+            var xxx = playerColor;
+            SendMoveToServer(new Move(false, x, y, false,playerColor.ToArgb()));
         }
         private void createGameBoard(int size, Panel gamePanel)
         {
@@ -99,9 +100,8 @@ namespace QuoridorGUI
 
 
             }
-            //gamePanel.Controls.Add(black);
-            // board[0, 4] = black;
-            // board[8, 4] = khaki;
+           
+           
 
             //create horizontal borders
             borders = new Button[size, size, 2];
