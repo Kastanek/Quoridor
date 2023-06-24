@@ -8,6 +8,9 @@ using System.Threading.Tasks;
 using Quoridor;
 using System.Text.Json;
 using System.Drawing;
+using System.Drawing.Printing;
+using System.IO;
+using Newtonsoft.Json;
 
 namespace ServerApp
 {
@@ -31,6 +34,7 @@ namespace ServerApp
 
         public Server(int players = 2, int port = 1234)
         {
+            game.Print();
             Console.WriteLine($"Starting server on port {port} for {players} players...");
             this.players = players;
 
@@ -127,14 +131,28 @@ namespace ServerApp
                     break;
                 }
 
-                string receivedMessage = encoder.GetString(message, 0, bytesRead);
-                Move move = JsonSerializer.Deserialize<Move>(receivedMessage);
-                Console.WriteLine($"Received message from client {clientId}: " + move);
+               
                
                 if (clientId == clientIds[i]) // Check if it's the client's turn
                 {
+                    string receivedMessage = encoder.GetString(message, 0, bytesRead);
+                    Move move = JsonConvert.DeserializeObject<Move>(receivedMessage);
+
+                    // This is where your game logic would go to apply the move and update the game state.
+                    // For example, you might have something like:
+                    //game.ApplyMove(move);
+
+                    // Serialize the updated game state and send it to all clients
+                    Wall wall = new Wall();
+                    wall.Start=new Point(move.X, move.Y);
+                    wall.Orientation = WallOrientation.HORIZONTAL;
+                    game.board[move.X*2+1, move.Y*2]= wall;
+                    game.board[move.X * 2 + 1,move.Y*2+1] = wall;
+                    Console.WriteLine();
+                    game.Print();
+                    BroadcastGameState(game.board);
                     //Handle the move here and broadcast the updated game state to all clients
-                    BroadcastGameState(encoder.GetString(message, 0, bytesRead));
+
                     i++;
                     i = i % players;
 
@@ -151,10 +169,22 @@ namespace ServerApp
             connectedClients.Remove(clientId);
             Console.WriteLine($"Client {clientId} disconnected.");
         }
-        private void BroadcastGameState(Move move)
+        //private void BroadcastGameState(Move move)
+        //{
+        //    string gameState = JsonConvert.SerializeObject(move);
+        //    byte[] message = ASCIIEncoding.ASCII.GetBytes(gameState);
+
+        //    foreach (var client in connectedClients.Values)
+        //    {
+        //        NetworkStream clientStream = client.GetStream();
+        //        clientStream.Write(message, 0, message.Length);
+        //    }
+        //}
+        private void BroadcastGameState(Board board)
         {
-            string gameState = JsonSerializer.Serialize(move);
-            byte[] message = ASCIIEncoding.ASCII.GetBytes(gameState);
+            string gameState = JsonConvert.SerializeObject(board.board,settings);
+           // Console.WriteLine(gameState);
+            byte[] message = Encoding.ASCII.GetBytes(gameState);
 
             foreach (var client in connectedClients.Values)
             {
@@ -165,7 +195,7 @@ namespace ServerApp
         private void BroadcastGameState(string gameState)
         {
            
-            byte[] message = ASCIIEncoding.ASCII.GetBytes(gameState);
+            byte[] message = Encoding.ASCII.GetBytes(gameState);
 
             foreach (var client in connectedClients.Values)
             {
@@ -173,6 +203,10 @@ namespace ServerApp
                 clientStream.Write(message, 0, message.Length);
             }
         }
+        private static readonly JsonSerializerSettings settings = new JsonSerializerSettings
+        {
+            TypeNameHandling = TypeNameHandling.Auto
+        };
 
     }
 }

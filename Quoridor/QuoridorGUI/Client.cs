@@ -6,7 +6,7 @@ using System.Drawing;
 using System.Diagnostics;
 using System.IO;
 using Quoridor;
-using System.Text.Json;
+using Newtonsoft.Json;
 
 namespace QuoridorGUI
 {
@@ -87,7 +87,7 @@ namespace QuoridorGUI
             {
                 if (client.Connected)
                 {
-                    string jsonMove = JsonSerializer.Serialize(move);
+                    string jsonMove = JsonConvert.SerializeObject(move);
                     byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
                     stream.Write(buffer, 0, buffer.Length);
                 }
@@ -103,12 +103,12 @@ namespace QuoridorGUI
 
         private void ListenForServerUpdates()
         {
-            byte[] message = new byte[4096];
+            byte[] message = new byte[16384];
             int bytesRead;
 
             while (true)
             {
-                bytesRead = stream.Read(message, 0, 4096);
+                bytesRead = stream.Read(message, 0, 16384);
                 string serverMessage = Encoding.ASCII.GetString(message, 0, bytesRead);
 
                 if (!string.IsNullOrEmpty(serverMessage))
@@ -125,29 +125,42 @@ namespace QuoridorGUI
                     {
                         this.Invoke((MethodInvoker)delegate
                         {
-                            Move move = JsonSerializer.Deserialize<Move>(serverMessage);
-                          
-                            if (move.isWall)
-                            {
-                                var btn = borders[move.X, move.Y, move.horizontal ? 0 : 1];
-                                btn.BackColor = Color.SaddleBrown;
-                                var info = (ButtonInfo)btn.Tag;
-                                info.used = true;
-                                btn.Tag = info;
-                                DisableUnavailabvleButtons(btn);
-                                btn.BringToFront();
-                                btn.Enabled = false;
-                            }
-                            else
-                            {
-                                board[move.X, move.Y].DrawCircle(Color.FromArgb(move.color));
+                            var board = JsonConvert.DeserializeObject<GameEntity[,]>(serverMessage,settings);
+                            board.GetLength(0);
 
-                                //wow
-                                if (move.color == playerColor.ToArgb())
+                            //if (move.isWall)
+                            //{
+                            //    var btn = borders[move.X, move.Y, move.horizontal ? 0 : 1];
+                            //    btn.BackColor = Color.SaddleBrown;
+                            //    var info = (ButtonInfo)btn.Tag;
+                            //    info.used = true;
+                            //    btn.Tag = info;
+                            //    DisableUnavailabvleButtons(btn);
+                            //    btn.BringToFront();
+                            //    btn.Enabled = false;
+                            //}
+                            //else
+                            //{
+                            //    board[move.X, move.Y].DrawCircle(Color.FromArgb(move.color));
+
+                            //}
+                            for (int i = 0; i < board.GetLength(0); i++)
+                            {
+                                for (int j = 0; j < board.GetLength(1); j++)
                                 {
-                                    board[prev.X, prev.Y].ClearCircle();
-                                    prev.X = move.X;
-                                    prev.Y = move.Y;
+                                    if (board[i, j] is Wall)
+                                    {
+                                        var wall = board[i, j] as Wall;
+                                        var btn = borders[wall.Start.X, wall.Start.Y, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
+                                        btn.BackColor = Color.SaddleBrown;
+                                        var info = (ButtonInfo)btn.Tag;
+                                        info.used = true;
+                                        btn.Tag = info;
+                                        DisableUnavailabvleButtons(btn);
+                                        btn.BringToFront();
+                                        btn.Enabled = false;
+                                    }
+                                    //else if (board[i, j] is )
                                 }
                             }
 
@@ -169,6 +182,11 @@ namespace QuoridorGUI
                 Application.Exit();
             }
         }
+        private static readonly JsonSerializerSettings settings = new JsonSerializerSettings
+        {
+            TypeNameHandling = TypeNameHandling.Auto
+        };
+
 
 
 

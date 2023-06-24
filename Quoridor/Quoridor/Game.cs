@@ -2,7 +2,7 @@
 {
     public class Game
     {
-        private Board board;
+        public Board board { get; set; }
         private List<Player> players;
         private Player playerOnTurn;
 
@@ -19,7 +19,7 @@
                 case 4:StartTwoPlayers(); break;
             }
         }
-        public void Move(Player player, int x, int y)
+        public void Move(Move move)
         {
             
         }
@@ -38,6 +38,8 @@
         private void StartTwoPlayers()
         {
             playerOnTurn = players[0];
+
+           
         }
         private void StartFourPlayers()
         {
