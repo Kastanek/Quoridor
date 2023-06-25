@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.IO;
 using Quoridor;
 using Newtonsoft.Json;
+using System.Numerics;
 
 namespace QuoridorGUI
 {
@@ -180,7 +181,11 @@ namespace QuoridorGUI
                                 else if (board[i, j] is Player)
                                 {
                                     var player = board[i, j] as Player;
-                                    squares[0, 4].DrawCircle(Color.FromArgb(player.color));
+                                    squares[i/2, j/2].DrawCircle(Color.FromArgb(player.color));
+                                }
+                                else if (board[i,j] is EmptySquare)
+                                {
+                                    squares[i / 2, j / 2].ClearCircle();
                                 }
                             }
                         }

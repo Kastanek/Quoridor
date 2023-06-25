@@ -23,10 +23,11 @@ namespace ServerApp
         private int i;
         private List<Guid> clientIds = new();
         private Guid? currentTurnClientId = null;
-        private int players;
+        private int playersCount;
         private bool gameStart = false;
         private Game game = new Game(9);
-        private Dictionary<Guid, Player> colors = new Dictionary<Guid, Player>();
+        private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
+        private Dictionary<Guid, Point> previous = new Dictionary<Guid, Point>();
 
 
 
@@ -35,8 +36,8 @@ namespace ServerApp
         public Server(int players = 2, int port = 1234)
         {
             game.Print();
-            Console.WriteLine($"Starting server on port {port} for {players} players...");
-            this.players = players;
+            Console.WriteLine($"Starting server on port {port} for {players} playersCount...");
+            this.playersCount = players;
 
             server = new TcpListener(IPAddress.Parse("127.0.0.1"), port);
 
@@ -62,14 +63,14 @@ namespace ServerApp
             while (true)
 
             {
-                //if (connectedClients.Count < players)
+                //if (connectedClients.Count < playersCount)
                 //{
                 TcpClient client = server.AcceptTcpClient();
                 Console.WriteLine("Accepted new client.");
 
                 Thread clientThread = new Thread(new ParameterizedThreadStart(HandleClientComm));
                 clientThread.Start(client);
-                Console.WriteLine($"{players},  {connectedClients.Count}");
+                Console.WriteLine($"{playersCount},  {connectedClients.Count}");
 
                 // }
                 //else
@@ -85,15 +86,18 @@ namespace ServerApp
         {
             while (!gameStart)
             {
-                if (!gameStart && players == connectedClients.Count)
+                if (!gameStart && playersCount == connectedClients.Count)
                 {
                     gameStart = true;
-                    game.board[0, 8] = colors[clientIds[0]];
+                    game.board[0, 8] = players[clientIds[0]];
+                    previous.Add(clientIds[0], new Point(0, 8));
+                    previous.Add(clientIds[1], new Point(16, 8));
+                    game.board[16, 8] = players[clientIds[1]];
                     //game.Start();
                     game.Print();
                     BroadcastGameState(game.board);
                 }
-                //Console.WriteLine($"{players},   {connectedClients.Count}");
+                //Console.WriteLine($"{playersCount},   {connectedClients.Count}");
             }
         }
         private void HandleClientComm(object client)
@@ -111,7 +115,7 @@ namespace ServerApp
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             clientIds.Add(clientId);
-            colors.Add(clientId, player);
+            players.Add(clientId, player);
             Console.WriteLine($"Client {player.Id} connected.");
             game.AddPlayer(player);
 
@@ -151,21 +155,31 @@ namespace ServerApp
                     //game.ApplyMove(move);
 
                     // Serialize the updated game state and send it to all clients
-                    Wall wall = new Wall();
-                    wall.Start = new Point(move.X, move.Y);
-                    if (move.horizontal)
+                    if (move.isWall)
                     {
-                        wall.Orientation = WallOrientation.HORIZONTAL;
-                        game.board[move.Y * 2 + 1, move.X * 2] = wall;
-                        game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
-                        game.board[move.Y * 2 + 1, move.X * 2 + 2] = wall;
+                        Wall wall = new Wall();
+                        wall.Start = new Point(move.X, move.Y);
+                        if (move.horizontal)
+                        {
+                            wall.Orientation = WallOrientation.HORIZONTAL;
+                            game.board[move.Y * 2 + 1, move.X * 2] = wall;
+                            game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
+                            game.board[move.Y * 2 + 1, move.X * 2 + 2] = wall;
+                        }
+                        else
+                        {
+                            wall.Orientation = WallOrientation.VERTICAL;
+                            game.board[move.Y * 2 + 2, move.X * 2 + 1] = wall;
+                            game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
+                            game.board[move.Y * 2, move.X * 2 + 1] = wall;
+                        }
                     }
                     else
-                    { 
-                        wall.Orientation = WallOrientation.VERTICAL;
-                        game.board[move.Y * 2 + 2, move.X * 2 + 1] = wall;
-                        game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
-                        game.board[move.Y * 2, move.X * 2 + 1] = wall;
+                    {
+                        var prev = previous[player.Id];
+                        game.board[prev.X, prev.Y] = new EmptySquare();
+                        game.board[move.X * 2, move.Y * 2] = players[player.Id];
+                        previous[player.Id] = new Point(move.X * 2, move.Y * 2);
                     }
                     Console.WriteLine();
                     game.Print();
@@ -173,7 +187,7 @@ namespace ServerApp
                     //Handle the move here and broadcast the updated game state to all clients
 
                     i++;
-                    i = i % players;
+                    i = i % playersCount;
 
                 }
 
