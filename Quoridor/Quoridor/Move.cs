@@ -20,16 +20,7 @@ namespace Quoridor
         {
             return true;
         }
-        private bool IsWithinOneSquare(Player player, int x, int y)
-        {
-            if (Math.Abs(player.X - x) > 1) return false;
-            else if (Math.Abs(player.X - x) == 1)
-            {
-                if (Math.Abs(player.Y - y) > 0) return false;
-            }
-            if (Math.Abs(player.Y - y) > 1) return false;
-            return true;
-        }
+       
     }
     public class Move
     {

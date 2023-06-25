@@ -11,7 +11,7 @@ namespace QuoridorGUI
     {
         private ImageList imageList;
         private Button[,,] borders;
-        private GameButton[,] board;
+        private GameButton[,] squares;
 
         private void button3_MouseEnter(object sender, EventArgs e)
         {
@@ -65,7 +65,7 @@ namespace QuoridorGUI
         }
         private void createGameBoard(int size, Panel gamePanel)
         {
-            board = new GameButton[size, size];
+            squares = new GameButton[size, size];
 
             this.Text = $"{gamePanel.Width},{gamePanel.Height}";
             int width = gamePanel.Width / (size + size / 2);
@@ -94,7 +94,7 @@ namespace QuoridorGUI
 
                     // button.Text = $"button {width}, {height}";
                     gamePanel.Controls.Add(button);
-                    board[j, i] = button;
+                    squares[j, i] = button;
 
                 }
 

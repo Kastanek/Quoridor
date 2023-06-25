@@ -19,14 +19,14 @@ namespace ServerApp
 
         private readonly TcpListener server;
         private readonly Thread listenThread;
-        private Dictionary<string, TcpClient> connectedClients = new Dictionary<string, TcpClient>();
+        private Dictionary<Guid, TcpClient> connectedClients = new Dictionary<Guid, TcpClient>();
         private int i;
-        private List<string> clientIds = new();
-        private string? currentTurnClientId = null;
+        private List<Guid> clientIds = new();
+        private Guid? currentTurnClientId = null;
         private int players;
         private bool gameStart = false;
         private Game game = new Game(9);
-        private  Dictionary<string, Color> colors = new Dictionary<string, Color>();
+        private Dictionary<Guid, Player> colors = new Dictionary<Guid, Player>();
 
 
 
@@ -56,7 +56,7 @@ namespace ServerApp
         private void ListenForClients()
         {
             server.Start();
-            Thread gameStartThread=new Thread(gameStartEvent); 
+            Thread gameStartThread = new Thread(gameStartEvent);
             gameStartThread.Start();
 
             while (true)
@@ -87,8 +87,11 @@ namespace ServerApp
             {
                 if (!gameStart && players == connectedClients.Count)
                 {
-                    BroadcastGameState("start");
                     gameStart = true;
+                    game.board[0, 8] = colors[clientIds[0]];
+                    //game.Start();
+                    game.Print();
+                    BroadcastGameState(game.board);
                 }
                 //Console.WriteLine($"{players},   {connectedClients.Count}");
             }
@@ -103,14 +106,18 @@ namespace ServerApp
 
             bytesRead = clientStream.Read(message, 0, 4096);
             ASCIIEncoding encoder = new ASCIIEncoding();
-            string clientId = encoder.GetString(message, 0, bytesRead);
+            string serverMessage = Encoding.ASCII.GetString(message, 0, bytesRead);
+            var player = JsonConvert.DeserializeObject<Player>(serverMessage, settings);
+            var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             clientIds.Add(clientId);
-            Console.WriteLine($"Client {clientId} connected.");
+            colors.Add(clientId, player);
+            Console.WriteLine($"Client {player.Id} connected.");
+            game.AddPlayer(player);
 
             if (currentTurnClientId == null) // If it's the first client to connect, give it the first move
             {
-                currentTurnClientId = clientId;
+                currentTurnClientId = player.Id;
             }
 
             while (true)
@@ -131,12 +138,13 @@ namespace ServerApp
                     break;
                 }
 
-               
-               
-                if (clientId == clientIds[i]) // Check if it's the client's turn
+
+
+                if (player.Id == clientIds[i]) // Check if it's the client's turn
                 {
                     string receivedMessage = encoder.GetString(message, 0, bytesRead);
                     Move move = JsonConvert.DeserializeObject<Move>(receivedMessage);
+                    Console.WriteLine(move);
 
                     // This is where your game logic would go to apply the move and update the game state.
                     // For example, you might have something like:
@@ -144,10 +152,21 @@ namespace ServerApp
 
                     // Serialize the updated game state and send it to all clients
                     Wall wall = new Wall();
-                    wall.Start=new Point(move.X, move.Y);
-                    wall.Orientation = WallOrientation.HORIZONTAL;
-                    game.board[move.X*2+1, move.Y*2]= wall;
-                    game.board[move.X * 2 + 1,move.Y*2+1] = wall;
+                    wall.Start = new Point(move.X, move.Y);
+                    if (move.horizontal)
+                    {
+                        wall.Orientation = WallOrientation.HORIZONTAL;
+                        game.board[move.Y * 2 + 1, move.X * 2] = wall;
+                        game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
+                        game.board[move.Y * 2 + 1, move.X * 2 + 2] = wall;
+                    }
+                    else
+                    { 
+                        wall.Orientation = WallOrientation.VERTICAL;
+                        game.board[move.Y * 2 + 2, move.X * 2 + 1] = wall;
+                        game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
+                        game.board[move.Y * 2, move.X * 2 + 1] = wall;
+                    }
                     Console.WriteLine();
                     game.Print();
                     BroadcastGameState(game.board);
@@ -165,7 +184,7 @@ namespace ServerApp
             }
 
             tcpClient.Close();
-            
+
             connectedClients.Remove(clientId);
             Console.WriteLine($"Client {clientId} disconnected.");
         }
@@ -182,8 +201,8 @@ namespace ServerApp
         //}
         private void BroadcastGameState(Board board)
         {
-            string gameState = JsonConvert.SerializeObject(board.board,settings);
-           // Console.WriteLine(gameState);
+            string gameState = JsonConvert.SerializeObject(board.board, settings);
+            // Console.WriteLine(gameState);
             byte[] message = Encoding.ASCII.GetBytes(gameState);
 
             foreach (var client in connectedClients.Values)
@@ -194,7 +213,7 @@ namespace ServerApp
         }
         private void BroadcastGameState(string gameState)
         {
-           
+
             byte[] message = Encoding.ASCII.GetBytes(gameState);
 
             foreach (var client in connectedClients.Values)

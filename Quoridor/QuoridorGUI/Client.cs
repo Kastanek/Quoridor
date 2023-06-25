@@ -15,10 +15,11 @@ namespace QuoridorGUI
 
         private TcpClient client;
         private NetworkStream stream;
-        private string clientId;
+        private Guid clientId;
         private Panel gamePanel;
         private Color playerColor;
         private string name;
+        private bool gameStart = false;
         private Point prev = new Point(2, 6);
         public Client(string name, Color color)
         {
@@ -32,10 +33,11 @@ namespace QuoridorGUI
             gamePanel = createPanel(600);
             createGameBoard(9, gamePanel);
 
-            clientId = Guid.NewGuid().ToString();
+            clientId = Guid.NewGuid();
+            this.playerColor = color;
             ConnectToServer();
             SwitchPanel(waiting);
-            this.playerColor = color;
+           // Console.WriteLine("consz "+color.ToArgb()+color.ToString());
 
         }
 
@@ -63,7 +65,9 @@ namespace QuoridorGUI
             {
                 client = new TcpClient("localhost", 1234);
                 stream = client.GetStream();
-                SendClientIdToServer();
+                SendPlayerInfoToServer(new Player(clientId, name, playerColor.ToArgb()));
+
+                Console.WriteLine("color "+playerColor.ToArgb());
                 Console.WriteLine("Connected to server.");
 
                 Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
@@ -93,13 +97,26 @@ namespace QuoridorGUI
                 }
             }
         }
-
-        private void SendClientIdToServer()
+        private void SendPlayerInfoToServer(Player player)
         {
-            byte[] bytes = Encoding.ASCII.GetBytes(clientId);
-            stream.Write(bytes, 0, bytes.Length);
-            Console.WriteLine("Sent client ID to server: " + clientId);
+            if (client != null)
+            {
+                if (client.Connected)
+                {
+                    string playerJson = JsonConvert.SerializeObject(player);
+                    byte[] buffer = Encoding.ASCII.GetBytes(playerJson);
+                    stream.Write(buffer, 0, buffer.Length);
+                    Console.WriteLine("Sent player Detail to server: " + player);
+                }
+            }
         }
+
+        //private void SendClientIdToServer()
+        //{
+        //    byte[] bytes = Encoding.ASCII.GetBytes(clientId);
+        //    stream.Write(bytes, 0, bytes.Length);
+        //    Console.WriteLine("Sent client ID to server: " + clientId);
+        //}
 
         private void ListenForServerUpdates()
         {
@@ -113,60 +130,64 @@ namespace QuoridorGUI
 
                 if (!string.IsNullOrEmpty(serverMessage))
                 {
-                    Console.WriteLine("Received update from server: " + serverMessage);
-                    if (serverMessage == "start")
+                    // Console.WriteLine("Received update from server: " + serverMessage);
+                    if (!gameStart)
                     {
                         this.Invoke((MethodInvoker)delegate
                         {
                             SwitchPanel(gamePanel);
                         });
+                        gameStart = true;
                     }
-                    else
+
+                    this.Invoke((MethodInvoker)delegate
                     {
-                        this.Invoke((MethodInvoker)delegate
+                        var board = JsonConvert.DeserializeObject<GameEntity[,]>(serverMessage, settings);
+                        board.GetLength(0);
+
+                        //if (move.isWall)
+                        //{
+                        //    var btn = borders[move.X, move.Y, move.horizontal ? 0 : 1];
+                        //    btn.BackColor = Color.SaddleBrown;
+                        //    var info = (ButtonInfo)btn.Tag;
+                        //    info.used = true;
+                        //    btn.Tag = info;
+                        //    DisableUnavailabvleButtons(btn);
+                        //    btn.BringToFront();
+                        //    btn.Enabled = false;
+                        //}
+                        //else
+                        //{
+                        //    squares[move.X, move.Y].DrawCircle(Color.FromArgb(move.color));
+
+                        //}
+                        for (int i = 0; i < board.GetLength(0); i++)
                         {
-                            var board = JsonConvert.DeserializeObject<GameEntity[,]>(serverMessage,settings);
-                            board.GetLength(0);
-
-                            //if (move.isWall)
-                            //{
-                            //    var btn = borders[move.X, move.Y, move.horizontal ? 0 : 1];
-                            //    btn.BackColor = Color.SaddleBrown;
-                            //    var info = (ButtonInfo)btn.Tag;
-                            //    info.used = true;
-                            //    btn.Tag = info;
-                            //    DisableUnavailabvleButtons(btn);
-                            //    btn.BringToFront();
-                            //    btn.Enabled = false;
-                            //}
-                            //else
-                            //{
-                            //    board[move.X, move.Y].DrawCircle(Color.FromArgb(move.color));
-
-                            //}
-                            for (int i = 0; i < board.GetLength(0); i++)
+                            for (int j = 0; j < board.GetLength(1); j++)
                             {
-                                for (int j = 0; j < board.GetLength(1); j++)
+                                if (board[i, j] is Wall)
                                 {
-                                    if (board[i, j] is Wall)
-                                    {
-                                        var wall = board[i, j] as Wall;
-                                        var btn = borders[wall.Start.X, wall.Start.Y, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
-                                        btn.BackColor = Color.SaddleBrown;
-                                        var info = (ButtonInfo)btn.Tag;
-                                        info.used = true;
-                                        btn.Tag = info;
-                                        DisableUnavailabvleButtons(btn);
-                                        btn.BringToFront();
-                                        btn.Enabled = false;
-                                    }
-                                    //else if (board[i, j] is )
+                                    var wall = board[i, j] as Wall;
+                                    var btn = borders[wall.Start.X, wall.Start.Y, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
+                                    btn.BackColor = Color.SaddleBrown;
+                                    var info = (ButtonInfo)btn.Tag;
+                                    info.used = true;
+                                    btn.Tag = info;
+                                    DisableUnavailabvleButtons(btn);
+                                    btn.BringToFront();
+                                    btn.Enabled = false;
+                                }
+                                else if (board[i, j] is Player)
+                                {
+                                    var player = board[i, j] as Player;
+                                    squares[0, 4].DrawCircle(Color.FromArgb(player.color));
                                 }
                             }
+                        }
 
-                        });
-                    }
+                    });
                 }
+
 
 
             }

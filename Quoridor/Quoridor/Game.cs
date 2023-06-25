@@ -15,7 +15,11 @@
         {
             switch(players.Count)
             {
-                case 2:StartTwoPlayers(); break;
+                case 2:StartTwoPlayers();
+                    board[0, 4] = players[0];
+                    board[16, 4] = players[1];
+
+                    break;
                 case 4:StartTwoPlayers(); break;
             }
         }
