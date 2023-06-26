@@ -52,19 +52,29 @@ namespace Quoridor
         }
         private bool checkMoveDistance(Point prev, int x, int y)
         {
-            if (Math.Abs(prev.X - x) > 2) return false;
-            if (Math.Abs(prev.X - x) == 2)
-            {
-                if (Math.Abs(prev.Y - y) >= 2) return false;
-                return true;
-            }
-            if (Math.Abs(prev.Y - y) == 2) return true;
-            return false;
+            //if (Math.Abs(prev.X - x) > 2) return false;
+            //if (Math.Abs(prev.X - x) == 2)
+            //{
+            //    if (Math.Abs(prev.Y - y) >= 2) return false;
+            //    return true;
+            //}
+            //if (Math.Abs(prev.Y - y) == 2) return true;
+            //return false;
+
+            int deltaX = Math.Abs(prev.X - x);
+            int deltaY = Math.Abs(prev.Y - y);
+
+            if (deltaX > 2) return false;
+
+            if (deltaX == 2) return deltaY < 2;
+
+            return deltaY == 2;
         }
         private bool checkForWall(Point prev, int x, int y)
         {
             int potentialWallX;
             int potentialWallY;
+
             if (prev.X == x)
                 potentialWallX = x;
             else if (prev.X > x)
