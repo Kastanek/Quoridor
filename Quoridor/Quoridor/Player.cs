@@ -10,6 +10,8 @@ namespace Quoridor
     public class Player : GameEntity
     {
         public Guid Id { get; init; }
+
+        public Point CurrentPosition { get; set; }
         public string Name { get; init; }
         public int WallsLeft { get; set; }
         public int color { get; set; }
