@@ -25,5 +25,20 @@ namespace Quoridor
             return $"P{Id.ToString()[0]}";
         }
 
+        public override bool Equals(object? obj)
+        {
+            if (obj == null) return false;
+            if (obj is Player)
+            {
+                var player = obj as Player;
+                if (player.Id == this.Id) return true;
+            }
+            return false;
+        }
+
+        public override int GetHashCode()
+        {
+            return this.Id.GetHashCode();
+        }
     }
 }

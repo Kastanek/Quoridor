@@ -6,7 +6,6 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using Quoridor;
-using System.Text.Json;
 using System.Drawing;
 using System.Drawing.Printing;
 using System.IO;
@@ -89,11 +88,11 @@ namespace ServerApp
                 if (!gameStart && playersCount == connectedClients.Count)
                 {
                     gameStart = true;
-                    game.board[0, 8] = players[clientIds[0]];
+                    //game.board[0, 8] = players[clientIds[0]];
                     previous.Add(clientIds[0], new Point(0, 8));
                     previous.Add(clientIds[1], new Point(16, 8));
-                    game.board[16, 8] = players[clientIds[1]];
-                    //game.Start();
+                    //game.board[16, 8] = players[clientIds[1]];
+                    game.Start();
                     game.Print();
                     BroadcastGameState(game.board);
                 }
@@ -155,32 +154,34 @@ namespace ServerApp
                     //game.ApplyMove(move);
 
                     // Serialize the updated game state and send it to all clients
-                    if (move.isWall)
-                    {
-                        Wall wall = new Wall();
-                        wall.Start = new Point(move.X, move.Y);
-                        if (move.horizontal)
-                        {
-                            wall.Orientation = WallOrientation.HORIZONTAL;
-                            game.board[move.Y * 2 + 1, move.X * 2] = wall;
-                            game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
-                            game.board[move.Y * 2 + 1, move.X * 2 + 2] = wall;
-                        }
-                        else
-                        {
-                            wall.Orientation = WallOrientation.VERTICAL;
-                            game.board[move.Y * 2 + 2, move.X * 2 + 1] = wall;
-                            game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
-                            game.board[move.Y * 2, move.X * 2 + 1] = wall;
-                        }
-                    }
-                    else
-                    {
-                        var prev = previous[player.Id];
-                        game.board[prev.X, prev.Y] = new EmptySquare();
-                        game.board[move.X * 2, move.Y * 2] = players[player.Id];
-                        previous[player.Id] = new Point(move.X * 2, move.Y * 2);
-                    }
+                    //if (move.isWall)
+                    //{
+                    //    Wall wall = new Wall();
+                    //    wall.Start = new Point(move.X, move.Y);
+                    //    if (move.horizontal)
+                    //    {
+                    //        wall.Orientation = WallOrientation.HORIZONTAL;
+                    //        game.board[move.Y * 2 + 1, move.X * 2] = wall;
+                    //        game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
+                    //        game.board[move.Y * 2 + 1, move.X * 2 + 2] = wall;
+                    //    }
+                    //    else
+                    //    {
+                    //        wall.Orientation = WallOrientation.VERTICAL;
+                    //        game.board[move.Y * 2 + 2, move.X * 2 + 1] = wall;
+                    //        game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
+                    //        game.board[move.Y * 2, move.X * 2 + 1] = wall;
+                    //    }
+                    //}
+                    //else
+                    //{
+                    //    var prev = previous[player.Id];
+
+                    //    game.board[prev.X, prev.Y] = new EmptySquare();
+                    //    game.board[move.X * 2, move.Y * 2] = players[player.Id];
+                    //    previous[player.Id] = new Point(move.X * 2, move.Y * 2);
+                    //}
+                    game.Move(player, move);
                     Console.WriteLine();
                     game.Print();
                     BroadcastGameState(game.board);
