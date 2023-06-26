@@ -36,7 +36,7 @@ namespace Quoridor
         {
             get
             {
-                // You can add additional checks here to ensure the index is within the bounds of the array
+              
                 if (x >= 0 && x < board.GetLength(0) && y >= 0 && y < board.GetLength(1))
                 {
                     return board[x, y];
@@ -48,7 +48,7 @@ namespace Quoridor
             }
             set
             {
-                // You can add additional checks here to ensure the index is within the bounds of the array
+                
                 if (x >= 0 && x < board.GetLength(0) && y >= 0 && y < board.GetLength(1))
                 {
                     board[x, y] = value;
@@ -60,22 +60,7 @@ namespace Quoridor
             }
         }
 
-        //public Board() {
-        //    int size = 9;
-        //    this.board = new GameEntity[size * 2 - 1][];
-        //    for (int i = 0; i < size * 2 - 1; i++)
-        //    {
-        //        this.board[i] = new GameEntity[size * 2 - 1];
-        //        for (int j = 0; j < size * 2 - 1; j++)
-        //        {
-        //            if (i % 2 == 0 && j % 2 == 0) board[i][j] = new EmptySquare();
-        //            else if (i % 2 == 1 && j % 2 == 1) board[i][j] = new EmptyWall();
-        //            else board[i][j] = new EmptyWall();
-        //        }
-        //    }
-        //}
-
-        // ... rest of your code ...
+       
 
         public int size()
         {

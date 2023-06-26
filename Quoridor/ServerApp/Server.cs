@@ -10,6 +10,7 @@ using System.Drawing;
 using System.Drawing.Printing;
 using System.IO;
 using Newtonsoft.Json;
+using System.Windows.Forms;
 
 namespace ServerApp
 {
@@ -26,7 +27,7 @@ namespace ServerApp
         private bool gameStart = false;
         private Game game = new Game(9);
         private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
-        private Dictionary<Guid, Point> previous = new Dictionary<Guid, Point>();
+      
 
 
 
@@ -87,11 +88,8 @@ namespace ServerApp
             {
                 if (!gameStart && playersCount == connectedClients.Count)
                 {
+                    Thread.Sleep(1000);
                     gameStart = true;
-                    //game.board[0, 8] = players[clientIds[0]];
-                    previous.Add(clientIds[0], new Point(0, 8));
-                    previous.Add(clientIds[1], new Point(16, 8));
-                    //game.board[16, 8] = players[clientIds[1]];
                     game.Start();
                     game.Print();
                     BroadcastGameState(game.board);
@@ -141,7 +139,7 @@ namespace ServerApp
                     break;
                 }
 
-
+               
 
                 if (player.Id == clientIds[i]) // Check if it's the client's turn
                 {
@@ -149,43 +147,19 @@ namespace ServerApp
                     Move move = JsonConvert.DeserializeObject<Move>(receivedMessage);
                     Console.WriteLine(move);
 
-                    // This is where your game logic would go to apply the move and update the game state.
-                    // For example, you might have something like:
-                    //game.ApplyMove(move);
-
-                    // Serialize the updated game state and send it to all clients
-                    //if (move.isWall)
-                    //{
-                    //    Wall wall = new Wall();
-                    //    wall.Start = new Point(move.X, move.Y);
-                    //    if (move.horizontal)
-                    //    {
-                    //        wall.Orientation = WallOrientation.HORIZONTAL;
-                    //        game.board[move.Y * 2 + 1, move.X * 2] = wall;
-                    //        game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
-                    //        game.board[move.Y * 2 + 1, move.X * 2 + 2] = wall;
-                    //    }
-                    //    else
-                    //    {
-                    //        wall.Orientation = WallOrientation.VERTICAL;
-                    //        game.board[move.Y * 2 + 2, move.X * 2 + 1] = wall;
-                    //        game.board[move.Y * 2 + 1, move.X * 2 + 1] = wall;
-                    //        game.board[move.Y * 2, move.X * 2 + 1] = wall;
-                    //    }
-                    //}
-                    //else
-                    //{
-                    //    var prev = previous[player.Id];
-
-                    //    game.board[prev.X, prev.Y] = new EmptySquare();
-                    //    game.board[move.X * 2, move.Y * 2] = players[player.Id];
-                    //    previous[player.Id] = new Point(move.X * 2, move.Y * 2);
-                    //}
-                    game.Move(player, move);
+                    if (move.isWall)
+                    {
+                        game.PlaceWall(move.X, move.Y, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL);
+                    }
+                    else
+                    {
+                        if (!game.MovePlayer(player, move.X*2, move.Y*2)) continue;
+                    }
+                   
                     Console.WriteLine();
                     game.Print();
                     BroadcastGameState(game.board);
-                    //Handle the move here and broadcast the updated game state to all clients
+                   
 
                     i++;
                     i = i % playersCount;
