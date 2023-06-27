@@ -169,7 +169,8 @@ namespace QuoridorGUI
                                 if (board[i, j] is Wall)
                                 {
                                     var wall = board[i, j] as Wall;
-                                    var btn = borders[wall.Start.X, wall.Start.Y, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
+                                    //TODO MAPPER
+                                    var btn = borders[(wall.Start.X-1)/2, (wall.Start.Y-1)/2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
                                     btn.BackColor = Color.SaddleBrown;
                                     var info = (ButtonInfo)btn.Tag;
                                     info.used = true;

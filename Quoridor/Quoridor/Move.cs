@@ -28,15 +28,13 @@ namespace Quoridor
         public int X { get; init; }
         public int Y { get; init; }
         public bool horizontal { get; set; }
-        public int color { get; set; }
 
-        public Move(bool isWall, int x, int y, bool horizontal,int color)
+        public Move(bool isWall, int x, int y, bool horizontal)
         {
             this.isWall = isWall;
             X = x;
             Y = y;
             this.horizontal = horizontal;
-            this.color=color;
         }
 
         public override string ToString()

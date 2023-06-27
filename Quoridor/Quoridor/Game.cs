@@ -90,22 +90,41 @@ namespace Quoridor
 
         public bool PlaceWall(int x, int y, WallOrientation orientation)
         {
-           // if (!CanPlaceWall(x, y, orientation)) return false;
+            //if (!CanPlaceWall(x, y, orientation)) return false;
+            //Wall wall = new Wall();
+            //wall.Start = new Point(x, y);
+            //if (orientation == WallOrientation.HORIZONTAL)
+            //{
+            //    wall.Orientation = WallOrientation.HORIZONTAL;
+            //    board[y * 2 + 1, x * 2] = wall;
+            //    board[y * 2 + 1, x * 2 + 1] = wall;
+            //    board[y * 2 + 1, x * 2 + 2] = wall;
+            //}
+            //else
+            //{
+            //    wall.Orientation = WallOrientation.VERTICAL;
+            //    board[y * 2 + 2, x * 2 + 1] = wall;
+            //    board[y * 2 + 1, x * 2 + 1] = wall;
+            //    board[y * 2, x * 2 + 1] = wall;
+            //}
+            //return true;
+
+            //if (!CanPlaceWall(x, y, orientation)) return false;
             Wall wall = new Wall();
             wall.Start = new Point(x, y);
             if (orientation == WallOrientation.HORIZONTAL)
             {
                 wall.Orientation = WallOrientation.HORIZONTAL;
-                board[y * 2 + 1, x * 2] = wall;
-                board[y * 2 + 1, x * 2 + 1] = wall;
-                board[y * 2 + 1, x * 2 + 2] = wall;
+                board[x, y] = wall;
+                board[x, y + 1] = wall;
+                board[x, y + 2] = wall;
             }
             else
             {
                 wall.Orientation = WallOrientation.VERTICAL;
-                board[y * 2 + 2, x * 2 + 1] = wall;
-                board[y * 2 + 1, x * 2 + 1] = wall;
-                board[y * 2, x * 2 + 1] = wall;
+                board[x, y] = wall;
+                board[x + 1, y] = wall;
+                board[x + 2, y] = wall;
             }
             return true;
         }
@@ -128,29 +147,31 @@ namespace Quoridor
 
         private bool DFS(int x, int y, int destinationRow, bool[,] visited)
         {
-            // Check if current position is out of board boundaries or visited before
+
             if (x < 0 || x >= board.size() || y < 0 || y >= board.size() || visited[x, y])
             {
-                Console.WriteLine( "Cannot place wall");
+                Console.WriteLine("Cannot place wall");
                 return false;
 
             }
 
-            // Mark current position as visited
+
             visited[x, y] = true;
 
-            // Check if current row is the destination row
+
             if (x == destinationRow)
                 return true;
 
-            // Directions - right, down, left, up
             int[] dx = { 0, 2, 0, -2 };
             int[] dy = { 2, 0, -2, 0 };
 
-            for (int direction = 0; direction < 4; ++direction)
+            for (int direction = 0; direction < 4; direction++)
             {
                 int newX = x + dx[direction];
                 int newY = y + dy[direction];
+
+                //if (newX > board.size() - 1 || newY > board.size() - 1)
+                //    continue;
 
                 if (checkMoveDistance(new Point(x, y), newX, newY) &&
                     checkForWall(new Point(x, y), newX, newY) &&
@@ -161,7 +182,7 @@ namespace Quoridor
                 }
             }
 
-            // All possibilities are exhausted and the destination is still not reached
+
             return false;
         }
         public void AddPlayer(Player player)

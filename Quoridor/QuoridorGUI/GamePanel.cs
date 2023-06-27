@@ -28,26 +28,12 @@ namespace QuoridorGUI
             var btn = (Button)sender;
             var info = (ButtonInfo)btn.Tag;
             if (!info.used)
+            {
                 btn.BackColor = Color.Beige;
+                btn.SendToBack();
+            }
         }
-        private void button3_Click(object sender, EventArgs e)
-        {
-            var btn = (Button)sender;
-            // btn.BackColor = Color.SaddleBrown;
-            var info = (ButtonInfo)btn.Tag;
-            //info.used = true;
-            //btn.Tag = info;
-            //DisableUnavailabvleButtons(btn);
-            //btn.BringToFront();
-            //btn.Enabled = false;
-            int x = info.x;
-            int y = info.y;
-            bool orientation = info.orientation;
-            
-            SendMoveToServer(new Move(true, x, y, orientation,playerColor.ToArgb()));
-
-
-        }
+      
         private void move_Click(object sender, EventArgs e)
         {
             var btn = (Button)sender;
@@ -60,8 +46,10 @@ namespace QuoridorGUI
             //btn.Enabled = false;
             int x = info.x;
             int y = info.y;
-            var xxx = playerColor;
-            SendMoveToServer(new Move(false, x, y, false,playerColor.ToArgb()));
+            bool isWall = info.isWall;
+            bool orientation = info.orientation;
+
+            SendMoveToServer(new Move(isWall, x, y, orientation));
         }
         private void createGameBoard(int size, Panel gamePanel)
         {
@@ -88,8 +76,10 @@ namespace QuoridorGUI
                     button.BackColor = Color.DarkGray;
                     button.Tag = new ButtonInfo
                     {
+                      
                         x = j,
                         y = i,
+                       
                     };
 
                     // button.Text = $"button {width}, {height}";
@@ -103,8 +93,9 @@ namespace QuoridorGUI
            
            
 
+            int count = 0;
             //create horizontal borders
-            borders = new Button[size, size, 2];
+            borders = new Button[size-1, size-1, 2];
             int borderWidth = 2 * width + width / 2;
             int borderHeight = height / 2;
             for (int i = 0; i < size - 1; i++)
@@ -122,18 +113,21 @@ namespace QuoridorGUI
                     button.BackColor = Color.Beige;
                     button.MouseEnter += button3_MouseEnter;
                     button.MouseLeave += button3_MouseLeave;
-                    button.Click += button3_Click;
+                    button.Click += move_Click;
                     button.TextAlign = ContentAlignment.MiddleLeft;
                     // button.Text = $"{j}, {i}";
                     gamePanel.Controls.Add(button);
                     borders[j, i, 0] = button;
                     button.Tag = new ButtonInfo
                     {
-                        x = j,
-                        y = i,
+                        x = i,
+                        y = j,
+                        isWall = true,
                         orientation = true,
                         used = false,
                     };
+                    count++;
+                    Console.WriteLine(button.Tag.ToString());
 
                 }
 
@@ -160,23 +154,28 @@ namespace QuoridorGUI
                     button.BackColor = Color.Beige;
                     button.MouseEnter += button3_MouseEnter;
                     button.MouseLeave += button3_MouseLeave;
-                    button.Click += button3_Click;
+                    button.Click += move_Click;
                     button.TextAlign = ContentAlignment.TopCenter;
                     // button.Text = $"{j}, {i}";
                     gamePanel.Controls.Add(button);
                     borders[j, i, 1] = button;
                     button.Tag = new ButtonInfo
                     {
-                        x = j,
-                        y = i,
+                        x = i,
+                        y = j,
+                        isWall = true,
                         orientation = false,
                         used = false,
                     };
+                    count++;
+                    Console.WriteLine(button.Tag.ToString());
 
                 }
 
 
             }
+           
+            Console.WriteLine(count);
         }
 
         private Panel createPanel(int size)
@@ -249,9 +248,15 @@ namespace QuoridorGUI
     {
         public int x { get; init; }
         public int y { get; init; }
+        public bool isWall { get; init; }
         public bool orientation { get; init; }
 
         public bool used { get; set; }
+
+        public override string ToString()
+        {
+            return $"{x}, {y}, {orientation}";
+        }
 
     }
 
