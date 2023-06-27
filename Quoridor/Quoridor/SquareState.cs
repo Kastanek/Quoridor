@@ -16,7 +16,7 @@ namespace Quoridor
     public class Wall : GameEntity
     {
         public WallOrientation Orientation { get; set; }
-        public Point Start { get; set; }
+        public Point Middle { get; set; }
         public override string ToString()
         {
             return "WW";

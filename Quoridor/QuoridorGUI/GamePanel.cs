@@ -33,7 +33,7 @@ namespace QuoridorGUI
                 btn.SendToBack();
             }
         }
-      
+
         private void move_Click(object sender, EventArgs e)
         {
             var btn = (Button)sender;
@@ -64,38 +64,38 @@ namespace QuoridorGUI
 
                 for (int j = 0; j < size; j++)
                 {
-                  
-                   
-                   var button = new GameButton();
-                    
+
+
+                    var button = new GameButton();
+
                     button.Click += move_Click;
                     button.Width = width;
                     button.Height = height;
-                    button.Left = i * width + i * width / 2;
-                    button.Top = j * height + j * height / 2;
+                    button.Left = j * width + j * width / 2;
+                    button.Top = i * height + i * height / 2;
                     button.BackColor = Color.DarkGray;
                     button.Tag = new ButtonInfo
                     {
-                      
-                        x = j,
-                        y = i,
-                       
+
+                        x = i,
+                        y = j,
+
                     };
 
                     // button.Text = $"button {width}, {height}";
                     gamePanel.Controls.Add(button);
-                    squares[j, i] = button;
+                    squares[i, j] = button;
 
                 }
 
 
             }
-           
-           
 
-            int count = 0;
+
+
+           
             //create horizontal borders
-            borders = new Button[size-1, size-1, 2];
+            borders = new Button[size - 1, size - 1, 2];
             int borderWidth = 2 * width + width / 2;
             int borderHeight = height / 2;
             for (int i = 0; i < size - 1; i++)
@@ -117,7 +117,7 @@ namespace QuoridorGUI
                     button.TextAlign = ContentAlignment.MiddleLeft;
                     // button.Text = $"{j}, {i}";
                     gamePanel.Controls.Add(button);
-                    borders[j, i, 0] = button;
+                    borders[i, j, 0] = button;
                     button.Tag = new ButtonInfo
                     {
                         x = i,
@@ -126,8 +126,6 @@ namespace QuoridorGUI
                         orientation = true,
                         used = false,
                     };
-                    count++;
-                    Console.WriteLine(button.Tag.ToString());
 
                 }
 
@@ -158,7 +156,7 @@ namespace QuoridorGUI
                     button.TextAlign = ContentAlignment.TopCenter;
                     // button.Text = $"{j}, {i}";
                     gamePanel.Controls.Add(button);
-                    borders[j, i, 1] = button;
+                    borders[i, j, 1] = button;
                     button.Tag = new ButtonInfo
                     {
                         x = i,
@@ -167,15 +165,14 @@ namespace QuoridorGUI
                         orientation = false,
                         used = false,
                     };
-                    count++;
-                    Console.WriteLine(button.Tag.ToString());
+
 
                 }
 
 
             }
-           
-            Console.WriteLine(count);
+
+          
         }
 
         private Panel createPanel(int size)
@@ -200,21 +197,22 @@ namespace QuoridorGUI
                 //borders[info.x - 1, info.y, 0].BackColor=Color.Black;
                 //borders[info.x, info.y, 1].BackColor=Color.Black;
 
-                if (info.x + 1 < borders.GetLength(0) - 1)
+
+
+                if (info.y + 1 < borders.GetLength(1) - 1)
                 {
-                    borders[info.x + 1, info.y, 0].Hide();
+                    borders[info.x, info.y + 1, 0].Hide();
                 }
 
-                if (info.x - 1 >= 0)
+                if (info.y - 1 >= 0)
                 {
-                    borders[info.x - 1, info.y, 0].Hide();
+                    borders[info.x, info.y - 1, 0].Hide();
                 }
 
-                if (info.y < borders.GetLength(1))
+                if (info.x < borders.GetLength(0) && info.y < borders.GetLength(1))
                 {
                     borders[info.x, info.y, 1].Hide();
                 }
-
             }
             else
             {
@@ -222,22 +220,21 @@ namespace QuoridorGUI
                 //borders[info.x, info.y - 1, 1].BackColor=Color.Black;
                 //borders[info.x, info.y, 0].BackColor=Color.Black;
 
-                if (info.y + 1 < borders.GetLength(1) - 1)
+
+                if (info.x + 1 < borders.GetLength(0) - 1)
                 {
-                    borders[info.x, info.y + 1, 1].Hide();
+                    borders[info.x + 1, info.y, 1].Hide();
                 }
 
-                if (info.y - 1 >= 0)
+                if (info.x - 1 >= 0)
                 {
-                    borders[info.x, info.y - 1, 1].Hide();
+                    borders[info.x - 1, info.y, 1].Hide();
                 }
 
-                if (info.x < borders.GetLength(0) && info.y < borders.GetLength(1))
+                if (info.y < borders.GetLength(1))
                 {
                     borders[info.x, info.y, 0].Hide();
                 }
-
-
 
             }
 

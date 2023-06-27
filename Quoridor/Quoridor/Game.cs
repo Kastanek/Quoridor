@@ -92,7 +92,7 @@ namespace Quoridor
         {
             //if (!CanPlaceWall(x, y, orientation)) return false;
             //Wall wall = new Wall();
-            //wall.Start = new Point(x, y);
+            //wall.Middle = new Point(x, y);
             //if (orientation == WallOrientation.HORIZONTAL)
             //{
             //    wall.Orientation = WallOrientation.HORIZONTAL;
@@ -111,20 +111,20 @@ namespace Quoridor
 
             //if (!CanPlaceWall(x, y, orientation)) return false;
             Wall wall = new Wall();
-            wall.Start = new Point(x, y);
+            wall.Middle = new Point(x, y);
             if (orientation == WallOrientation.HORIZONTAL)
             {
                 wall.Orientation = WallOrientation.HORIZONTAL;
+                board[x, y -1] = wall;
                 board[x, y] = wall;
                 board[x, y + 1] = wall;
-                board[x, y + 2] = wall;
             }
             else
             {
                 wall.Orientation = WallOrientation.VERTICAL;
+                board[x -1, y] = wall;
                 board[x, y] = wall;
                 board[x + 1, y] = wall;
-                board[x + 2, y] = wall;
             }
             return true;
         }

@@ -21,7 +21,6 @@ namespace QuoridorGUI
         private Color playerColor;
         private string name;
         private bool gameStart = false;
-        private Point prev = new Point(2, 6);
         public Client(string name, Color color)
         {
             //WindowState = FormWindowState.Maximized;
@@ -146,22 +145,7 @@ namespace QuoridorGUI
                         var board = JsonConvert.DeserializeObject<GameEntity[,]>(serverMessage, settings);
                         board.GetLength(0);
 
-                        //if (move.isWall)
-                        //{
-                        //    var btn = borders[move.X, move.Y, move.horizontal ? 0 : 1];
-                        //    btn.BackColor = Color.SaddleBrown;
-                        //    var info = (ButtonInfo)btn.Tag;
-                        //    info.used = true;
-                        //    btn.Tag = info;
-                        //    DisableUnavailabvleButtons(btn);
-                        //    btn.BringToFront();
-                        //    btn.Enabled = false;
-                        //}
-                        //else
-                        //{
-                        //    squares[move.X, move.Y].DrawCircle(Color.FromArgb(move.color));
-
-                        //}
+              
                         for (int i = 0; i < board.GetLength(0); i++)
                         {
                             for (int j = 0; j < board.GetLength(1); j++)
@@ -170,7 +154,8 @@ namespace QuoridorGUI
                                 {
                                     var wall = board[i, j] as Wall;
                                     //TODO MAPPER
-                                    var btn = borders[(wall.Start.X-1)/2, (wall.Start.Y-1)/2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
+                                    var btn = borders[(wall.Middle.X-1)/2, (wall.Middle.Y-1)/2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
+                                   
                                     btn.BackColor = Color.SaddleBrown;
                                     var info = (ButtonInfo)btn.Tag;
                                     info.used = true;
