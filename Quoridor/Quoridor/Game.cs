@@ -51,7 +51,10 @@ namespace Quoridor
             }
         }
         private bool checkMoveDistance(Point prev, int x, int y)
+
         {
+            if (x >= board.size() || x < 0) return false;
+            if (y >= board.size() || y < 0) return false;
             int deltaX = Math.Abs(prev.X - x);
             int deltaY = Math.Abs(prev.Y - y);
 
@@ -90,46 +93,51 @@ namespace Quoridor
 
         public bool PlaceWall(int x, int y, WallOrientation orientation)
         {
-            //if (!CanPlaceWall(x, y, orientation)) return false;
-            //Wall wall = new Wall();
-            //wall.Middle = new Point(x, y);
-            //if (orientation == WallOrientation.HORIZONTAL)
-            //{
-            //    wall.Orientation = WallOrientation.HORIZONTAL;
-            //    board[y * 2 + 1, x * 2] = wall;
-            //    board[y * 2 + 1, x * 2 + 1] = wall;
-            //    board[y * 2 + 1, x * 2 + 2] = wall;
-            //}
-            //else
-            //{
-            //    wall.Orientation = WallOrientation.VERTICAL;
-            //    board[y * 2 + 2, x * 2 + 1] = wall;
-            //    board[y * 2 + 1, x * 2 + 1] = wall;
-            //    board[y * 2, x * 2 + 1] = wall;
-            //}
-            //return true;
 
-            //if (!CanPlaceWall(x, y, orientation)) return false;
             Wall wall = new Wall();
             wall.Middle = new Point(x, y);
             if (orientation == WallOrientation.HORIZONTAL)
             {
                 wall.Orientation = WallOrientation.HORIZONTAL;
-                board[x, y -1] = wall;
+                board[x, y - 1] = wall;
                 board[x, y] = wall;
                 board[x, y + 1] = wall;
             }
             else
             {
                 wall.Orientation = WallOrientation.VERTICAL;
-                board[x -1, y] = wall;
+                board[x - 1, y] = wall;
                 board[x, y] = wall;
                 board[x + 1, y] = wall;
             }
+            if (!CanPlaceWall(x, y, orientation))
+            {
+                RemoveWall(x, y, orientation);
+                return false;
+            }
             return true;
+        }
+        private void RemoveWall(int x, int y, WallOrientation orientation)
+        {
+            if (orientation == WallOrientation.HORIZONTAL)
+            {
+
+                board[x, y - 1] = new EmptyWall();
+                board[x, y] = new EmptyWall();
+                board[x, y + 1] = new EmptyWall();
+            }
+            else
+            {
+
+                board[x - 1, y] = new EmptyWall();
+                board[x, y] = new EmptyWall();
+                board[x + 1, y] = new EmptyWall();
+            }
+
         }
         private bool CanPlaceWall(int x, int y, WallOrientation orientation)
         {
+
             foreach (Player player in players)
             {
                 if (!CanReachEnd(player, destination[player])) return false;
@@ -146,7 +154,22 @@ namespace Quoridor
         }
 
         private bool DFS(int x, int y, int destinationRow, bool[,] visited)
+
         {
+            //Console.WriteLine( );
+            //for (int i = 0; i < visited.GetLength(0); i++)
+            //{
+            //    for (int j = 0; j < visited.GetLength(1); j++)
+            //    {
+
+            //        Console.Write(visited[i,j]?"T":"F"); // This assumes that the GameEntity class has a suitable ToString method
+            //        if (j < visited.GetLength(1) - 1)
+            //        {
+            //            Console.Write(" "); // separator for readability
+            //        }
+            //    }
+            //    Console.WriteLine();
+            //}
 
             if (x < 0 || x >= board.size() || y < 0 || y >= board.size() || visited[x, y])
             {
@@ -170,14 +193,13 @@ namespace Quoridor
                 int newX = x + dx[direction];
                 int newY = y + dy[direction];
 
-                //if (newX > board.size() - 1 || newY > board.size() - 1)
-                //    continue;
+
 
                 if (checkMoveDistance(new Point(x, y), newX, newY) &&
                     checkForWall(new Point(x, y), newX, newY) &&
-                    !(board[newX, newY] is Wall) &&
                     DFS(newX, newY, destinationRow, visited))
                 {
+                    Console.WriteLine("Wall can be placed");
                     return true;
                 }
             }

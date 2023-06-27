@@ -149,7 +149,7 @@ namespace ServerApp
 
                     if (move.isWall)
                     {
-                        game.PlaceWall(move.X*2+1, move.Y*2+1, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL);
+                        if (!game.PlaceWall(move.X * 2 + 1, move.Y * 2 + 1, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
                     }
                     else
                     {
