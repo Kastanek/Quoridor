@@ -73,10 +73,10 @@ namespace Quoridor
                 for (int j = 0; j < board.GetLength(1); j++)
                 {
                     GameEntity entity = board[i, j];
-                    Console.Write(entity); // This assumes that the GameEntity class has a suitable ToString method
+                    Console.Write(entity);
                     if (j < board.GetLength(1) - 1)
                     {
-                        Console.Write(" "); // separator for readability
+                        Console.Write(" "); 
                     }
                 }
                 Console.WriteLine();

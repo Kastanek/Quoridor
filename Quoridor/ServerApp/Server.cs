@@ -177,17 +177,7 @@ namespace ServerApp
             connectedClients.Remove(clientId);
             Console.WriteLine($"Client {clientId} disconnected.");
         }
-        //private void BroadcastGameState(Move move)
-        //{
-        //    string gameState = JsonConvert.SerializeObject(move);
-        //    byte[] message = ASCIIEncoding.ASCII.GetBytes(gameState);
-
-        //    foreach (var client in connectedClients.Values)
-        //    {
-        //        NetworkStream clientStream = client.GetStream();
-        //        clientStream.Write(message, 0, message.Length);
-        //    }
-        //}
+   
         private void BroadcastGameState(Board board)
         {
             string gameState = JsonConvert.SerializeObject(board.board, settings);
