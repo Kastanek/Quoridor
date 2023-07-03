@@ -34,8 +34,12 @@ namespace Quoridor
                 var prev = player.CurrentPosition;
 
                 //check if the move is valid
-                if (!checkMoveDistance(prev, x, y)) return false;
-                if (!checkForWall(prev, x, y)) return false;
+                if (!IsMoveValid(prev, x, y))
+                {
+                    Console.WriteLine("This move is not legal");
+                    return false;
+                }
+
 
                 //make the move
                 board[prev.X, prev.Y] = new EmptySquare();
@@ -50,19 +54,87 @@ namespace Quoridor
                 return false;
             }
         }
-        private bool checkMoveDistance(Point prev, int x, int y)
+        private bool IsMoveValid(Point prev, int x, int y)
 
         {
             if (x >= board.size() || x < 0) return false;
             if (y >= board.size() || y < 0) return false;
             int deltaX = Math.Abs(prev.X - x);
             int deltaY = Math.Abs(prev.Y - y);
+            if (deltaY == 0 && deltaX == 0) return false;
+            if (board[x, y] is Player) return false;
 
-            if (deltaX > 2) return false;
 
-            if (deltaX == 2) return deltaY < 2;
+            if (deltaX > 4) return false;
 
-            return deltaY == 2;
+            if (deltaX == 4)
+            {
+                if (deltaY > 2) return false;
+                if (deltaY != 0) return false;
+
+                if (prev.X < x)
+                {
+                    if (!(board[x - 2, y] is Player)) return false;
+                    if (!checkForWall(prev, x - 2, y)) return false;
+                    return (checkForWall(new Point(x - 2, y), x, y));
+                }
+
+                else if (prev.X > x)
+                {
+                    if (!(board[x + 2, y] is Player)) return false;
+                    if (!checkForWall(prev, x + 2, y)) return false;
+                    return (checkForWall(new Point(x + 2, y), x, y));
+                }
+
+
+            }
+
+
+            if (deltaX == 2)
+            {
+                if (deltaY > 2) return false;
+                if (deltaY == 2)
+                {
+                    int xt = prev.X > x ? 2 : -2;
+                    int yt = prev.Y > y ? 2 : -2;
+
+                    int dx = -xt;
+                    int dy = -yt;
+
+                    if ((board[x, y + yt] is Player))
+                    {
+                        if (!checkForWall(prev, x, y + yt)) return false;
+                        if (checkForWall(new Point(x, y + yt), x + dx, y + yt)) return false;
+                        return checkForWall(new Point(x, y + yt), x, y);
+                    }
+                    else if ((board[x + xt, y] is Player))
+                    {
+                        if (!checkForWall(prev, x + xt, y)) return false;
+                        if (checkForWall(new Point(x + xt, y), x + xt, y + dy)) return false;
+                        return checkForWall(new Point(x + xt, y), x, y);
+                    }
+                    return false;
+
+
+
+                }
+                return (deltaY < 2) && (checkForWall(prev, x, y));
+            }
+
+
+
+            if (deltaY == 4)
+            {
+
+
+                int t = prev.Y > y ? 2 : -2;
+
+                if (!(board[x, y + t] is Player)) return false;
+                if (!checkForWall(prev, x, y + t)) return false;
+                return (checkForWall(new Point(x, y + t), x, y));
+
+            }
+            return (deltaY == 2) && checkForWall(prev, x, y);
         }
         private bool checkForWall(Point prev, int x, int y)
         {
@@ -195,8 +267,7 @@ namespace Quoridor
 
 
 
-                if (checkMoveDistance(new Point(x, y), newX, newY) &&
-                    checkForWall(new Point(x, y), newX, newY) &&
+                if (IsMoveValid(new Point(x, y), newX, newY) &&
                     DFS(newX, newY, destinationRow, visited))
                 {
                     Console.WriteLine("Wall can be placed");
