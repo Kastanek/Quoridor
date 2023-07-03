@@ -199,7 +199,7 @@ namespace QuoridorGUI
 
 
 
-                if (info.y + 1 < borders.GetLength(1) - 1)
+                if (info.y + 1 < borders.GetLength(1))
                 {
                     borders[info.x, info.y + 1, 0].Hide();
                 }
@@ -221,7 +221,7 @@ namespace QuoridorGUI
                 //borders[info.x, info.y, 0].BackColor=Color.Black;
 
 
-                if (info.x + 1 < borders.GetLength(0) - 1)
+                if (info.x + 1 < borders.GetLength(0))
                 {
                     borders[info.x + 1, info.y, 1].Hide();
                 }

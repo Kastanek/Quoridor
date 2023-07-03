@@ -18,10 +18,10 @@ namespace QuoridorGUI
         public static bool started { get; set; }
         public MenuForm()
         {
-            WindowState = FormWindowState.Maximized;
+            //WindowState = FormWindowState.Maximized;
             // Set the client size to match the working area of the screen
-            Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
-            ClientSize = new Size(workingArea.Width, workingArea.Height);
+            //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
+           // ClientSize = new Size(workingArea.Width, workingArea.Height);
             started = false;
             InitializeComponent();
             SwitchPanel(MenuPanel);
@@ -101,7 +101,7 @@ namespace QuoridorGUI
 
         private void joinGame_Click(object sender, EventArgs e)
         {
-            var client = new Client(nameLabel.Text, colorPickPanel.BackColor);
+            var client = new Client(nameText.Text, colorPickPanel.BackColor);
             client.Show();
             this.Hide();
         }

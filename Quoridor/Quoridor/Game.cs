@@ -6,15 +6,17 @@ namespace Quoridor
     public class Game
     {
         public Board board { get; set; }
+        public Player? winner { get; set; }
         private List<Player> players;
-        // private Dictionary<Player, Point> previousPlayerPosition = new();
         private Dictionary<Player, int> destination = new();
         private Player playerOnTurn;
+        private int index;
 
         public Game(int size)
         {
             board = new Board(9);
             players = new();
+            winner = null;
         }
         public void Start()
         {
@@ -28,6 +30,11 @@ namespace Quoridor
 
         public bool MovePlayer(Player player, int x, int y)
         {
+            if (!IsPlayerOnTurn(player))
+            {
+                Console.WriteLine($"It's not players \"{player.Name}\" move");
+                return false;
+            }
             try
             {
                 //retrieve curernt position of the player
@@ -45,6 +52,7 @@ namespace Quoridor
                 board[prev.X, prev.Y] = new EmptySquare();
                 board[x, y] = player;
                 player.CurrentPosition = new Point(x, y);
+                NextPlayer();
 
                 return true;
             }
@@ -53,6 +61,19 @@ namespace Quoridor
                 Console.WriteLine($"Unexpected error ocurred:\n{e.Message}");
                 return false;
             }
+        }
+        private bool IsPlayerOnTurn(Player player)
+        {
+            return player.Equals(playerOnTurn);
+        }
+        private void NextPlayer()
+        {
+            playerOnTurn = players[++index % players.Count];
+            Console.WriteLine($"It's player \"{playerOnTurn.Name}\" move");
+        }
+        private void checkForWin()
+        {
+
         }
         private bool IsMoveValid(Point prev, int x, int y)
 
@@ -135,6 +156,9 @@ namespace Quoridor
 
             }
             return (deltaY == 2) && checkForWall(prev, x, y);
+
+
+
         }
         private bool checkForWall(Point prev, int x, int y)
         {
@@ -163,9 +187,9 @@ namespace Quoridor
         }
 
 
-        public bool PlaceWall(int x, int y, WallOrientation orientation)
+        public bool PlaceWall(Player player, int x, int y, WallOrientation orientation)
         {
-
+            if (!IsPlayerOnTurn(player)) return false;
             Wall wall = new Wall();
             wall.Middle = new Point(x, y);
             if (orientation == WallOrientation.HORIZONTAL)
@@ -187,6 +211,7 @@ namespace Quoridor
                 RemoveWall(x, y, orientation);
                 return false;
             }
+            NextPlayer();
             return true;
         }
         private void RemoveWall(int x, int y, WallOrientation orientation)
@@ -294,7 +319,8 @@ namespace Quoridor
             players[1].CurrentPosition = new Point(16, 8);
             destination.Add(players[0], 16);
             destination.Add(players[1], 0);
-            //playerOnTurn = players[0];
+            index = 0;
+            playerOnTurn = players[index];
 
 
         }

@@ -20,13 +20,9 @@ namespace ServerApp
         private readonly TcpListener server;
         private readonly Thread listenThread;
         private Dictionary<Guid, TcpClient> connectedClients = new Dictionary<Guid, TcpClient>();
-        private int i;
-        private List<Guid> clientIds = new();
-        private Guid? currentTurnClientId = null;
         private int playersCount;
         private bool gameStart = false;
         private Game game = new Game(9);
-        private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
       
 
 
@@ -111,15 +107,9 @@ namespace ServerApp
             var player = JsonConvert.DeserializeObject<Player>(serverMessage, settings);
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
-            clientIds.Add(clientId);
-            players.Add(clientId, player);
             Console.WriteLine($"Client {player.Id} connected.");
             game.AddPlayer(player);
 
-            if (currentTurnClientId == null) // If it's the first client to connect, give it the first move
-            {
-                currentTurnClientId = player.Id;
-            }
 
             while (true)
             {
@@ -141,15 +131,14 @@ namespace ServerApp
 
                
 
-                if (player.Id == clientIds[i]) // Check if it's the client's turn
-                {
+               
                     string receivedMessage = encoder.GetString(message, 0, bytesRead);
                     Move move = JsonConvert.DeserializeObject<Move>(receivedMessage);
                     Console.WriteLine(move);
 
                     if (move.isWall)
                     {
-                        if (!game.PlaceWall(move.X * 2 + 1, move.Y * 2 + 1, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
+                        if (!game.PlaceWall(player,move.X * 2 + 1, move.Y * 2 + 1, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
                     }
                     else
                     {
@@ -158,18 +147,8 @@ namespace ServerApp
                    
                     Console.WriteLine();
                     game.Print();
-                    BroadcastGameState(game.board);
-                   
-
-                    i++;
-                    i = i % playersCount;
-
-                }
-
-                else
-                {
-                    Console.WriteLine($"It's not client {clientId}'s turn.");
-                }
+                    BroadcastGameState(game.board);               
+                
             }
 
             tcpClient.Close();
