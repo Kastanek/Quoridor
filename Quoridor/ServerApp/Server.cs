@@ -119,17 +119,17 @@ namespace ServerApp
                 {
                     bytesRead = clientStream.Read(message, 0, 4096);
                 }
-                catch
+                catch (IOException)
                 {
-                    break;
+                    // The client has disconnected
+                    HandleClientDisconnection(tcpClient);
+                    return;
                 }
 
                 if (bytesRead == 0)
                 {
                     break;
                 }
-
-               
 
                
                     string receivedMessage = encoder.GetString(message, 0, bytesRead);
@@ -156,7 +156,20 @@ namespace ServerApp
             connectedClients.Remove(clientId);
             Console.WriteLine($"Client {clientId} disconnected.");
         }
-   
+
+        private void HandleClientDisconnection(TcpClient client)
+        {
+            client.Close();
+
+            // Remove the client from the list of connected clients
+            Guid clientId = connectedClients.First(kvp => kvp.Value == client).Key;
+            connectedClients.Remove(clientId);
+
+            Console.WriteLine($"Client {clientId} disconnected.");
+
+            // Handle the disconnection according to the rules of the game
+            // For example, you might end the game, or replace the disconnected player with a bot
+        }
         private void BroadcastGameState(Board board)
         {
             string gameState = JsonConvert.SerializeObject(board.board, settings);

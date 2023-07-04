@@ -199,7 +199,13 @@ namespace QuoridorGUI
             var result = MessageBox.Show("Are you sure to exit the game?", "Exit", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
-                //client.Dispose();
+                // Close the connection
+                if (client != null && client.Connected)
+                {
+                    stream.Close();
+                    client.Close();
+                }
+
                 Application.Exit();
             }
         }
