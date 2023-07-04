@@ -38,7 +38,7 @@ namespace QuoridorGUI
             this.playerColor = color;
             ConnectToServer();
             SwitchPanel(waiting);
-           // Console.WriteLine("consz "+color.ToArgb()+color.ToString());
+            // Console.WriteLine("consz "+color.ToArgb()+color.ToString());
 
         }
 
@@ -68,7 +68,7 @@ namespace QuoridorGUI
                 stream = client.GetStream();
                 SendPlayerInfoToServer(new Player(clientId, name, playerColor.ToArgb()));
 
-                Console.WriteLine("color "+playerColor.ToArgb());
+                Console.WriteLine("color " + playerColor.ToArgb());
                 Console.WriteLine("Connected to server.");
 
                 Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
@@ -112,13 +112,6 @@ namespace QuoridorGUI
             }
         }
 
-        //private void SendClientIdToServer()
-        //{
-        //    byte[] bytes = Encoding.ASCII.GetBytes(clientId);
-        //    stream.Write(bytes, 0, bytes.Length);
-        //    Console.WriteLine("Sent client ID to server: " + clientId);
-        //}
-
         private void ListenForServerUpdates()
         {
             byte[] message = new byte[16384];
@@ -127,70 +120,80 @@ namespace QuoridorGUI
             while (true)
             {
                 bytesRead = stream.Read(message, 0, 16384);
-                string serverMessage = Encoding.ASCII.GetString(message, 0, bytesRead);
+                string json = Encoding.ASCII.GetString(message, 0, bytesRead);
 
-                if (!string.IsNullOrEmpty(serverMessage))
+                if (!string.IsNullOrEmpty(json))
                 {
-                    // Console.WriteLine("Received update from server: " + serverMessage);
-                    if (!gameStart)
-                    {
-                        this.Invoke((MethodInvoker)delegate
-                        {
-                            SwitchPanel(gamePanel);
-                        });
-                        gameStart = true;
-                    }
+                    var serverMessage = JsonConvert.DeserializeObject<ServerMessage>(json);
 
-                    this.Invoke((MethodInvoker)delegate
+                    switch (serverMessage.Type)
                     {
-                        var board = JsonConvert.DeserializeObject<GameEntity[,]>(serverMessage, settings);
-                        board.GetLength(0);
-
-              
-                        for (int i = 0; i < board.GetLength(0); i++)
-                        {
-                            for (int j = 0; j < board.GetLength(1); j++)
+                        case MessageType.GAMESTATE:
+                            var board = JsonConvert.DeserializeObject<GameEntity[,]>(serverMessage.Data, settings);
+                            this.Invoke((MethodInvoker)delegate
                             {
-                                if (board[i, j] is Wall)
+                                if (!gameStart)
                                 {
-                                    var wall = board[i, j] as Wall;
-                                    //TODO MAPPER
-                                    var btn = borders[(wall.Middle.X-1)/2, (wall.Middle.Y-1)/2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
-                                   
-                                    btn.BackColor = Color.SaddleBrown;
-                                    var info = (ButtonInfo)btn.Tag;
-                                    info.used = true;
-                                    btn.Tag = info;
-                                    DisableUnavailabvleButtons(btn);
-                                    btn.BringToFront();
-                                    btn.Enabled = false;
-                                }
-                                else if (board[i, j] is Player)
-                                {
-                                    var player = board[i, j] as Player;
-                                    squares[i/2, j/2].DrawCircle(Color.FromArgb(player.color));
-                                    if (player.isWinner)
-                                        winner = player;
-                                }
-                                else if (board[i,j] is EmptySquare)
-                                {
-                                    squares[i / 2, j / 2].ClearCircle();
-                                }
-                            }
-                        }
 
-                        if (winner != null)
-                        {
-                            Console.WriteLine($"Player \"{winner.Name}\" won!");
+                                    SwitchPanel(gamePanel);
+                                    gameStart = true;
+                                }
 
-                        }
+                                UpdateGameState(board);
+                            });
 
-                    });
+                            break;
+
+                        case MessageType.DISCONNECT:
+                            var clientId = Guid.Parse(serverMessage.Data);
+                            // Handle thedisconnection of the player...
+                            break;
+
+
+                    }
                 }
+            }
+        }
+        private void UpdateGameState(GameEntity[,] board)
+        {
+            for (int i = 0; i < board.GetLength(0); i++)
+            {
+                for (int j = 0; j < board.GetLength(1); j++)
+                {
+                    if (board[i, j] is Wall)
+                    {
+                        var wall = board[i, j] as Wall;
+                        //TODO MAPPER
+                        var btn = borders[(wall.Middle.X - 1) / 2, (wall.Middle.Y - 1) / 2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
 
+                        btn.BackColor = Color.SaddleBrown;
+                        var info = (ButtonInfo)btn.Tag;
+                        info.used = true;
+                        btn.Tag = info;
+                        DisableUnavailabvleButtons(btn);
+                        btn.BringToFront();
+                        btn.Enabled = false;
+                    }
+                    else if (board[i, j] is Player)
+                    {
+                        var player = board[i, j] as Player;
+                        squares[i / 2, j / 2].DrawCircle(Color.FromArgb(player.color));
+                        if (player.isWinner)
+                            winner = player;
+                    }
+                    else if (board[i, j] is EmptySquare)
+                    {
+                        squares[i / 2, j / 2].ClearCircle();
+                    }
+                }
+            }
 
+            if (winner != null)
+            {
+                Console.WriteLine($"Player \"{winner.Name}\" won!");
 
             }
+
 
         }
 

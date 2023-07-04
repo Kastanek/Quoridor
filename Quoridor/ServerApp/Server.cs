@@ -6,6 +6,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using Quoridor;
+
 using System.Drawing;
 using System.Drawing.Printing;
 using System.IO;
@@ -172,16 +173,21 @@ namespace ServerApp
         }
         private void BroadcastGameState(Board board)
         {
-            string gameState = JsonConvert.SerializeObject(board.board, settings);
-            // Console.WriteLine(gameState);
-            byte[] message = Encoding.ASCII.GetBytes(gameState);
+            var message = new ServerMessage
+            {
+                Type = MessageType.GAMESTATE,
+                Data = JsonConvert.SerializeObject(board.board, settings)
+            };
+            var json = JsonConvert.SerializeObject(message);
+            byte[] bytes = Encoding.ASCII.GetBytes(json);
 
             foreach (var client in connectedClients.Values)
             {
                 NetworkStream clientStream = client.GetStream();
-                clientStream.Write(message, 0, message.Length);
+                clientStream.Write(bytes, 0, bytes.Length);
             }
         }
+    
         private void BroadcastGameState(string gameState)
         {
 
