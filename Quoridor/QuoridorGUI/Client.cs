@@ -21,6 +21,7 @@ namespace QuoridorGUI
         private Color playerColor;
         private string name;
         private bool gameStart = false;
+        private Player? winner;
         public Client(string name, Color color)
         {
             //WindowState = FormWindowState.Maximized;
@@ -168,12 +169,20 @@ namespace QuoridorGUI
                                 {
                                     var player = board[i, j] as Player;
                                     squares[i/2, j/2].DrawCircle(Color.FromArgb(player.color));
+                                    if (player.isWinner)
+                                        winner = player;
                                 }
                                 else if (board[i,j] is EmptySquare)
                                 {
                                     squares[i / 2, j / 2].ClearCircle();
                                 }
                             }
+                        }
+
+                        if (winner != null)
+                        {
+                            Console.WriteLine($"Player \"{winner.Name}\" won!");
+
                         }
 
                     });

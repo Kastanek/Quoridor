@@ -14,7 +14,8 @@ namespace Quoridor
         public Point CurrentPosition { get; set; }
         public string Name { get; init; }
         public int WallsLeft { get; set; }
-        public int color { get; set; }
+        public int color { get; init; }
+        public bool isWinner { get; set; }
         public Player(Guid id, string name, int color)
         {
             Id = id;
