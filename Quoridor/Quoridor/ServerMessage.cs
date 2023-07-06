@@ -16,6 +16,12 @@ namespace Quoridor
     {
         GAMESTATE,
         DISCONNECT,
-        MOVE
+        MOVE,
+        ADMIN,
+        LOBBY,
+        SITTING_NORTH,
+        SITTING_SOUTH,
+        SITTING_EAST,
+        SITTING_WEST,
     }
 }

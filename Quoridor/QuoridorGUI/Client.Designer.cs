@@ -33,13 +33,13 @@
             sitButton1 = new Button();
             playerName1 = new TextBox();
             lobby = new Panel();
+            startGame = new Button();
             playerName4 = new TextBox();
             playerName3 = new TextBox();
             playerName2 = new TextBox();
             sitButton3 = new Button();
             sitButton2 = new Button();
             sitButton4 = new Button();
-            startGame = new Button();
             lobby.SuspendLayout();
             SuspendLayout();
             // 
@@ -68,6 +68,7 @@
             sitButton1.TabIndex = 3;
             sitButton1.Text = "Sit";
             sitButton1.UseVisualStyleBackColor = true;
+            sitButton1.Click += sitButton1_Click;
             // 
             // playerName1
             // 
@@ -94,6 +95,16 @@
             lobby.Name = "lobby";
             lobby.Size = new Size(1079, 827);
             lobby.TabIndex = 5;
+            // 
+            // startGame
+            // 
+            startGame.Location = new Point(896, 741);
+            startGame.Name = "startGame";
+            startGame.Size = new Size(158, 58);
+            startGame.TabIndex = 11;
+            startGame.Text = "Start";
+            startGame.UseVisualStyleBackColor = true;
+            startGame.Visible = false;
             // 
             // playerName4
             // 
@@ -148,15 +159,6 @@
             sitButton4.TabIndex = 5;
             sitButton4.Text = "Sit";
             sitButton4.UseVisualStyleBackColor = true;
-            // 
-            // startGame
-            // 
-            startGame.Location = new Point(896, 741);
-            startGame.Name = "startGame";
-            startGame.Size = new Size(158, 58);
-            startGame.TabIndex = 11;
-            startGame.Text = "Start";
-            startGame.UseVisualStyleBackColor = true;
             // 
             // Client
             // 

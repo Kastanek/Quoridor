@@ -96,7 +96,7 @@ namespace QuoridorGUI
                     var message = new ServerMessage
                     {
                         Type = MessageType.MOVE,
-                        Data = JsonConvert.SerializeObject(move,settings)
+                        Data = JsonConvert.SerializeObject(move, settings)
                     };
 
                     string jsonMove = JsonConvert.SerializeObject(message);
@@ -105,6 +105,25 @@ namespace QuoridorGUI
                 }
             }
         }
+
+        //private void SendDataToServer(MessageType type,Player player)
+        //{
+        //    if (client != null)
+        //    {
+        //        if (client.Connected)
+        //        {
+        //            var message = new ServerMessage
+        //            {
+        //                Type = type,
+        //                Data = JsonConvert.SerializeObject(move, settings)
+        //            };
+
+        //            string jsonMove = JsonConvert.SerializeObject(message);
+        //            byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
+        //            stream.Write(buffer, 0, buffer.Length);
+        //        }
+        //    }
+        //}
         private void SendPlayerInfoToServer(Player player)
         {
             if (client != null)
@@ -152,14 +171,44 @@ namespace QuoridorGUI
                             break;
 
                         case MessageType.DISCONNECT:
-                            var clientId = Guid.Parse(serverMessage.Data);
+                            var client = Guid.Parse(serverMessage.Data);
                             // Handle thedisconnection of the player...
+                            break;
+
+                        case MessageType.ADMIN:
+                            var adminId = Guid.Parse(serverMessage.Data);
+                            if (adminId == clientId)
+                            {
+                                admin = true;
+                                this.Invoke((MethodInvoker)delegate
+                                {
+                                    startGame.Visible = true;
+                                });
+                            }
+                            break;
+
+                        case MessageType.LOBBY:
+                            var players = JsonConvert.DeserializeObject<Player[]>(serverMessage.Data, settings);
+                            this.Invoke((MethodInvoker)delegate
+                            {
+                                UpdateLobby(playerName1, players[2]);
+                                UpdateLobby(playerName2, players[0]);
+                                UpdateLobby(playerName3, players[3]);
+                                UpdateLobby(playerName4, players[1]);
+                            });
+
                             break;
 
 
                     }
                 }
             }
+        }
+        private void UpdateLobby(TextBox tb, Player player)
+        {
+            if (player == null)
+                return;
+            tb.Text = player.Name;
         }
         private void UpdateGameState(GameEntity[,] board)
         {
@@ -224,6 +273,9 @@ namespace QuoridorGUI
             TypeNameHandling = TypeNameHandling.Auto
         };
 
-
+        private void sitButton1_Click(object sender, EventArgs e)
+        {
+            playerName1.Text = name;
+        }
     }
 }

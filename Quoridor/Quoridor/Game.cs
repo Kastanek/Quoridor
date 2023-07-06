@@ -16,9 +16,9 @@ namespace Quoridor
                 this.col = col;
             }
         }
-        public Board board { get; set; }
+        public Board board { get; }
         public Player? winner { get; set; }
-        private List<Player> players;
+        public Player[] players { get; }
         private Dictionary<Player, Destination> destinations = new();
         private Player playerOnTurn;
         private int index;
@@ -26,12 +26,12 @@ namespace Quoridor
         public Game(int size)
         {
             board = new Board(9);
-            players = new();
+            players = new Player[4];
             winner = null;
         }
         public void Start()
         {
-            switch (players.Count)
+            switch (players.Length)
             {
                 case 2: StartTwoPlayers(); break;
                 case 4: StartTwoPlayers(); break;
@@ -80,7 +80,7 @@ namespace Quoridor
         }
         private void NextPlayer()
         {
-            playerOnTurn = players[++index % players.Count];
+            playerOnTurn = players[++index % players.Length];
             Console.WriteLine($"It's player \"{playerOnTurn.Name}\" move");
         }
         private void checkForWin(Player player)
@@ -88,7 +88,7 @@ namespace Quoridor
             if ((player.CurrentPosition.X == destinations[player].row)
                 || (player.CurrentPosition.Y == destinations[player].col))
             {
-                player.isWinner=true;
+                player.isWinner = true;
                 Console.WriteLine($"Player \"{player.Name}\" won");
             }
         }
@@ -330,9 +330,15 @@ namespace Quoridor
 
             return false;
         }
-        public void AddPlayer(Player player)
+        public bool SitNorth(Player player,int position)
         {
-            players.Add(player);
+            if (players[position] != null)
+            {
+                Console.WriteLine("This position is already occupied by another player");
+                return false;
+            }
+            players[position] = player;
+            return true;
         }
         public void Print()
         {

@@ -85,7 +85,7 @@ namespace ServerApp
             {
                 if (!gameStart && playersCount == connectedClients.Count)
                 {
-                    Thread.Sleep(1000);
+                    Thread.Sleep(5000);
                     gameStart = true;
                     game.Start();
                     game.Print();
@@ -109,11 +109,15 @@ namespace ServerApp
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             Console.WriteLine($"Client {player.Id} connected.");
-            game.AddPlayer(player);
+            //game.AddPlayer(player);
 
 
             while (true)
             {
+                if (connectedClients.Count == 1)
+                {
+                    BroadcastMessage(MessageType.ADMIN, clientId.ToString());
+                }
                 bytesRead = 0;
 
                 try
@@ -131,6 +135,7 @@ namespace ServerApp
                 {
                     break;
                 }
+
 
 
                 string receivedMessage = encoder.GetString(message, 0, bytesRead);
@@ -152,6 +157,10 @@ namespace ServerApp
                         Console.WriteLine();
                         game.Print();
                         BroadcastGameState(game.board);
+                        break;
+                    case MessageType.SITTING_SOUTH:
+                        //game.SitNorth(0);
+
                         break;
                     default:
                         throw new ArgumentException();
@@ -205,6 +214,22 @@ namespace ServerApp
             {
                 Type = type,
                 Data = data
+            };
+            var json = JsonConvert.SerializeObject(message);
+            byte[] bytes = Encoding.ASCII.GetBytes(json);
+
+            foreach (var client in connectedClients.Values)
+            {
+                NetworkStream clientStream = client.GetStream();
+                clientStream.Write(bytes, 0, bytes.Length);
+            }
+        }
+        private void BroadcastLobby()
+        {
+            var message = new ServerMessage
+            {
+                Type = MessageType.LOBBY,
+                Data = JsonConvert.SerializeObject(game.players, settings)
             };
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
