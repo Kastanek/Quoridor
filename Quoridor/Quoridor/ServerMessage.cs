@@ -15,6 +15,7 @@ namespace Quoridor
     public enum MessageType
     {
         GAMESTATE,
-        DISCONNECT
+        DISCONNECT,
+        MOVE
     }
 }

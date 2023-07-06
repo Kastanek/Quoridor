@@ -31,25 +31,20 @@
             StartButton = new Button();
             JoinButton = new Button();
             MenuPanel = new Panel();
-            sender = new Button();
-            input = new TextBox();
-            startPanel = new Panel();
-            numericUpDown2 = new NumericUpDown();
-            textBox1 = new TextBox();
-            startServer = new Button();
-            numericUpDown1 = new NumericUpDown();
-            ExitButton = new Button();
             join = new Panel();
-            changeColorButton = new Button();
             nameLabel = new Label();
             nameText = new TextBox();
             joinGame = new Button();
-            colorPickPanel = new Panel();
+            startPanel = new Panel();
+            numericUpDown2 = new NumericUpDown();
+            startServer = new Button();
+            numericUpDown1 = new NumericUpDown();
+            ExitButton = new Button();
             MenuPanel.SuspendLayout();
+            join.SuspendLayout();
             startPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numericUpDown2).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
-            join.SuspendLayout();
             SuspendLayout();
             // 
             // StartButton
@@ -76,8 +71,6 @@
             // 
             // MenuPanel
             // 
-            MenuPanel.Controls.Add(sender);
-            MenuPanel.Controls.Add(input);
             MenuPanel.Controls.Add(StartButton);
             MenuPanel.Controls.Add(JoinButton);
             MenuPanel.Location = new Point(127, 99);
@@ -87,29 +80,51 @@
             MenuPanel.TabIndex = 2;
             MenuPanel.Visible = false;
             // 
-            // sender
+            // join
             // 
-            sender.Location = new Point(821, 81);
-            sender.Name = "sender";
-            sender.Size = new Size(156, 54);
-            sender.TabIndex = 4;
-            sender.Text = "send";
-            sender.UseVisualStyleBackColor = true;
+            join.Controls.Add(nameLabel);
+            join.Controls.Add(nameText);
+            join.Controls.Add(joinGame);
+            join.Location = new Point(127, 99);
+            join.Name = "join";
+            join.Size = new Size(1121, 598);
+            join.TabIndex = 4;
             // 
-            // input
+            // nameLabel
             // 
-            input.Location = new Point(773, 233);
-            input.Name = "input";
-            input.Size = new Size(308, 27);
-            input.TabIndex = 2;
+            nameLabel.AutoSize = true;
+            nameLabel.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            nameLabel.Location = new Point(461, 207);
+            nameLabel.Name = "nameLabel";
+            nameLabel.Size = new Size(82, 35);
+            nameLabel.TabIndex = 3;
+            nameLabel.Text = "Name";
+            // 
+            // nameText
+            // 
+            nameText.BorderStyle = BorderStyle.FixedSingle;
+            nameText.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            nameText.Location = new Point(429, 254);
+            nameText.Name = "nameText";
+            nameText.Size = new Size(165, 41);
+            nameText.TabIndex = 2;
+            // 
+            // joinGame
+            // 
+            joinGame.Location = new Point(442, 304);
+            joinGame.Name = "joinGame";
+            joinGame.Size = new Size(133, 51);
+            joinGame.TabIndex = 1;
+            joinGame.Text = "Join";
+            joinGame.UseVisualStyleBackColor = true;
+            joinGame.Click += joinGame_Click;
             // 
             // startPanel
             // 
             startPanel.Controls.Add(numericUpDown2);
-            startPanel.Controls.Add(textBox1);
             startPanel.Controls.Add(startServer);
             startPanel.Controls.Add(numericUpDown1);
-            startPanel.Location = new Point(130, 113);
+            startPanel.Location = new Point(127, 99);
             startPanel.Margin = new Padding(3, 4, 3, 4);
             startPanel.Name = "startPanel";
             startPanel.Size = new Size(1127, 604);
@@ -125,15 +140,6 @@
             numericUpDown2.Size = new Size(190, 27);
             numericUpDown2.TabIndex = 5;
             numericUpDown2.Value = new decimal(new int[] { 2, 0, 0, 0 });
-            // 
-            // textBox1
-            // 
-            textBox1.AllowDrop = true;
-            textBox1.Location = new Point(630, 16);
-            textBox1.Multiline = true;
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(484, 574);
-            textBox1.TabIndex = 4;
             // 
             // startServer
             // 
@@ -168,64 +174,6 @@
             ExitButton.UseVisualStyleBackColor = true;
             ExitButton.Click += ExitButton_Click;
             // 
-            // join
-            // 
-            join.Controls.Add(changeColorButton);
-            join.Controls.Add(nameLabel);
-            join.Controls.Add(nameText);
-            join.Controls.Add(joinGame);
-            join.Controls.Add(colorPickPanel);
-            join.Location = new Point(133, 116);
-            join.Name = "join";
-            join.Size = new Size(1121, 598);
-            join.TabIndex = 4;
-            // 
-            // changeColorButton
-            // 
-            changeColorButton.Location = new Point(151, 118);
-            changeColorButton.Name = "changeColorButton";
-            changeColorButton.Size = new Size(168, 52);
-            changeColorButton.TabIndex = 4;
-            changeColorButton.Text = "button1";
-            changeColorButton.UseVisualStyleBackColor = true;
-            changeColorButton.Click += changeColorButton_Click;
-            // 
-            // nameLabel
-            // 
-            nameLabel.AutoSize = true;
-            nameLabel.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            nameLabel.Location = new Point(63, 41);
-            nameLabel.Name = "nameLabel";
-            nameLabel.Size = new Size(82, 35);
-            nameLabel.TabIndex = 3;
-            nameLabel.Text = "Name";
-            // 
-            // nameText
-            // 
-            nameText.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            nameText.Location = new Point(151, 41);
-            nameText.Name = "nameText";
-            nameText.Size = new Size(165, 41);
-            nameText.TabIndex = 2;
-            // 
-            // joinGame
-            // 
-            joinGame.Location = new Point(461, 504);
-            joinGame.Name = "joinGame";
-            joinGame.Size = new Size(133, 51);
-            joinGame.TabIndex = 1;
-            joinGame.Text = "Join";
-            joinGame.UseVisualStyleBackColor = true;
-            joinGame.Click += joinGame_Click;
-            // 
-            // colorPickPanel
-            // 
-            colorPickPanel.BackColor = SystemColors.ActiveCaptionText;
-            colorPickPanel.Location = new Point(81, 118);
-            colorPickPanel.Name = "colorPickPanel";
-            colorPickPanel.Size = new Size(51, 52);
-            colorPickPanel.TabIndex = 0;
-            // 
             // MenuForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -237,15 +185,13 @@
             Controls.Add(ExitButton);
             Margin = new Padding(3, 4, 3, 4);
             Name = "MenuForm";
-            Text = "Form1";
+            Text = "c ";
             MenuPanel.ResumeLayout(false);
-            MenuPanel.PerformLayout();
-            startPanel.ResumeLayout(false);
-            startPanel.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)numericUpDown2).EndInit();
-            ((System.ComponentModel.ISupportInitialize)numericUpDown1).EndInit();
             join.ResumeLayout(false);
             join.PerformLayout();
+            startPanel.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)numericUpDown2).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numericUpDown1).EndInit();
             ResumeLayout(false);
         }
 
@@ -258,15 +204,10 @@
         private NumericUpDown numericUpDown1;
         private Panel startPanel;
         private Button startServer;
-        private TextBox textBox1;
-        private TextBox input;
-        private Button sender;
         private NumericUpDown numericUpDown2;
         private Panel join;
-        private Button changeColorButton;
         private Label nameLabel;
         private TextBox nameText;
         private Button joinGame;
-        private Panel colorPickPanel;
     }
 }

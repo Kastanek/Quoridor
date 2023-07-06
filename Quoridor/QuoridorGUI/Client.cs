@@ -18,11 +18,11 @@ namespace QuoridorGUI
         private NetworkStream stream;
         private Guid clientId;
         private Panel gamePanel;
-        private Color playerColor;
         private string name;
         private bool gameStart = false;
+        private bool admin = false;
         private Player? winner;
-        public Client(string name, Color color)
+        public Client(string name)
         {
             //WindowState = FormWindowState.Maximized;
             this.name = name;
@@ -35,9 +35,10 @@ namespace QuoridorGUI
             createGameBoard(9, gamePanel);
 
             clientId = Guid.NewGuid();
-            this.playerColor = color;
+
             ConnectToServer();
-            SwitchPanel(waiting);
+            SwitchPanel(lobby);
+            createGameBoard(9, lobbyGame);
             // Console.WriteLine("consz "+color.ToArgb()+color.ToString());
 
         }
@@ -66,9 +67,9 @@ namespace QuoridorGUI
             {
                 client = new TcpClient("localhost", 1234);
                 stream = client.GetStream();
-                SendPlayerInfoToServer(new Player(clientId, name, playerColor.ToArgb()));
+                SendPlayerInfoToServer(new Player(clientId, name));
 
-                Console.WriteLine("color " + playerColor.ToArgb());
+
                 Console.WriteLine("Connected to server.");
 
                 Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
@@ -92,7 +93,13 @@ namespace QuoridorGUI
             {
                 if (client.Connected)
                 {
-                    string jsonMove = JsonConvert.SerializeObject(move);
+                    var message = new ServerMessage
+                    {
+                        Type = MessageType.MOVE,
+                        Data = JsonConvert.SerializeObject(move,settings)
+                    };
+
+                    string jsonMove = JsonConvert.SerializeObject(message);
                     byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
                     stream.Write(buffer, 0, buffer.Length);
                 }
@@ -216,8 +223,6 @@ namespace QuoridorGUI
         {
             TypeNameHandling = TypeNameHandling.Auto
         };
-
-
 
 
     }

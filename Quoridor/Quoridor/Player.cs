@@ -16,12 +16,12 @@ namespace Quoridor
         public int WallsLeft { get; set; }
         public int color { get; init; }
         public bool isWinner { get; set; }
-        public Player(Guid id, string name, int color)
+        public Player(Guid id, string name)
         {
             Id = id;
             Name = name;
             WallsLeft = 10;
-            this.color = color;
+           
         }
         public override string ToString()
         {

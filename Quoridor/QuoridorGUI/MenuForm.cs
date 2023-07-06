@@ -21,7 +21,7 @@ namespace QuoridorGUI
             //WindowState = FormWindowState.Maximized;
             // Set the client size to match the working area of the screen
             //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
-           // ClientSize = new Size(workingArea.Width, workingArea.Height);
+            // ClientSize = new Size(workingArea.Width, workingArea.Height);
             started = false;
             InitializeComponent();
             SwitchPanel(MenuPanel);
@@ -75,33 +75,9 @@ namespace QuoridorGUI
         }
 
 
-        private void UpdateTextBox(string text)
-        {
-            if (textBox1.InvokeRequired)
-            {
-                textBox1.Invoke(new Action<string>(UpdateTextBox), text);  // Replace textBox1 with the name of your TextBox control
-            }
-            else
-            {
-                textBox1.AppendText(text);  // Replace textBox1 with the name of your TextBox control
-            }
-        }
-
-        private void changeColorButton_Click(object sender, EventArgs e)
-        {
-            var cd = new ColorDialog();
-            cd.SolidColorOnly = true;
-            cd.AllowFullOpen = true;
-            cd.FullOpen = true;
-            if (cd.ShowDialog() == DialogResult.OK)
-            {
-                colorPickPanel.BackColor = cd.Color;
-            }
-        }
-
         private void joinGame_Click(object sender, EventArgs e)
         {
-            var client = new Client(nameText.Text, colorPickPanel.BackColor);
+            var client = new Client(nameText.Text);
             client.Show();
             this.Hide();
         }

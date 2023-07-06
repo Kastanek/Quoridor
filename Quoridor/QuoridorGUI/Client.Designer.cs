@@ -28,33 +28,24 @@
         /// </summary>
         private void InitializeComponent()
         {
-            waiting = new Panel();
-            waitingText = new Label();
             exitButton = new Button();
-            waiting.SuspendLayout();
+            lobbyGame = new Panel();
+            sitButton1 = new Button();
+            playerName1 = new TextBox();
+            lobby = new Panel();
+            playerName4 = new TextBox();
+            playerName3 = new TextBox();
+            playerName2 = new TextBox();
+            sitButton3 = new Button();
+            sitButton2 = new Button();
+            sitButton4 = new Button();
+            startGame = new Button();
+            lobby.SuspendLayout();
             SuspendLayout();
-            // 
-            // waiting
-            // 
-            waiting.Controls.Add(waitingText);
-            waiting.Location = new Point(90, 49);
-            waiting.Name = "waiting";
-            waiting.Size = new Size(636, 339);
-            waiting.TabIndex = 0;
-            // 
-            // waitingText
-            // 
-            waitingText.AutoSize = true;
-            waitingText.Font = new Font("Segoe UI", 20F, FontStyle.Regular, GraphicsUnit.Point);
-            waitingText.Location = new Point(109, 128);
-            waitingText.Name = "waitingText";
-            waitingText.Size = new Size(411, 46);
-            waitingText.TabIndex = 0;
-            waitingText.Text = "Waiting For Players to join";
             // 
             // exitButton
             // 
-            exitButton.Location = new Point(1102, 639);
+            exitButton.Location = new Point(1224, 747);
             exitButton.Name = "exitButton";
             exitButton.Size = new Size(201, 85);
             exitButton.TabIndex = 1;
@@ -62,24 +53,137 @@
             exitButton.UseVisualStyleBackColor = true;
             exitButton.Click += exitButton_Click_1;
             // 
+            // lobbyGame
+            // 
+            lobbyGame.Location = new Point(291, 155);
+            lobbyGame.Name = "lobbyGame";
+            lobbyGame.Size = new Size(500, 500);
+            lobbyGame.TabIndex = 2;
+            // 
+            // sitButton1
+            // 
+            sitButton1.Location = new Point(53, 355);
+            sitButton1.Name = "sitButton1";
+            sitButton1.Size = new Size(177, 49);
+            sitButton1.TabIndex = 3;
+            sitButton1.Text = "Sit";
+            sitButton1.UseVisualStyleBackColor = true;
+            // 
+            // playerName1
+            // 
+            playerName1.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            playerName1.Location = new Point(53, 410);
+            playerName1.Name = "playerName1";
+            playerName1.ReadOnly = true;
+            playerName1.Size = new Size(177, 41);
+            playerName1.TabIndex = 4;
+            // 
+            // lobby
+            // 
+            lobby.Controls.Add(startGame);
+            lobby.Controls.Add(playerName4);
+            lobby.Controls.Add(playerName3);
+            lobby.Controls.Add(playerName2);
+            lobby.Controls.Add(sitButton3);
+            lobby.Controls.Add(sitButton2);
+            lobby.Controls.Add(sitButton4);
+            lobby.Controls.Add(lobbyGame);
+            lobby.Controls.Add(playerName1);
+            lobby.Controls.Add(sitButton1);
+            lobby.Location = new Point(14, 12);
+            lobby.Name = "lobby";
+            lobby.Size = new Size(1079, 827);
+            lobby.TabIndex = 5;
+            // 
+            // playerName4
+            // 
+            playerName4.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            playerName4.Location = new Point(461, 752);
+            playerName4.Name = "playerName4";
+            playerName4.ReadOnly = true;
+            playerName4.Size = new Size(177, 41);
+            playerName4.TabIndex = 10;
+            // 
+            // playerName3
+            // 
+            playerName3.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            playerName3.Location = new Point(845, 391);
+            playerName3.Name = "playerName3";
+            playerName3.ReadOnly = true;
+            playerName3.Size = new Size(177, 41);
+            playerName3.TabIndex = 9;
+            // 
+            // playerName2
+            // 
+            playerName2.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            playerName2.Location = new Point(461, 67);
+            playerName2.Name = "playerName2";
+            playerName2.ReadOnly = true;
+            playerName2.Size = new Size(177, 41);
+            playerName2.TabIndex = 8;
+            // 
+            // sitButton3
+            // 
+            sitButton3.Location = new Point(845, 336);
+            sitButton3.Name = "sitButton3";
+            sitButton3.Size = new Size(177, 49);
+            sitButton3.TabIndex = 7;
+            sitButton3.Text = "Sit";
+            sitButton3.UseVisualStyleBackColor = true;
+            // 
+            // sitButton2
+            // 
+            sitButton2.Location = new Point(461, 12);
+            sitButton2.Name = "sitButton2";
+            sitButton2.Size = new Size(177, 49);
+            sitButton2.TabIndex = 6;
+            sitButton2.Text = "Sit";
+            sitButton2.UseVisualStyleBackColor = true;
+            // 
+            // sitButton4
+            // 
+            sitButton4.Location = new Point(461, 697);
+            sitButton4.Name = "sitButton4";
+            sitButton4.Size = new Size(177, 49);
+            sitButton4.TabIndex = 5;
+            sitButton4.Text = "Sit";
+            sitButton4.UseVisualStyleBackColor = true;
+            // 
+            // startGame
+            // 
+            startGame.Location = new Point(896, 741);
+            startGame.Name = "startGame";
+            startGame.Size = new Size(158, 58);
+            startGame.TabIndex = 11;
+            startGame.Text = "Start";
+            startGame.UseVisualStyleBackColor = true;
+            // 
             // Client
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1372, 870);
+            ClientSize = new Size(1531, 870);
+            Controls.Add(lobby);
             Controls.Add(exitButton);
-            Controls.Add(waiting);
             Name = "Client";
             Text = "Client";
-            waiting.ResumeLayout(false);
-            waiting.PerformLayout();
+            lobby.ResumeLayout(false);
+            lobby.PerformLayout();
             ResumeLayout(false);
         }
 
         #endregion
-
-        private Panel waiting;
-        private Label waitingText;
         private Button exitButton;
+        private Panel lobbyGame;
+        private Button sitButton1;
+        private TextBox playerName1;
+        private Panel lobby;
+        private TextBox playerName4;
+        private TextBox playerName3;
+        private TextBox playerName2;
+        private Button sitButton3;
+        private Button sitButton2;
+        private Button sitButton4;
+        private Button startGame;
     }
 }

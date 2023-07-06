@@ -24,7 +24,7 @@ namespace ServerApp
         private int playersCount;
         private bool gameStart = false;
         private Game game = new Game(9);
-      
+
 
 
 
@@ -132,24 +132,34 @@ namespace ServerApp
                     break;
                 }
 
-               
-                    string receivedMessage = encoder.GetString(message, 0, bytesRead);
-                    Move move = JsonConvert.DeserializeObject<Move>(receivedMessage);
-                    Console.WriteLine(move);
 
-                    if (move.isWall)
-                    {
-                        if (!game.PlaceWall(player,move.X * 2 + 1, move.Y * 2 + 1, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
-                    }
-                    else
-                    {
-                        if (!game.MovePlayer(player, move.X*2, move.Y*2)) continue;
-                    }
-                   
-                    Console.WriteLine();
-                    game.Print();
-                    BroadcastGameState(game.board);               
-                
+                string receivedMessage = encoder.GetString(message, 0, bytesRead);
+                var json = JsonConvert.DeserializeObject<ServerMessage>(receivedMessage);
+
+                switch (json.Type)
+                {
+                    case MessageType.MOVE:
+                        Move move = JsonConvert.DeserializeObject<Move>(json.Data);
+                        if (move.isWall)
+                        {
+                            if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
+                        }
+                        else
+                        {
+                            if (!game.MovePlayer(player, move.X * 2, move.Y * 2)) continue;
+                        }
+
+                        Console.WriteLine();
+                        game.Print();
+                        BroadcastGameState(game.board);
+                        break;
+                    default:
+                        throw new ArgumentException();
+
+                }
+
+
+
             }
 
             tcpClient.Close();
@@ -167,6 +177,7 @@ namespace ServerApp
             connectedClients.Remove(clientId);
 
             Console.WriteLine($"Client {clientId} disconnected.");
+            BroadcastMessage(MessageType.DISCONNECT, clientId.ToString());
 
             // Handle the disconnection according to the rules of the game
             // For example, you might end the game, or replace the disconnected player with a bot
@@ -187,16 +198,21 @@ namespace ServerApp
                 clientStream.Write(bytes, 0, bytes.Length);
             }
         }
-    
-        private void BroadcastGameState(string gameState)
-        {
 
-            byte[] message = Encoding.ASCII.GetBytes(gameState);
+        private void BroadcastMessage(MessageType type, string data)
+        {
+            var message = new ServerMessage
+            {
+                Type = type,
+                Data = data
+            };
+            var json = JsonConvert.SerializeObject(message);
+            byte[] bytes = Encoding.ASCII.GetBytes(json);
 
             foreach (var client in connectedClients.Values)
             {
                 NetworkStream clientStream = client.GetStream();
-                clientStream.Write(message, 0, message.Length);
+                clientStream.Write(bytes, 0, bytes.Length);
             }
         }
         private static readonly JsonSerializerSettings settings = new JsonSerializerSettings
