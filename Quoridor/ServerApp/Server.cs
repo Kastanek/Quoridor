@@ -24,6 +24,7 @@ namespace ServerApp
         private int playersCount;
         private bool gameStart = false;
         private Game game = new Game(9);
+        private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
 
 
 
@@ -54,8 +55,8 @@ namespace ServerApp
         private void ListenForClients()
         {
             server.Start();
-            Thread gameStartThread = new Thread(gameStartEvent);
-            gameStartThread.Start();
+            //Thread gameStartThread = new Thread(gameStartEvent);
+            //gameStartThread.Start();
 
             while (true)
 
@@ -109,7 +110,7 @@ namespace ServerApp
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             Console.WriteLine($"Client {player.Id} connected.");
-            //game.AddPlayer(player);
+            players.Add(clientId, player);
 
 
             while (true)
@@ -158,10 +159,29 @@ namespace ServerApp
                         game.Print();
                         BroadcastGameState(game.board);
                         break;
-                    case MessageType.SITTING_SOUTH:
-                        //game.SitNorth(0);
 
+                    case MessageType.START:
+                        game.Start();
+                        game.Print();
+                        BroadcastGameState(game.board);
                         break;
+                    case MessageType.SITTING_SOUTH:
+                        game.Sit(players[Guid.Parse(json.Data)], 1);
+                        BroadcastLobby();
+                        break;
+                    case MessageType.SITTING_NORTH:
+                        game.Sit(players[Guid.Parse(json.Data)], 0);
+                        BroadcastLobby();
+                        break;
+                    case MessageType.SITTING_EAST:
+                        game.Sit(players[Guid.Parse(json.Data)], 2);
+                        BroadcastLobby();
+                        break;
+                    case MessageType.SITTING_WEST:
+                        game.Sit(players[Guid.Parse(json.Data)], 3);
+                        BroadcastLobby();
+                        break;
+
                     default:
                         throw new ArgumentException();
 

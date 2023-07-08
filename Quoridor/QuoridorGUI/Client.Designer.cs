@@ -105,6 +105,7 @@
             startGame.Text = "Start";
             startGame.UseVisualStyleBackColor = true;
             startGame.Visible = false;
+            startGame.Click += startGame_Click;
             // 
             // playerName4
             // 
@@ -141,6 +142,7 @@
             sitButton3.TabIndex = 7;
             sitButton3.Text = "Sit";
             sitButton3.UseVisualStyleBackColor = true;
+            sitButton3.Click += sitButton3_Click;
             // 
             // sitButton2
             // 
@@ -150,6 +152,7 @@
             sitButton2.TabIndex = 6;
             sitButton2.Text = "Sit";
             sitButton2.UseVisualStyleBackColor = true;
+            sitButton2.Click += sitButton2_Click;
             // 
             // sitButton4
             // 
@@ -159,6 +162,7 @@
             sitButton4.TabIndex = 5;
             sitButton4.Text = "Sit";
             sitButton4.UseVisualStyleBackColor = true;
+            sitButton4.Click += sitButton4_Click;
             // 
             // Client
             // 

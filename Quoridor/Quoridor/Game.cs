@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 using System.Numerics;
 
 namespace Quoridor
@@ -21,7 +22,9 @@ namespace Quoridor
         public Player[] players { get; }
         private Dictionary<Player, Destination> destinations = new();
         private Player playerOnTurn;
+        private List<Color> colors = new List<Color>() { Color.Black, Color.LightBlue, Color.SandyBrown, Color.Gray };
         private int index;
+        private int count;
 
         public Game(int size)
         {
@@ -31,7 +34,8 @@ namespace Quoridor
         }
         public void Start()
         {
-            switch (players.Length)
+            int nonNullCount = players.Where(item => item != null).Count();
+            switch (nonNullCount)
             {
                 case 2: StartTwoPlayers(); break;
                 case 4: StartTwoPlayers(); break;
@@ -80,7 +84,7 @@ namespace Quoridor
         }
         private void NextPlayer()
         {
-            playerOnTurn = players[++index % players.Length];
+            playerOnTurn = players[++index % count];
             Console.WriteLine($"It's player \"{playerOnTurn.Name}\" move");
         }
         private void checkForWin(Player player)
@@ -264,6 +268,8 @@ namespace Quoridor
 
             foreach (Player player in players)
             {
+                if (player == null)
+                    continue;
                 if (!CanReachEnd(player, destinations[player])) return false;
             }
             return true;
@@ -330,7 +336,7 @@ namespace Quoridor
 
             return false;
         }
-        public bool SitNorth(Player player,int position)
+        public bool Sit(Player player,int position)
         {
             if (players[position] != null)
             {
@@ -338,6 +344,7 @@ namespace Quoridor
                 return false;
             }
             players[position] = player;
+          
             return true;
         }
         public void Print()
@@ -352,9 +359,11 @@ namespace Quoridor
             players[1].CurrentPosition = new Point(16, 8);
             destinations.Add(players[0], new Destination(16, null));
             destinations.Add(players[1], new Destination(0, null));
+            players[0].color=colors[0].ToArgb();
+            players[1].color=colors[1].ToArgb();
             index = 0;
             playerOnTurn = players[index];
-
+            count = 2;
 
         }
         private void StartFourPlayers()

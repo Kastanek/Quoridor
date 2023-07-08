@@ -19,6 +19,7 @@ namespace Quoridor
         MOVE,
         ADMIN,
         LOBBY,
+        START,
         SITTING_NORTH,
         SITTING_SOUTH,
         SITTING_EAST,

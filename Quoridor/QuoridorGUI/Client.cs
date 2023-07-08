@@ -38,7 +38,7 @@ namespace QuoridorGUI
 
             ConnectToServer();
             SwitchPanel(lobby);
-            createGameBoard(9, lobbyGame);
+           // createGameBoard(9, lobbyGame);
             // Console.WriteLine("consz "+color.ToArgb()+color.ToString());
 
         }
@@ -106,24 +106,42 @@ namespace QuoridorGUI
             }
         }
 
-        //private void SendDataToServer(MessageType type,Player player)
-        //{
-        //    if (client != null)
-        //    {
-        //        if (client.Connected)
-        //        {
-        //            var message = new ServerMessage
-        //            {
-        //                Type = type,
-        //                Data = JsonConvert.SerializeObject(move, settings)
-        //            };
+        private void SendDataToServer(MessageType type, Guid id)
+        {
+            if (client != null)
+            {
+                if (client.Connected)
+                {
+                    var message = new ServerMessage
+                    {
+                        Type = type,
+                        Data = id.ToString()
+                    };
 
-        //            string jsonMove = JsonConvert.SerializeObject(message);
-        //            byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
-        //            stream.Write(buffer, 0, buffer.Length);
-        //        }
-        //    }
-        //}
+                    string jsonMove = JsonConvert.SerializeObject(message);
+                    byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
+                    stream.Write(buffer, 0, buffer.Length);
+                }
+            }
+        }
+        private void SendEventToServer(MessageType type)
+        {
+            if (client != null)
+            {
+                if (client.Connected)
+                {
+                    var message = new ServerMessage
+                    {
+                        Type = type,
+
+                    };
+
+                    string jsonMove = JsonConvert.SerializeObject(message);
+                    byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
+                    stream.Write(buffer, 0, buffer.Length);
+                }
+            }
+        }
         private void SendPlayerInfoToServer(Player player)
         {
             if (client != null)
@@ -137,6 +155,22 @@ namespace QuoridorGUI
                 }
             }
         }
+
+
+        private void SendEventToServer(Player player)
+        {
+            if (client != null)
+            {
+                if (client.Connected)
+                {
+                    string playerJson = JsonConvert.SerializeObject(player);
+                    byte[] buffer = Encoding.ASCII.GetBytes(playerJson);
+                    stream.Write(buffer, 0, buffer.Length);
+                    Console.WriteLine("Sent player Detail to server: " + player);
+                }
+            }
+        }
+
 
         private void ListenForServerUpdates()
         {
@@ -163,8 +197,9 @@ namespace QuoridorGUI
 
                                     SwitchPanel(gamePanel);
                                     gameStart = true;
-                                }
 
+                                }
+                                //Thread.Sleep(2000);
                                 UpdateGameState(board);
                             });
 
@@ -275,7 +310,27 @@ namespace QuoridorGUI
 
         private void sitButton1_Click(object sender, EventArgs e)
         {
-            playerName1.Text = name;
+            SendDataToServer(MessageType.SITTING_EAST, clientId);
+        }
+
+        private void sitButton2_Click(object sender, EventArgs e)
+        {
+            SendDataToServer(MessageType.SITTING_NORTH, clientId);
+        }
+
+        private void sitButton3_Click(object sender, EventArgs e)
+        {
+            SendDataToServer(MessageType.SITTING_WEST, clientId);
+        }
+
+        private void sitButton4_Click(object sender, EventArgs e)
+        {
+            SendDataToServer(MessageType.SITTING_SOUTH, clientId);
+        }
+
+        private void startGame_Click(object sender, EventArgs e)
+        {
+            SendEventToServer(MessageType.START);
         }
     }
 }
