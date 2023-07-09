@@ -93,6 +93,7 @@ namespace Quoridor
                 || (player.CurrentPosition.Y == destinations[player].col))
             {
                 player.isWinner = true;
+                winner = player;
                 Console.WriteLine($"Player \"{player.Name}\" won");
             }
         }
@@ -357,7 +358,7 @@ namespace Quoridor
             board[16, 8] = players[1];
             players[0].CurrentPosition = new Point(0, 8);
             players[1].CurrentPosition = new Point(16, 8);
-            destinations.Add(players[0], new Destination(16, null));
+            destinations.Add(players[0], new Destination(2, null));
             destinations.Add(players[1], new Destination(0, null));
             players[0].color=colors[0].ToArgb();
             players[1].color=colors[1].ToArgb();
@@ -369,6 +370,11 @@ namespace Quoridor
         private void StartFourPlayers()
         {
 
+        }
+        public void Reset()
+        {
+            board.Reset();
+            destinations.Clear();
         }
     }
 }

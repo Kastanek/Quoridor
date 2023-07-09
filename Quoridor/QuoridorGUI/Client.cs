@@ -81,12 +81,6 @@ namespace QuoridorGUI
             }
         }
 
-        private void SendMoveToServer(string move)
-        {
-            byte[] bytes = Encoding.ASCII.GetBytes(move);
-            stream.Write(bytes, 0, bytes.Length);
-            Console.WriteLine("Sent move to server: " + move);
-        }
         private void SendMoveToServer(Move move)
         {
             if (client != null)
@@ -232,6 +226,14 @@ namespace QuoridorGUI
                                 UpdateLobby(playerName4, players[1]);
                             });
 
+                            break;
+                        case MessageType.WINNER:
+                            Console.WriteLine($"Winner {serverMessage.Data}");
+                            gameStart = false;
+                            this.Invoke((MethodInvoker)delegate
+                            {
+                                SwitchPanel(lobby);
+                            });
                             break;
 
 

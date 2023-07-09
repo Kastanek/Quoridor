@@ -22,7 +22,6 @@ namespace ServerApp
         private readonly Thread listenThread;
         private Dictionary<Guid, TcpClient> connectedClients = new Dictionary<Guid, TcpClient>();
         private int playersCount;
-        private bool gameStart = false;
         private Game game = new Game(9);
         private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
 
@@ -55,8 +54,7 @@ namespace ServerApp
         private void ListenForClients()
         {
             server.Start();
-            //Thread gameStartThread = new Thread(gameStartEvent);
-            //gameStartThread.Start();
+         
 
             while (true)
 
@@ -80,21 +78,7 @@ namespace ServerApp
 
             }
         }
-        private void gameStartEvent()
-        {
-            while (!gameStart)
-            {
-                if (!gameStart && playersCount == connectedClients.Count)
-                {
-                    Thread.Sleep(5000);
-                    gameStart = true;
-                    game.Start();
-                    game.Print();
-                    BroadcastGameState(game.board);
-                }
-                //Console.WriteLine($"{playersCount},   {connectedClients.Count}");
-            }
-        }
+      
         private void HandleClientComm(object client)
         {
             TcpClient tcpClient = (TcpClient)client;
@@ -158,6 +142,12 @@ namespace ServerApp
                         Console.WriteLine();
                         game.Print();
                         BroadcastGameState(game.board);
+                        if (game.winner != null)
+                        {
+                            game.winner = null;
+                            BroadcastMessage(MessageType.WINNER, player.Id.ToString());
+                            game.Reset();
+                        }
                         break;
 
                     case MessageType.START:

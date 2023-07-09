@@ -10,21 +10,13 @@ namespace Quoridor
 
     public class Board
     {
-        public GameEntity[,] board { get; }
+        private readonly int n;
+        public GameEntity[,] board { get; set; }
 
-        public Board(int size)
+        public Board(int n)
         {
-
-            this.board = new GameEntity[size * 2 - 1, size * 2 - 1];
-            for (int i = 0; i < size * 2 - 1; i++)
-            {
-                for (int j = 0; j < size * 2 - 1; j++)
-                {
-                    if (i % 2 == 0 && j % 2 == 0) board[i, j] = new EmptySquare();
-                    else if (i % 2 == 1 && j % 2 == 1) board[i, j] = new EmptyWall();
-                    else board[i, j] = new EmptyWall();
-                }
-            }
+            this.n = n;
+            Reset();
 
         }
         public Board()
@@ -82,6 +74,20 @@ namespace Quoridor
                 Console.WriteLine();
             }
 
+        }
+        public void Reset()
+        {
+           
+            this.board = new GameEntity[n * 2 - 1, n * 2 - 1];
+            for (int i = 0; i < n * 2 - 1; i++)
+            {
+                for (int j = 0; j < n * 2 - 1; j++)
+                {
+                    if (i % 2 == 0 && j % 2 == 0) board[i, j] = new EmptySquare();
+                    else if (i % 2 == 1 && j % 2 == 1) board[i, j] = new EmptyWall();
+                    else board[i, j] = new EmptyWall();
+                }
+            }
         }
         
     }

@@ -20,6 +20,7 @@ namespace Quoridor
         ADMIN,
         LOBBY,
         START,
+        WINNER,
         SITTING_NORTH,
         SITTING_SOUTH,
         SITTING_EAST,
