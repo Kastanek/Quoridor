@@ -337,15 +337,26 @@ namespace Quoridor
 
             return false;
         }
-        public bool Sit(Player player,int position)
+        public bool Sit(Player player, int position)
         {
+            if (players[position] == player)
+            {
+                Console.WriteLine($"Player {player.Name} is leaving his position");
+                players[position] = null;
+                return true;
+            }
             if (players[position] != null)
             {
                 Console.WriteLine("This position is already occupied by another player");
                 return false;
             }
+            if (players.Contains(player))
+            {
+                Console.WriteLine("Cannot sit on two or more positions");
+                return false;
+            }
             players[position] = player;
-          
+
             return true;
         }
         public void Print()
@@ -358,10 +369,10 @@ namespace Quoridor
             board[16, 8] = players[1];
             players[0].CurrentPosition = new Point(0, 8);
             players[1].CurrentPosition = new Point(16, 8);
-            destinations.Add(players[0], new Destination(2, null));
+            destinations.Add(players[0], new Destination(16, null));
             destinations.Add(players[1], new Destination(0, null));
-            players[0].color=colors[0].ToArgb();
-            players[1].color=colors[1].ToArgb();
+            players[0].color = colors[0].ToArgb();
+            players[1].color = colors[1].ToArgb();
             index = 0;
             playerOnTurn = players[index];
             count = 2;

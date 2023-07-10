@@ -24,6 +24,7 @@ namespace ServerApp
         private int playersCount;
         private Game game = new Game(9);
         private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
+        private readonly object locker = new object();
 
 
 

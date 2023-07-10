@@ -22,6 +22,7 @@ namespace QuoridorGUI
         private bool gameStart = false;
         private bool admin = false;
         private Player? winner;
+        private Button[] sittingButtons;
         public Client(string name)
         {
             //WindowState = FormWindowState.Maximized;
@@ -38,8 +39,13 @@ namespace QuoridorGUI
 
             ConnectToServer();
             SwitchPanel(lobby);
-           // createGameBoard(9, lobbyGame);
+            // createGameBoard(9, lobbyGame);
             // Console.WriteLine("consz "+color.ToArgb()+color.ToString());
+            sittingButtons = new Button[] { sitButton2, sitButton4, sitButton1, sitButton3 };
+            //foreach (var button in sittingButtons)
+            //{
+            //    button.Tag = false;
+            //}
 
         }
 
@@ -220,10 +226,10 @@ namespace QuoridorGUI
                             var players = JsonConvert.DeserializeObject<Player[]>(serverMessage.Data, settings);
                             this.Invoke((MethodInvoker)delegate
                             {
-                                UpdateLobby(playerName1, players[2]);
-                                UpdateLobby(playerName2, players[0]);
-                                UpdateLobby(playerName3, players[3]);
-                                UpdateLobby(playerName4, players[1]);
+                                UpdateLobby(playerName1, sitButton1, players[2]);
+                                UpdateLobby(playerName2, sitButton2, players[0]);
+                                UpdateLobby(playerName3, sitButton3, players[3]);
+                                UpdateLobby(playerName4, sitButton4, players[1]);
                             });
 
                             break;
@@ -241,11 +247,27 @@ namespace QuoridorGUI
                 }
             }
         }
-        private void UpdateLobby(TextBox tb, Player player)
+        private void UpdateLobby(TextBox tb, Button sitButton, Player player)
         {
             if (player == null)
+            {
+                tb.Text = string.Empty;
+                sitButton.Text = "Sit";
+                sitButton.Enabled = true;
+                sitButton.BackColor = Control.DefaultBackColor;
                 return;
+            }
             tb.Text = player.Name;
+            if (player.Id == clientId)
+            {
+                sitButton.Text = "Leave";
+                sitButton.BackColor = Color.Gray;
+            }
+            else
+            {
+                sitButton.Enabled = false;
+                sitButton.BackColor = Color.Gray;
+            }
         }
         private void UpdateGameState(GameEntity[,] board)
         {

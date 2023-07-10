@@ -18,6 +18,7 @@ namespace ServerApp
             form = new MenuForm();
             Application.EnableVisualStyles();
             Application.Run(form); //
+            //form.ShowDialog();
             Console.ReadKey();
         }
         public static void StartServer()
