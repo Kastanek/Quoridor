@@ -1,4 +1,4 @@
-﻿namespace QuoridorGUI
+﻿namespace QuoridorClient
 {
     partial class Client
     {
@@ -164,15 +164,15 @@
             sitButton4.UseVisualStyleBackColor = true;
             sitButton4.Click += sitButton4_Click;
             // 
-            // Client
+            // QuoridorClient
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1531, 870);
             Controls.Add(lobby);
             Controls.Add(exitButton);
-            Name = "Client";
-            Text = "Client";
+            Name = "QuoridorClient";
+            Text = "QuoridorClient";
             lobby.ResumeLayout(false);
             lobby.PerformLayout();
             ResumeLayout(false);

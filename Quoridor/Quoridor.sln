@@ -3,11 +3,13 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.33424.131
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuoridorGUI", "QuoridorGUI\QuoridorGUI.csproj", "{54459749-2A79-41F2-8B0F-335B864A553E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Client", "QuoridorGUI\Client.csproj", "{54459749-2A79-41F2-8B0F-335B864A553E}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quoridor", "Quoridor\Quoridor.csproj", "{E202D9D1-B950-4C73-8E99-4EA7826E501D}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServerApp", "ServerApp\ServerApp.csproj", "{87043902-94D2-41E3-B904-95F972AF19F4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuoridorApplication", "QuoridorApplication\QuoridorApplication.csproj", "{6EAA68FC-CF39-47E1-A1BA-68BD3D03DB51}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Server", "Server\Server.csproj", "{F36CD4FD-69AF-46F4-BC83-507065D16A0C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -23,10 +25,14 @@ Global
 		{E202D9D1-B950-4C73-8E99-4EA7826E501D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E202D9D1-B950-4C73-8E99-4EA7826E501D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E202D9D1-B950-4C73-8E99-4EA7826E501D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{87043902-94D2-41E3-B904-95F972AF19F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{87043902-94D2-41E3-B904-95F972AF19F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{87043902-94D2-41E3-B904-95F972AF19F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{87043902-94D2-41E3-B904-95F972AF19F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6EAA68FC-CF39-47E1-A1BA-68BD3D03DB51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6EAA68FC-CF39-47E1-A1BA-68BD3D03DB51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6EAA68FC-CF39-47E1-A1BA-68BD3D03DB51}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6EAA68FC-CF39-47E1-A1BA-68BD3D03DB51}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F36CD4FD-69AF-46F4-BC83-507065D16A0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F36CD4FD-69AF-46F4-BC83-507065D16A0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F36CD4FD-69AF-46F4-BC83-507065D16A0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F36CD4FD-69AF-46F4-BC83-507065D16A0C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

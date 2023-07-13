@@ -1,8 +1,9 @@
 ﻿using Quoridor;
-using QuoridorGUI;
+using QuoridorClient;
 using System.Windows.Forms;
+using QuoridorServer;
 
-namespace ServerApp
+namespace QuoridorApplication
 {
     internal class Program
     {
@@ -12,9 +13,6 @@ namespace ServerApp
         {
             var startSertverThread = new Thread(StartServer);
             startSertverThread.Start();
-            Console.WriteLine("Hello, World!");
-            //Game game = new Game(9);
-            //game.Print();
             form = new MenuForm();
             Application.EnableVisualStyles();
             Application.Run(form); //
@@ -27,16 +25,16 @@ namespace ServerApp
             {
                 while (MenuForm.started)
                 {
-                    var port=MenuForm.port;
+                    var port = MenuForm.port;
                     var players = MenuForm.players;
                     Server server = new Server(players);
-                       Console.WriteLine("acceptiong");
+                    Console.WriteLine("acceptiong");
                     while (server.accepting)
                     {
                         Thread.Sleep(5000);
                     }
                 }
-               
+
             }
         }
     }

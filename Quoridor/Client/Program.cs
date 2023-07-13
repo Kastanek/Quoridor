@@ -1,3 +1,5 @@
+﻿using QuoridorClient;
+
 namespace QuoridorGUI
 {
     internal static class Program

@@ -1,21 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Sockets;
-using System.Net;
-using System.Text;
-using System.Threading.Tasks;
-using Quoridor;
-
-using System.Drawing;
-using System.Drawing.Printing;
-using System.IO;
-using Newtonsoft.Json;
-using System.Windows.Forms;
-
-namespace ServerApp
+﻿namespace QuoridorServer
 {
-    internal class Server
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net.Sockets;
+    using System.Net;
+    using System.Text;
+    using System.Threading.Tasks;
+    using Quoridor;
+    using System.Drawing;
+    using System.Drawing.Printing;
+    using System.IO;
+    using Newtonsoft.Json;
+    public class Server
     {
 
         private readonly TcpListener server;
@@ -44,7 +41,7 @@ namespace ServerApp
                 listenThread = new Thread(new ThreadStart(ListenForClients));
                 listenThread.Start();
                 accepting = true;
-                Console.WriteLine("Server started.");
+                Console.WriteLine("QuoridorServer started.");
             }
             catch (Exception)
             {
@@ -55,7 +52,7 @@ namespace ServerApp
         private void ListenForClients()
         {
             server.Start();
-         
+
 
             while (true)
 
@@ -79,7 +76,7 @@ namespace ServerApp
 
             }
         }
-      
+
         private void HandleClientComm(object client)
         {
             TcpClient tcpClient = (TcpClient)client;
@@ -258,6 +255,7 @@ namespace ServerApp
 
     }
 }
+
 
 
 

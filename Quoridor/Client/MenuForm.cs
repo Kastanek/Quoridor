@@ -8,7 +8,7 @@ using System.IO;
 using Quoridor;
 using System.Text.Json;
 
-namespace QuoridorGUI
+namespace QuoridorClient
 {
     public partial class MenuForm : Form
     {

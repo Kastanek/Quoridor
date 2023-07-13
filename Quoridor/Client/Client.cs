@@ -9,7 +9,7 @@ using Quoridor;
 using Newtonsoft.Json;
 using System.Numerics;
 
-namespace QuoridorGUI
+namespace QuoridorClient
 {
     public partial class Client : Form
     {

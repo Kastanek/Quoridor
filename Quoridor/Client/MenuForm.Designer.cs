@@ -1,4 +1,4 @@
-﻿namespace QuoridorGUI
+﻿namespace QuoridorClient
 {
     partial class MenuForm
     {

@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Quoridor;
 
-namespace QuoridorGUI
+namespace QuoridorClient
 {
     public partial class Client : Form
     {
