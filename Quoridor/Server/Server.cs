@@ -21,7 +21,7 @@
         private int playersCount;
         private Game game = new Game(9);
         private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
-        private readonly object locker = new object();
+        private readonly object moveLocker = new object();
 
 
 
@@ -127,24 +127,27 @@
                 switch (json.Type)
                 {
                     case MessageType.MOVE:
-                        Move move = JsonConvert.DeserializeObject<Move>(json.Data);
-                        if (move.isWall)
+                        lock (moveLocker)
                         {
-                            if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
-                        }
-                        else
-                        {
-                            if (!game.MovePlayer(player, move.X * 2, move.Y * 2)) continue;
-                        }
+                            Move move = JsonConvert.DeserializeObject<Move>(json.Data);
+                            if (move.isWall)
+                            {
+                                if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
+                            }
+                            else
+                            {
+                                if (!game.MovePlayer(player, move.X * 2, move.Y * 2)) continue;
+                            }
 
-                        Console.WriteLine();
-                        game.Print();
-                        BroadcastGameState(game.board);
-                        if (game.winner != null)
-                        {
-                            game.winner = null;
-                            BroadcastMessage(MessageType.WINNER, player.Id.ToString());
-                            game.Reset();
+                            Console.WriteLine();
+                            game.Print();
+                            BroadcastGameState(game.board);
+                            if (game.winner != null)
+                            {
+                                game.winner = null;
+                                BroadcastMessage(MessageType.WINNER, player.Id.ToString());
+                                game.Reset();
+                            }
                         }
                         break;
 

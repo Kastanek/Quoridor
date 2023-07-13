@@ -69,6 +69,11 @@ namespace Quoridor
                 player.CurrentPosition = new Point(x, y);
                 checkForWin(player);
                 NextPlayer();
+                int j = 0;
+                for (int i = 0; i < 1_000_000_000; i++)
+                {
+                    j++;
+                }
 
                 return true;
             }
