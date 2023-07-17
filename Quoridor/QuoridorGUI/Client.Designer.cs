@@ -57,7 +57,7 @@
             // 
             lobbyGame.Location = new Point(291, 155);
             lobbyGame.Name = "lobbyGame";
-            lobbyGame.Size = new Size(500, 500);
+            lobbyGame.Size = new Size(459, 462);
             lobbyGame.TabIndex = 2;
             // 
             // sitButton1
@@ -164,14 +164,14 @@
             sitButton4.UseVisualStyleBackColor = true;
             sitButton4.Click += sitButton4_Click;
             // 
-            // QuoridorClient
+            // Client
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1531, 870);
             Controls.Add(lobby);
             Controls.Add(exitButton);
-            Name = "QuoridorClient";
+            Name = "Client";
             Text = "QuoridorClient";
             lobby.ResumeLayout(false);
             lobby.PerformLayout();

@@ -8,6 +8,7 @@ using System.IO;
 using Quoridor;
 using Newtonsoft.Json;
 using System.Numerics;
+using System.Security.Policy;
 
 namespace QuoridorClient
 {
@@ -23,6 +24,7 @@ namespace QuoridorClient
         private bool admin = false;
         private Player? winner;
         private Button[] sittingButtons;
+        private bool inProgress = false;
         public Client(string name)
         {
             //WindowState = FormWindowState.Maximized;
@@ -33,10 +35,17 @@ namespace QuoridorClient
             //ClientSize = new Size(workingArea.Width, workingArea.Height);
             InitializeComponent();
             gamePanel = createPanel(600);
-            createGameBoard(9, gamePanel);
+
 
             clientId = Guid.NewGuid();
+            gameSquares = new GameButton[9, 9];
+            gameBorders = new Button[8, 8, 2];
+          
 
+            lobbySquares = new GameButton[9, 9];
+            lobbyBorders = new Button[8, 8, 2];
+            createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
+            DisableButtons(lobbyGame);
             ConnectToServer();
             SwitchPanel(lobby);
             // createGameBoard(9, lobbyGame);
@@ -194,20 +203,31 @@ namespace QuoridorClient
                             {
                                 if (!gameStart)
                                 {
-
+                                    gamePanel.Controls.Clear();
+                                    lobbyGame.Controls.Clear();
+                                    createGameBoard(9, gamePanel, gameSquares, gameBorders);
+                                    createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
                                     SwitchPanel(gamePanel);
+
                                     gameStart = true;
 
                                 }
                                 //Thread.Sleep(2000);
-                                UpdateGameState(board);
+                                UpdateGameState(board, gameSquares, gameBorders);
+                                UpdateGameState(board, lobbySquares, lobbyBorders);
+                                
                             });
 
                             break;
 
                         case MessageType.DISCONNECT:
                             var client = Guid.Parse(serverMessage.Data);
-                            // Handle thedisconnection of the player...
+                            gameStart = false;
+                            this.Invoke((MethodInvoker)delegate
+                            {
+                                SwitchPanel(lobby);
+
+                            });
                             break;
 
                         case MessageType.ADMIN:
@@ -230,6 +250,7 @@ namespace QuoridorClient
                                 UpdateLobby(playerName2, sitButton2, players[0]);
                                 UpdateLobby(playerName3, sitButton3, players[3]);
                                 UpdateLobby(playerName4, sitButton4, players[1]);
+                                createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
                             });
 
                             break;
@@ -238,10 +259,28 @@ namespace QuoridorClient
                             gameStart = false;
                             this.Invoke((MethodInvoker)delegate
                             {
+
                                 SwitchPanel(lobby);
+
                             });
                             break;
 
+                        case MessageType.RESTART:
+                            if (admin)
+                            {
+                                DialogResult dialogResult = MessageBox.Show("There is a stored game state on a server. If you want to recover it, select Yes. If you want to start a new game, select No.",
+                                                          "Recover Game", MessageBoxButtons.YesNo);
+
+                                if (dialogResult == DialogResult.Yes)
+                                {
+                                    SendEventToServer(MessageType.RESTART);
+                                }
+                                else if (dialogResult == DialogResult.No)
+                                {
+                                    SendEventToServer(MessageType.START_NEW);
+                                }
+                            }
+                            break;
 
                     }
                 }
@@ -269,7 +308,7 @@ namespace QuoridorClient
                 sitButton.BackColor = Color.Gray;
             }
         }
-        private void UpdateGameState(GameEntity[,] board)
+        private void UpdateGameState(GameEntity[,] board, GameButton[,] squares, Button[,,] borders)
         {
             for (int i = 0; i < board.GetLength(0); i++)
             {
@@ -300,6 +339,7 @@ namespace QuoridorClient
                     {
                         squares[i / 2, j / 2].ClearCircle();
                     }
+
                 }
             }
 
@@ -310,6 +350,20 @@ namespace QuoridorClient
             }
 
 
+        }
+        private void DisableButtons(Control parent)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                if (control is Button)
+                {
+                    ((Button)control).Enabled = false;
+                }
+                else
+                {
+                    DisableButtons(control);
+                }
+            }
         }
 
         private void exitButton_Click_1(object sender, EventArgs e)

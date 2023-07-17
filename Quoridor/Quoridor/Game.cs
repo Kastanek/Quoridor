@@ -20,11 +20,13 @@ namespace Quoridor
         public Board board { get; }
         public Player? winner { get; set; }
         public Player[] players { get; }
-        private Dictionary<Player, Destination> destinations = new();
+        private Dictionary<Player, Destination> destinations;
         private Player playerOnTurn;
         private List<Color> colors = new List<Color>() { Color.Black, Color.LightBlue, Color.SandyBrown, Color.Gray };
         private int index;
         private int count;
+        public bool inProgressTwoPlayers { get; private set; }
+        public bool inProgressFourPlayers { get; private set; }
 
         public Game(int size)
         {
@@ -93,6 +95,7 @@ namespace Quoridor
                 || (player.CurrentPosition.Y == destinations[player].col))
             {
                 player.isWinner = true;
+                inProgressTwoPlayers = false;
                 winner = player;
                 Console.WriteLine($"Player \"{player.Name}\" won");
             }
@@ -359,6 +362,14 @@ namespace Quoridor
 
             return true;
         }
+        public void RemovePlayer(Player player)
+        {
+            if (players.Contains(player))
+            {
+
+                players[Array.IndexOf(players, player)] = null;
+            }
+        }
         public void Print()
         {
             board.PrintBoard();
@@ -369,13 +380,18 @@ namespace Quoridor
             board[16, 8] = players[1];
             players[0].CurrentPosition = new Point(0, 8);
             players[1].CurrentPosition = new Point(16, 8);
-            destinations.Add(players[0], new Destination(16, null));
-            destinations.Add(players[1], new Destination(0, null));
+            destinations = new Dictionary<Player, Destination>
+            {
+                { players[0], new Destination(16, null) },
+                { players[1], new Destination(0, null) }
+            };
             players[0].color = colors[0].ToArgb();
             players[1].color = colors[1].ToArgb();
             index = 0;
             playerOnTurn = players[index];
             count = 2;
+            inProgressTwoPlayers = true;
+
 
         }
         private void StartFourPlayers()

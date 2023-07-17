@@ -152,10 +152,27 @@
                         break;
 
                     case MessageType.START:
+                        if (game.inProgressTwoPlayers)
+                        {
+                            BroadcastEvent(MessageType.RESTART);
+                        }
+                        else
+                        {
+                            game.Start();
+                            game.Print();
+                            BroadcastGameState(game.board);
+                        }
+                        break;
+                    case MessageType.START_NEW:
+                        game.Reset();
                         game.Start();
                         game.Print();
                         BroadcastGameState(game.board);
                         break;
+                    case MessageType.RESTART:
+                        BroadcastGameState(game.board);
+                        break;
+
                     case MessageType.SITTING_SOUTH:
                         game.Sit(players[Guid.Parse(json.Data)], 1);
                         BroadcastLobby();
@@ -182,10 +199,7 @@
 
             }
 
-            tcpClient.Close();
-
-            connectedClients.Remove(clientId);
-            Console.WriteLine($"Client {clientId} disconnected.");
+           HandleClientDisconnection(tcpClient);
         }
 
         private void HandleClientDisconnection(TcpClient client)
@@ -195,9 +209,12 @@
             // Remove the client from the list of connected clients
             Guid clientId = connectedClients.First(kvp => kvp.Value == client).Key;
             connectedClients.Remove(clientId);
+            game.RemovePlayer(players[clientId]);
+            players.Remove(clientId);
 
             Console.WriteLine($"Client {clientId} disconnected.");
             BroadcastMessage(MessageType.DISCONNECT, clientId.ToString());
+            BroadcastLobby();
 
             // Handle the disconnection according to the rules of the game
             // For example, you might end the game, or replace the disconnected player with a bot
@@ -241,6 +258,21 @@
             {
                 Type = MessageType.LOBBY,
                 Data = JsonConvert.SerializeObject(game.players, settings)
+            };
+            var json = JsonConvert.SerializeObject(message);
+            byte[] bytes = Encoding.ASCII.GetBytes(json);
+
+            foreach (var client in connectedClients.Values)
+            {
+                NetworkStream clientStream = client.GetStream();
+                clientStream.Write(bytes, 0, bytes.Length);
+            }
+        }
+        private void BroadcastEvent(MessageType type)
+        {
+            var message = new ServerMessage
+            {
+                Type = type,
             };
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);

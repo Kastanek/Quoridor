@@ -20,10 +20,12 @@ namespace Quoridor
         ADMIN,
         LOBBY,
         START,
+        START_NEW,
         WINNER,
+        RESTART,
         SITTING_NORTH,
         SITTING_SOUTH,
         SITTING_EAST,
-        SITTING_WEST,
+        SITTING_WEST
     }
 }

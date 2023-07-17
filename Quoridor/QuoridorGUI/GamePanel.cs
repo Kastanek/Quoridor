@@ -9,9 +9,12 @@ namespace QuoridorClient
 {
     public partial class Client : Form
     {
-        private ImageList imageList;
-        private Button[,,] borders;
-        private GameButton[,] squares;
+        private Button[,,] gameBorders;
+        private GameButton[,] gameSquares;
+
+
+        private Button[,,] lobbyBorders;
+        private GameButton[,] lobbySquares;
 
         private void button3_MouseEnter(object sender, EventArgs e)
         {
@@ -51,13 +54,13 @@ namespace QuoridorClient
 
             SendMoveToServer(new Move(isWall, x, y, orientation));
         }
-        private void createGameBoard(int size, Panel gamePanel)
+        private void createGameBoard(int size, Panel panel, GameButton[,] squares, Button[,,] borders)
         {
-            squares = new GameButton[size, size];
+           
 
-            this.Text = $"{gamePanel.Width},{gamePanel.Height}";
-            int width = gamePanel.Width / (size + size / 2);
-            int height = gamePanel.Height / (size + size / 2);
+            this.Text = $"{panel.Width},{panel.Height}";
+            int width = panel.Width / (size + size / 2);
+            int height = panel.Height / (size + size / 2);
             //create squares
             for (int i = 0; i < size; i++)
             {
@@ -83,7 +86,7 @@ namespace QuoridorClient
                     };
 
                     // button.Text = $"button {width}, {height}";
-                    gamePanel.Controls.Add(button);
+                    panel.Controls.Add(button);
                     squares[i, j] = button;
 
                 }
@@ -95,7 +98,7 @@ namespace QuoridorClient
 
            
             //create horizontal borders
-            borders = new Button[size - 1, size - 1, 2];
+          
             int borderWidth = 2 * width + width / 2;
             int borderHeight = height / 2;
             for (int i = 0; i < size - 1; i++)
@@ -116,7 +119,7 @@ namespace QuoridorClient
                     button.Click += move_Click;
                     button.TextAlign = ContentAlignment.MiddleLeft;
                     // button.Text = $"{j}, {i}";
-                    gamePanel.Controls.Add(button);
+                    panel.Controls.Add(button);
                     borders[i, j, 0] = button;
                     button.Tag = new ButtonInfo
                     {
@@ -155,7 +158,7 @@ namespace QuoridorClient
                     button.Click += move_Click;
                     button.TextAlign = ContentAlignment.TopCenter;
                     // button.Text = $"{j}, {i}";
-                    gamePanel.Controls.Add(button);
+                    panel.Controls.Add(button);
                     borders[i, j, 1] = button;
                     button.Tag = new ButtonInfo
                     {
@@ -199,19 +202,19 @@ namespace QuoridorClient
 
 
 
-                if (info.y + 1 < borders.GetLength(1))
+                if (info.y + 1 < gameBorders.GetLength(1))
                 {
-                    borders[info.x, info.y + 1, 0].Hide();
+                    gameBorders[info.x, info.y + 1, 0].Hide();
                 }
 
                 if (info.y - 1 >= 0)
                 {
-                    borders[info.x, info.y - 1, 0].Hide();
+                    gameBorders[info.x, info.y - 1, 0].Hide();
                 }
 
-                if (info.x < borders.GetLength(0) && info.y < borders.GetLength(1))
+                if (info.x < gameBorders.GetLength(0) && info.y < gameBorders.GetLength(1))
                 {
-                    borders[info.x, info.y, 1].Hide();
+                    gameBorders[info.x, info.y, 1].Hide();
                 }
             }
             else
@@ -221,19 +224,19 @@ namespace QuoridorClient
                 //borders[info.x, info.y, 0].BackColor=Color.Black;
 
 
-                if (info.x + 1 < borders.GetLength(0))
+                if (info.x + 1 < gameBorders.GetLength(0))
                 {
-                    borders[info.x + 1, info.y, 1].Hide();
+                    gameBorders[info.x + 1, info.y, 1].Hide();
                 }
 
                 if (info.x - 1 >= 0)
                 {
-                    borders[info.x - 1, info.y, 1].Hide();
+                    gameBorders[info.x - 1, info.y, 1].Hide();
                 }
 
-                if (info.y < borders.GetLength(1))
+                if (info.y < gameBorders.GetLength(1))
                 {
-                    borders[info.x, info.y, 0].Hide();
+                    gameBorders[info.x, info.y, 0].Hide();
                 }
 
             }
