@@ -94,7 +94,7 @@
             Console.WriteLine($"Client {player.Id} connected.");
             players.Add(clientId, player);
 
-
+            BroadcastLobby();
             while (true)
             {
                 if (connectedClients.Count == 1)
