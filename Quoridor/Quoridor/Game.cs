@@ -22,7 +22,7 @@ namespace Quoridor
         public Player[] players { get; }
         private Dictionary<Player, Destination> destinations;
         private Player playerOnTurn;
-        private List<Color> colors = new List<Color>() { Color.Black, Color.LightBlue, Color.SandyBrown, Color.Gray };
+        private List<Color> colors = new List<Color>() {  Color.LightBlue, Color.SandyBrown, Color.Gray };
         private int index;
         private int count;
         public bool inProgressTwoPlayers { get; private set; }
@@ -222,6 +222,7 @@ namespace Quoridor
             if (player.WallsLeft == 0)
             {
                 Console.WriteLine($"Player \"{player.Name}\" is out of walls");
+                return false;
             }
             Wall wall = new Wall();
             wall.Middle = new Point(x, y);
@@ -319,10 +320,10 @@ namespace Quoridor
             if ((x == destination.row) || (y == destination.col))
                 return true;
 
-            int[] dx = { 0, 2, 0, -2 };
-            int[] dy = { 2, 0, -2, 0 };
+            int[] dx = { 0, 2, 0, -2, 2, -2, 2, -2, 4, 0, -4, 0 };
+            int[] dy = { 2, 0, -2, 0, 2, -2, -2, 2, 0, 4, 0, -4 };
 
-            for (int direction = 0; direction < 4; direction++)
+            for (int direction = 0; direction < 12; direction++)
             {
                 int newX = x + dx[direction];
                 int newY = y + dy[direction];

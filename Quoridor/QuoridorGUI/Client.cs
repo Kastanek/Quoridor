@@ -18,12 +18,13 @@ namespace QuoridorClient
         private TcpClient client;
         private NetworkStream stream;
         private Guid clientId;
-        private Panel gamePanel;
+        // private Panel gamePanel;
         private string name;
         private bool gameStart = false;
         private bool admin = false;
         private Player? winner;
         private Button[] sittingButtons;
+        private Dictionary<Player, TextBox> wallsLeft = new();
         private bool inProgress = false;
         public Client(string name)
         {
@@ -34,13 +35,13 @@ namespace QuoridorClient
             //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
             //ClientSize = new Size(workingArea.Width, workingArea.Height);
             InitializeComponent();
-            gamePanel = createPanel(600);
+            //gamePanel = createPanel(600);
 
 
             clientId = Guid.NewGuid();
             gameSquares = new GameButton[9, 9];
             gameBorders = new Button[8, 8, 2];
-          
+
 
             lobbySquares = new GameButton[9, 9];
             lobbyBorders = new Button[8, 8, 2];
@@ -72,6 +73,8 @@ namespace QuoridorClient
             }
 
             // Show the desired panel
+            if (panelToShow.Name == "gamePanelWrapper")
+                gamePanel.Visible = true;
             panelToShow.Visible = true;
         }
 
@@ -205,9 +208,13 @@ namespace QuoridorClient
                                 {
                                     gamePanel.Controls.Clear();
                                     lobbyGame.Controls.Clear();
+                                   
                                     createGameBoard(9, gamePanel, gameSquares, gameBorders);
-                                    createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
-                                    SwitchPanel(gamePanel);
+                                    gamePanelWrapper.Controls.Add(gamePanel);
+
+                                   // createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
+                                    SwitchPanel(gamePanelWrapper);
+
 
                                     gameStart = true;
 
@@ -215,7 +222,7 @@ namespace QuoridorClient
                                 //Thread.Sleep(2000);
                                 UpdateGameState(board, gameSquares, gameBorders);
                                 UpdateGameState(board, lobbySquares, lobbyBorders);
-                                
+
                             });
 
                             break;
@@ -250,6 +257,12 @@ namespace QuoridorClient
                                 UpdateLobby(playerName2, sitButton2, players[0]);
                                 UpdateLobby(playerName3, sitButton3, players[3]);
                                 UpdateLobby(playerName4, sitButton4, players[1]);
+
+                                AssignPotentialWallsLeftTextBox(players[1], player1);
+                                AssignPotentialWallsLeftTextBox(players[3], player2);
+                                AssignPotentialWallsLeftTextBox(players[0], player3);
+                                AssignPotentialWallsLeftTextBox(players[2], player4);
+
                                 createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
                             });
 
@@ -257,6 +270,10 @@ namespace QuoridorClient
                         case MessageType.WINNER:
                             Console.WriteLine($"Winner {serverMessage.Data}");
                             gameStart = false;
+                            player1.Visible = false;
+                            player2.Visible = false;
+                            player3.Visible = false;
+                            player4.Visible = false;
                             this.Invoke((MethodInvoker)delegate
                             {
 
@@ -285,6 +302,19 @@ namespace QuoridorClient
                     }
                 }
             }
+        }
+        private void UpdateWallsLeft(Player player)
+        {
+            //wallsLeft[player].BackColor = Color.Yellow;
+            wallsLeft[player].ForeColor = Color.FromArgb(player.color);
+            wallsLeft[player].Text = $"{player.Name} has {player.WallsLeft} walls left";
+        }
+        private void AssignPotentialWallsLeftTextBox(Player player, TextBox box)
+        {
+            if (player == null)
+                return;
+            box.Visible = true;
+            wallsLeft[player] = box;
         }
         private void UpdateLobby(TextBox tb, Button sitButton, Player player)
         {
@@ -332,6 +362,10 @@ namespace QuoridorClient
                     {
                         var player = board[i, j] as Player;
                         squares[i / 2, j / 2].DrawCircle(Color.FromArgb(player.color));
+                        UpdateWallsLeft(player);
+
+
+
                         if (player.isWinner)
                             winner = player;
                     }
@@ -351,6 +385,7 @@ namespace QuoridorClient
 
 
         }
+
         private void DisableButtons(Control parent)
         {
             foreach (Control control in parent.Controls)
