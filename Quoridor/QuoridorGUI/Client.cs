@@ -335,6 +335,7 @@ namespace QuoridorClient
             else
             {
                 sitButton.Enabled = false;
+                sitButton.Cursor = Cursors.No;
                 sitButton.BackColor = Color.Gray;
             }
         }

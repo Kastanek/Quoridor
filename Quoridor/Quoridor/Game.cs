@@ -356,7 +356,21 @@ namespace Quoridor
 
             return false;
         }
-        public bool Sit(Player player, int position)
+        public bool SitNorth(Player player)
+        {
+            return SitPosition(player, 0);
+        }
+        public bool SitSouth(Player player)
+        {
+            return SitPosition(player, 2);
+        }
+        public bool SitEast(Player player) {
+            return SitPosition(player, 1);
+        }
+        public bool SitWest(Player player) {
+            return SitPosition(player, 4);
+        }
+        private bool SitPosition(Player player, int position)
         {
             if (players[position] == player)
             {
@@ -393,7 +407,7 @@ namespace Quoridor
         private void StartTwoPlayers()
         {
             board[0, 8] = players[0];
-            board[16, 8] = players[1];
+            board[16, 8] = players[2];
             players[0].CurrentPosition = new Point(0, 8);
             players[1].CurrentPosition = new Point(16, 8);
             destinations = new Dictionary<Player, Destination>

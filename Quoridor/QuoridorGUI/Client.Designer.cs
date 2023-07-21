@@ -33,6 +33,7 @@
             sitButton1 = new Button();
             playerName1 = new TextBox();
             lobby = new Panel();
+            chat = new TextBox();
             startGame = new Button();
             playerName4 = new TextBox();
             playerName3 = new TextBox();
@@ -48,7 +49,6 @@
             onTurnTextBox = new TextBox();
             gamePanel = new Panel();
             playerTurn = new Label();
-            chat = new TextBox();
             lobby.SuspendLayout();
             gamePanelWrapper.SuspendLayout();
             SuspendLayout();
@@ -106,6 +106,14 @@
             lobby.Name = "lobby";
             lobby.Size = new Size(1560, 969);
             lobby.TabIndex = 5;
+            // 
+            // chat
+            // 
+            chat.Location = new Point(1068, 56);
+            chat.Multiline = true;
+            chat.Name = "chat";
+            chat.Size = new Size(474, 842);
+            chat.TabIndex = 12;
             // 
             // startGame
             // 
@@ -185,6 +193,7 @@
             gamePanelWrapper.Controls.Add(onTurnTextBox);
             gamePanelWrapper.Controls.Add(gamePanel);
             gamePanelWrapper.Controls.Add(playerTurn);
+            gamePanelWrapper.Cursor = Cursors.IBeam;
             gamePanelWrapper.Location = new Point(1592, 977);
             gamePanelWrapper.Name = "gamePanelWrapper";
             gamePanelWrapper.Size = new Size(1583, 955);
@@ -259,14 +268,6 @@
             playerTurn.Size = new Size(149, 46);
             playerTurn.TabIndex = 0;
             playerTurn.Text = "On Turn:";
-            // 
-            // chat
-            // 
-            chat.Location = new Point(1068, 56);
-            chat.Multiline = true;
-            chat.Name = "chat";
-            chat.Size = new Size(474, 842);
-            chat.TabIndex = 12;
             // 
             // Client
             // 

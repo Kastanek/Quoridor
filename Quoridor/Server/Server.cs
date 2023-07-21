@@ -22,6 +22,10 @@
         private Game game = new Game(9);
         private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
         private readonly object moveLocker = new object();
+        private readonly object sitNorthLocker = new object();
+        private readonly object sitSouthLocker = new object();
+        private readonly object sitEastLocker = new object();
+        private readonly object sitWestLocker = new object();
 
 
 
@@ -174,20 +178,36 @@
                         break;
 
                     case MessageType.SITTING_SOUTH:
-                        game.Sit(players[Guid.Parse(json.Data)], 1);
+                        lock(sitSouthLocker)
+                        {
+                        game.SitSouth(players[Guid.Parse(json.Data)]);
                         BroadcastLobby();
+
+                        }
                         break;
                     case MessageType.SITTING_NORTH:
-                        game.Sit(players[Guid.Parse(json.Data)], 0);
+                        lock(sitNorthLocker)
+                        {
+                        game.SitNorth(players[Guid.Parse(json.Data)]);
                         BroadcastLobby();
+
+                        }
                         break;
                     case MessageType.SITTING_EAST:
-                        game.Sit(players[Guid.Parse(json.Data)], 2);
+                        lock (sitEastLocker)
+                        {
+                        game.SitEast(players[Guid.Parse(json.Data)]);
                         BroadcastLobby();
+
+                        }
                         break;
                     case MessageType.SITTING_WEST:
-                        game.Sit(players[Guid.Parse(json.Data)], 3);
+                        lock (sitWestLocker)
+                        {
+                        game.SitWest(players[Guid.Parse(json.Data)]);
                         BroadcastLobby();
+
+                        }
                         break;
 
                     default:
