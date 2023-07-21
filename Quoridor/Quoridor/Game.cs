@@ -22,11 +22,11 @@ namespace Quoridor
         public Player[] players { get; }
         private Dictionary<Player, Destination> destinations;
         private Player playerOnTurn;
-        private List<Color> colors = new List<Color>() {  Color.LightBlue, Color.SandyBrown, Color.Gray };
+        private List<Color> colors = new List<Color>() { Color.Black, Color.LightBlue, Color.SandyBrown, Color.Gray };
         private int index;
         private int count;
-        public bool inProgressTwoPlayers { get; private set; }
-        public bool inProgressFourPlayers { get; private set; }
+        private bool inProgressTwoPlayers;
+        private bool inProgressFourPlayers;
 
         public Game(int size)
         {
@@ -40,7 +40,7 @@ namespace Quoridor
             switch (nonNullCount)
             {
                 case 2: StartTwoPlayers(); break;
-                case 4: StartTwoPlayers(); break;
+                case 4: StartFourPlayers(); break;
             }
         }
 
@@ -78,6 +78,21 @@ namespace Quoridor
             {
                 Console.WriteLine($"Unexpected error ocurred:\n{e.Message}");
                 return false;
+            }
+        }
+        public bool InProgress()
+        {
+            int playerCounts = players.Where(item => item != null).Count();
+            switch (playerCounts)
+            {
+                case 2:
+                    return inProgressTwoPlayers;
+
+                case 4:
+                    return inProgressFourPlayers;
+
+                default: return false;
+
             }
         }
         private bool IsPlayerOnTurn(Player player)
@@ -397,12 +412,35 @@ namespace Quoridor
         }
         private void StartFourPlayers()
         {
-
+            board[0, 8] = players[0];
+            board[16, 8] = players[1];
+            board[8, 0] = players[2];
+            board[8, 16] = players[3];
+            players[0].CurrentPosition = new Point(0, 8);
+            players[1].CurrentPosition = new Point(16, 8);
+            players[2].CurrentPosition = new Point(8, 0);
+            players[3].CurrentPosition = new Point(8, 16);
+            destinations = new Dictionary<Player, Destination>
+            {
+                { players[0], new Destination(16, null) },
+                { players[1], new Destination(0, null) },
+                 { players[2], new Destination(null, 16) },
+                { players[3], new Destination(null, 0) }
+            };
+            players[0].color = colors[0].ToArgb();
+            players[1].color = colors[1].ToArgb();
+            players[2].color = colors[2].ToArgb();
+            players[3].color = colors[3].ToArgb();
+            index = 0;
+            playerOnTurn = players[index];
+            count = 4;
+            inProgressFourPlayers = true;
         }
         public void Reset()
         {
             board.Reset();
             destinations.Clear();
+            index = 0;
         }
     }
 }

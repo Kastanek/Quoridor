@@ -152,7 +152,7 @@
                         break;
 
                     case MessageType.START:
-                        if (game.inProgressTwoPlayers)
+                        if (game.InProgress())
                         {
                             BroadcastEvent(MessageType.RESTART);
                         }

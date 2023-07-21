@@ -48,13 +48,14 @@
             onTurnTextBox = new TextBox();
             gamePanel = new Panel();
             playerTurn = new Label();
+            chat = new TextBox();
             lobby.SuspendLayout();
             gamePanelWrapper.SuspendLayout();
             SuspendLayout();
             // 
             // exitButton
             // 
-            exitButton.Location = new Point(1224, 747);
+            exitButton.Location = new Point(1356, 846);
             exitButton.Name = "exitButton";
             exitButton.Size = new Size(201, 85);
             exitButton.TabIndex = 1;
@@ -64,14 +65,14 @@
             // 
             // lobbyGame
             // 
-            lobbyGame.Location = new Point(291, 155);
+            lobbyGame.Location = new Point(237, 224);
             lobbyGame.Name = "lobbyGame";
-            lobbyGame.Size = new Size(459, 462);
+            lobbyGame.Size = new Size(523, 529);
             lobbyGame.TabIndex = 2;
             // 
             // sitButton1
             // 
-            sitButton1.Location = new Point(53, 355);
+            sitButton1.Location = new Point(24, 393);
             sitButton1.Name = "sitButton1";
             sitButton1.Size = new Size(177, 49);
             sitButton1.TabIndex = 3;
@@ -82,7 +83,7 @@
             // playerName1
             // 
             playerName1.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerName1.Location = new Point(53, 410);
+            playerName1.Location = new Point(24, 459);
             playerName1.Name = "playerName1";
             playerName1.ReadOnly = true;
             playerName1.Size = new Size(177, 41);
@@ -90,6 +91,7 @@
             // 
             // lobby
             // 
+            lobby.Controls.Add(chat);
             lobby.Controls.Add(startGame);
             lobby.Controls.Add(playerName4);
             lobby.Controls.Add(playerName3);
@@ -100,14 +102,14 @@
             lobby.Controls.Add(lobbyGame);
             lobby.Controls.Add(playerName1);
             lobby.Controls.Add(sitButton1);
-            lobby.Location = new Point(102, 12);
+            lobby.Location = new Point(50, 12);
             lobby.Name = "lobby";
-            lobby.Size = new Size(1079, 827);
+            lobby.Size = new Size(1560, 969);
             lobby.TabIndex = 5;
             // 
             // startGame
             // 
-            startGame.Location = new Point(896, 741);
+            startGame.Location = new Point(801, 875);
             startGame.Name = "startGame";
             startGame.Size = new Size(158, 58);
             startGame.TabIndex = 11;
@@ -119,7 +121,7 @@
             // playerName4
             // 
             playerName4.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerName4.Location = new Point(461, 752);
+            playerName4.Location = new Point(403, 840);
             playerName4.Name = "playerName4";
             playerName4.ReadOnly = true;
             playerName4.Size = new Size(177, 41);
@@ -128,7 +130,7 @@
             // playerName3
             // 
             playerName3.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerName3.Location = new Point(845, 391);
+            playerName3.Location = new Point(782, 459);
             playerName3.Name = "playerName3";
             playerName3.ReadOnly = true;
             playerName3.Size = new Size(177, 41);
@@ -137,7 +139,7 @@
             // playerName2
             // 
             playerName2.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerName2.Location = new Point(461, 67);
+            playerName2.Location = new Point(403, 159);
             playerName2.Name = "playerName2";
             playerName2.ReadOnly = true;
             playerName2.Size = new Size(177, 41);
@@ -145,7 +147,7 @@
             // 
             // sitButton3
             // 
-            sitButton3.Location = new Point(845, 336);
+            sitButton3.Location = new Point(782, 393);
             sitButton3.Name = "sitButton3";
             sitButton3.Size = new Size(177, 49);
             sitButton3.TabIndex = 7;
@@ -155,7 +157,7 @@
             // 
             // sitButton2
             // 
-            sitButton2.Location = new Point(461, 12);
+            sitButton2.Location = new Point(403, 93);
             sitButton2.Name = "sitButton2";
             sitButton2.Size = new Size(177, 49);
             sitButton2.TabIndex = 6;
@@ -165,7 +167,7 @@
             // 
             // sitButton4
             // 
-            sitButton4.Location = new Point(461, 697);
+            sitButton4.Location = new Point(403, 773);
             sitButton4.Name = "sitButton4";
             sitButton4.Size = new Size(177, 49);
             sitButton4.TabIndex = 5;
@@ -177,60 +179,65 @@
             // 
             gamePanelWrapper.Controls.Add(player1);
             gamePanelWrapper.Controls.Add(player2);
+            gamePanelWrapper.Controls.Add(exitButton);
             gamePanelWrapper.Controls.Add(player3);
             gamePanelWrapper.Controls.Add(player4);
             gamePanelWrapper.Controls.Add(onTurnTextBox);
             gamePanelWrapper.Controls.Add(gamePanel);
             gamePanelWrapper.Controls.Add(playerTurn);
-            gamePanelWrapper.Location = new Point(102, 37);
+            gamePanelWrapper.Location = new Point(1592, 977);
             gamePanelWrapper.Name = "gamePanelWrapper";
-            gamePanelWrapper.Size = new Size(1417, 821);
+            gamePanelWrapper.Size = new Size(1583, 955);
             gamePanelWrapper.TabIndex = 6;
             // 
             // player1
             // 
+            player1.BorderStyle = BorderStyle.None;
             player1.Font = new Font("Segoe UI", 18F, FontStyle.Regular, GraphicsUnit.Point);
-            player1.Location = new Point(1038, 243);
+            player1.Location = new Point(615, 874);
             player1.Name = "player1";
             player1.ReadOnly = true;
-            player1.Size = new Size(364, 47);
+            player1.Size = new Size(364, 40);
             player1.TabIndex = 6;
             player1.Visible = false;
             // 
             // player2
             // 
+            player2.BorderStyle = BorderStyle.None;
             player2.Font = new Font("Segoe UI", 18F, FontStyle.Regular, GraphicsUnit.Point);
-            player2.Location = new Point(1038, 311);
+            player2.Location = new Point(20, 431);
             player2.Name = "player2";
             player2.ReadOnly = true;
-            player2.Size = new Size(364, 47);
+            player2.Size = new Size(364, 40);
             player2.TabIndex = 5;
             player2.Visible = false;
             // 
             // player3
             // 
+            player3.BorderStyle = BorderStyle.None;
             player3.Font = new Font("Segoe UI", 18F, FontStyle.Regular, GraphicsUnit.Point);
-            player3.Location = new Point(1038, 379);
+            player3.Location = new Point(615, 21);
             player3.Name = "player3";
             player3.ReadOnly = true;
-            player3.Size = new Size(364, 47);
+            player3.Size = new Size(364, 40);
             player3.TabIndex = 4;
             player3.Visible = false;
             // 
             // player4
             // 
+            player4.BorderStyle = BorderStyle.None;
             player4.Font = new Font("Segoe UI", 18F, FontStyle.Regular, GraphicsUnit.Point);
-            player4.Location = new Point(1038, 443);
+            player4.Location = new Point(1178, 413);
             player4.Name = "player4";
             player4.ReadOnly = true;
-            player4.Size = new Size(364, 47);
+            player4.Size = new Size(364, 40);
             player4.TabIndex = 3;
             player4.Visible = false;
             // 
             // onTurnTextBox
             // 
             onTurnTextBox.Font = new Font("Segoe UI", 18F, FontStyle.Regular, GraphicsUnit.Point);
-            onTurnTextBox.Location = new Point(1038, 73);
+            onTurnTextBox.Location = new Point(1211, 84);
             onTurnTextBox.Name = "onTurnTextBox";
             onTurnTextBox.ReadOnly = true;
             onTurnTextBox.Size = new Size(240, 47);
@@ -238,29 +245,36 @@
             // 
             // gamePanel
             // 
-            gamePanel.Location = new Point(105, 4);
+            gamePanel.Location = new Point(404, 84);
             gamePanel.Name = "gamePanel";
-            gamePanel.Size = new Size(927, 801);
+            gamePanel.Size = new Size(750, 750);
             gamePanel.TabIndex = 1;
             // 
             // playerTurn
             // 
             playerTurn.AutoSize = true;
             playerTurn.Font = new Font("Segoe UI", 20F, FontStyle.Regular, GraphicsUnit.Point);
-            playerTurn.Location = new Point(1038, 24);
+            playerTurn.Location = new Point(1253, 24);
             playerTurn.Name = "playerTurn";
             playerTurn.Size = new Size(149, 46);
             playerTurn.TabIndex = 0;
             playerTurn.Text = "On Turn:";
             // 
+            // chat
+            // 
+            chat.Location = new Point(1068, 56);
+            chat.Multiline = true;
+            chat.Name = "chat";
+            chat.Size = new Size(474, 842);
+            chat.TabIndex = 12;
+            // 
             // Client
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1531, 870);
+            ClientSize = new Size(1639, 1003);
             Controls.Add(gamePanelWrapper);
             Controls.Add(lobby);
-            Controls.Add(exitButton);
             Name = "Client";
             Text = "QuoridorClient";
             lobby.ResumeLayout(false);
@@ -291,5 +305,6 @@
         private TextBox player3;
         private TextBox player4;
         private TextBox onTurnTextBox;
+        private TextBox chat;
     }
 }

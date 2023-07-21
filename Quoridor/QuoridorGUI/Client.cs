@@ -208,11 +208,11 @@ namespace QuoridorClient
                                 {
                                     gamePanel.Controls.Clear();
                                     lobbyGame.Controls.Clear();
-                                   
+
                                     createGameBoard(9, gamePanel, gameSquares, gameBorders);
                                     gamePanelWrapper.Controls.Add(gamePanel);
 
-                                   // createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
+                                    // createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
                                     SwitchPanel(gamePanelWrapper);
 
 
@@ -445,5 +445,7 @@ namespace QuoridorClient
         {
             SendEventToServer(MessageType.START);
         }
+
+
     }
 }
