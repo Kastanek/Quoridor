@@ -70,7 +70,18 @@ namespace QuoridorClient
             port = (int)serverPortNumeric.Value;
 
             started = true;
-            SwitchPanel(join);
+            Client client;
+            try
+            {
+                client = new Client(adminName.Text, true);
+            }
+            catch (ClientConnectionException ex)
+            {
+                MessageBox.Show(ex.Message);
+                return;
+            }
+            client.Show();
+            this.Hide();
 
         }
 

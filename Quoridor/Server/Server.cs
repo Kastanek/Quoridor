@@ -100,10 +100,10 @@
             BroadcastLobby();
             while (true)
             {
-                if (connectedClients.Count == 1)
-                {
-                    BroadcastMessage(MessageType.ADMIN, clientId.ToString());
-                }
+                //if (connectedClients.Count == 1)
+                //{
+                //    BroadcastMessage(MessageType.ADMIN, clientId.ToString());
+                //}
                 bytesRead = 0;
 
                 try

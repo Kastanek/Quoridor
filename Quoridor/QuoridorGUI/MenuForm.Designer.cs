@@ -32,12 +32,13 @@
             JoinButton = new Button();
             MenuPanel = new Panel();
             join = new Panel();
+            startPanel = new Panel();
+            adminName = new TextBox();
+            startServer = new Button();
+            serverPortNumeric = new NumericUpDown();
             nameLabel = new Label();
             nameText = new TextBox();
             joinGame = new Button();
-            startPanel = new Panel();
-            startServer = new Button();
-            serverPortNumeric = new NumericUpDown();
             ExitButton = new Button();
             MenuPanel.SuspendLayout();
             join.SuspendLayout();
@@ -83,10 +84,52 @@
             join.Controls.Add(nameLabel);
             join.Controls.Add(nameText);
             join.Controls.Add(joinGame);
-            join.Location = new Point(127, 35);
+            join.Location = new Point(127, 99);
             join.Name = "join";
             join.Size = new Size(1121, 598);
             join.TabIndex = 4;
+            // 
+            // startPanel
+            // 
+            startPanel.Controls.Add(adminName);
+            startPanel.Controls.Add(startServer);
+            startPanel.Controls.Add(serverPortNumeric);
+            startPanel.Location = new Point(155, 41);
+            startPanel.Margin = new Padding(3, 4, 3, 4);
+            startPanel.Name = "startPanel";
+            startPanel.Size = new Size(1127, 604);
+            startPanel.TabIndex = 3;
+            startPanel.Visible = false;
+            // 
+            // adminName
+            // 
+            adminName.BorderStyle = BorderStyle.FixedSingle;
+            adminName.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            adminName.Location = new Point(406, 300);
+            adminName.Name = "adminName";
+            adminName.Size = new Size(193, 41);
+            adminName.TabIndex = 5;
+            // 
+            // startServer
+            // 
+            startServer.Location = new Point(402, 360);
+            startServer.Margin = new Padding(3, 4, 3, 4);
+            startServer.Name = "startServer";
+            startServer.Size = new Size(197, 69);
+            startServer.TabIndex = 3;
+            startServer.Text = "Start Server";
+            startServer.UseVisualStyleBackColor = true;
+            startServer.Click += startServer_Click;
+            // 
+            // serverPortNumeric
+            // 
+            serverPortNumeric.Location = new Point(406, 245);
+            serverPortNumeric.Margin = new Padding(3, 4, 3, 4);
+            serverPortNumeric.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
+            serverPortNumeric.Name = "serverPortNumeric";
+            serverPortNumeric.Size = new Size(193, 27);
+            serverPortNumeric.TabIndex = 2;
+            serverPortNumeric.Value = new decimal(new int[] { 1234, 0, 0, 0 });
             // 
             // nameLabel
             // 
@@ -117,38 +160,6 @@
             joinGame.UseVisualStyleBackColor = true;
             joinGame.Click += joinGame_Click;
             // 
-            // startPanel
-            // 
-            startPanel.Controls.Add(startServer);
-            startPanel.Controls.Add(serverPortNumeric);
-            startPanel.Location = new Point(127, 99);
-            startPanel.Margin = new Padding(3, 4, 3, 4);
-            startPanel.Name = "startPanel";
-            startPanel.Size = new Size(1127, 604);
-            startPanel.TabIndex = 3;
-            startPanel.Visible = false;
-            // 
-            // startServer
-            // 
-            startServer.Location = new Point(402, 360);
-            startServer.Margin = new Padding(3, 4, 3, 4);
-            startServer.Name = "startServer";
-            startServer.Size = new Size(197, 69);
-            startServer.TabIndex = 3;
-            startServer.Text = "Start Server";
-            startServer.UseVisualStyleBackColor = true;
-            startServer.Click += startServer_Click;
-            // 
-            // serverPortNumeric
-            // 
-            serverPortNumeric.Location = new Point(406, 320);
-            serverPortNumeric.Margin = new Padding(3, 4, 3, 4);
-            serverPortNumeric.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
-            serverPortNumeric.Name = "serverPortNumeric";
-            serverPortNumeric.Size = new Size(193, 27);
-            serverPortNumeric.TabIndex = 2;
-            serverPortNumeric.Value = new decimal(new int[] { 1234, 0, 0, 0 });
-            // 
             // ExitButton
             // 
             ExitButton.BackgroundImageLayout = ImageLayout.None;
@@ -167,8 +178,8 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1317, 824);
-            Controls.Add(join);
             Controls.Add(startPanel);
+            Controls.Add(join);
             Controls.Add(MenuPanel);
             Controls.Add(ExitButton);
             Margin = new Padding(3, 4, 3, 4);
@@ -178,6 +189,7 @@
             join.ResumeLayout(false);
             join.PerformLayout();
             startPanel.ResumeLayout(false);
+            startPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)serverPortNumeric).EndInit();
             ResumeLayout(false);
         }
@@ -195,5 +207,6 @@
         private Label nameLabel;
         private TextBox nameText;
         private Button joinGame;
+        private TextBox adminName;
     }
 }

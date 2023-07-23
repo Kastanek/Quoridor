@@ -12,16 +12,7 @@ using System.Security.Policy;
 
 namespace QuoridorClient
 {
-    class ClientConnectionException : Exception
-    {
-        public ClientConnectionException()
-        {
-        }
-
-        public ClientConnectionException(string? message) : base(message)
-        {
-        }
-    }
+    
     public partial class Client : Form
     {
 
@@ -31,15 +22,18 @@ namespace QuoridorClient
         // private Panel gamePanel;
         private string name;
         private bool gameStart = false;
-        private bool admin = false;
+        private bool admin;
         private Player? winner;
         private Button[] sittingButtons;
         private Dictionary<Player, TextBox> wallsLeft = new();
         private bool inProgress = false;
-        public Client(string name)
+        public Client(string name, bool admin = false)
         {
+
             //WindowState = FormWindowState.Maximized;
             this.name = name;
+            this.admin = admin;
+            clientId = Guid.NewGuid();
 
             // Set the client size to match the working area of the screen
             //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
@@ -48,7 +42,6 @@ namespace QuoridorClient
             //gamePanel = createPanel(600);
 
 
-            DisableButtons(lobbyGame);
             try
             {
 
@@ -85,7 +78,6 @@ namespace QuoridorClient
 
             SwitchPanel(lobby);
             sittingButtons = new Button[] { sitNorth, sitSouth, sitWest, sitEast };
-            clientId = Guid.NewGuid();
             gameSquares = new GameButton[9, 9];
             gameBorders = new Button[8, 8, 2];
 
@@ -93,7 +85,13 @@ namespace QuoridorClient
             lobbySquares = new GameButton[9, 9];
             lobbyBorders = new Button[8, 8, 2];
             createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
-
+            DisableButtons(lobbyGame);
+            if (admin)
+            {
+                
+                    startGame.Visible = true;
+                
+            }
 
             // createGameBoard(9, lobbyGame);
             // Console.WriteLine("consz "+color.ToArgb()+color.ToString());
@@ -285,17 +283,7 @@ namespace QuoridorClient
                             });
                             break;
 
-                        case MessageType.ADMIN:
-                            var adminId = Guid.Parse(serverMessage.Data);
-                            if (adminId == clientId)
-                            {
-                                admin = true;
-                                this.Invoke((MethodInvoker)delegate
-                                {
-                                    startGame.Visible = true;
-                                });
-                            }
-                            break;
+                      
 
                         case MessageType.LOBBY:
                             var players = JsonConvert.DeserializeObject<Player[]>(serverMessage.Data, settings);
@@ -496,5 +484,15 @@ namespace QuoridorClient
         }
 
 
+    }
+}
+class ClientConnectionException : Exception
+{
+    public ClientConnectionException()
+    {
+    }
+
+    public ClientConnectionException(string? message) : base(message)
+    {
     }
 }
