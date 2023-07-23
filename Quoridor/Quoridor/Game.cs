@@ -368,7 +368,7 @@ namespace Quoridor
             return SitPosition(player, 1);
         }
         public bool SitWest(Player player) {
-            return SitPosition(player, 4);
+            return SitPosition(player, 3);
         }
         private bool SitPosition(Player player, int position)
         {
@@ -427,18 +427,18 @@ namespace Quoridor
         private void StartFourPlayers()
         {
             board[0, 8] = players[0];
-            board[16, 8] = players[1];
-            board[8, 0] = players[2];
+            board[16, 8] = players[2];
+            board[8, 0] = players[1];
             board[8, 16] = players[3];
             players[0].CurrentPosition = new Point(0, 8);
-            players[1].CurrentPosition = new Point(16, 8);
-            players[2].CurrentPosition = new Point(8, 0);
+            players[2].CurrentPosition = new Point(16, 8);
+            players[1].CurrentPosition = new Point(8, 0);
             players[3].CurrentPosition = new Point(8, 16);
             destinations = new Dictionary<Player, Destination>
             {
                 { players[0], new Destination(16, null) },
-                { players[1], new Destination(0, null) },
-                 { players[2], new Destination(null, 16) },
+                { players[2], new Destination(0, null) },
+                 { players[1], new Destination(null, 16) },
                 { players[3], new Destination(null, 0) }
             };
             players[0].color = colors[0].ToArgb();

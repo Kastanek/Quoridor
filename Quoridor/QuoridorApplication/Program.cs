@@ -15,8 +15,7 @@ namespace QuoridorApplication
             startSertverThread.Start();
             form = new MenuForm();
             Application.EnableVisualStyles();
-            Application.Run(form); //
-            //form.ShowDialog();
+            Application.Run(form);
             Console.ReadKey();
         }
         public static void StartServer()
@@ -26,12 +25,20 @@ namespace QuoridorApplication
                 while (MenuForm.started)
                 {
                     var port = MenuForm.port;
-                    var players = MenuForm.players;
-                    Server server = new Server(players);
-                    Console.WriteLine("acceptiong");
-                    while (server.accepting)
+
+                    var ip = "127.0.0.1";
+                    try
                     {
-                        Thread.Sleep(5000);
+                        Server server = new Server(ip, port);
+                        Console.WriteLine("acceptiong");
+                        while (server.accepting)
+                        {
+                            Thread.Sleep(5000);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine("Could not start the server");
                     }
                 }
 

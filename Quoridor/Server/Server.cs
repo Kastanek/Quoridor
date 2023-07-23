@@ -32,13 +32,12 @@
 
         public bool accepting { get; private set; }
 
-        public Server(int players = 2, int port = 1234)
+        public Server(string ipAddress= "127.0.0.1", int port = 1234)
         {
             game.Print();
-            Console.WriteLine($"Starting server on port {port} for {players} playersCount...");
-            this.playersCount = players;
+            Console.WriteLine($"Starting server {ipAddress} on port {port}");
 
-            server = new TcpListener(IPAddress.Parse("127.0.0.1"), port);
+            server = new TcpListener(IPAddress.Parse(ipAddress), port);
 
             try
             {

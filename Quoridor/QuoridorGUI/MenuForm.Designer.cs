@@ -36,15 +36,13 @@
             nameText = new TextBox();
             joinGame = new Button();
             startPanel = new Panel();
-            numericUpDown2 = new NumericUpDown();
             startServer = new Button();
-            numericUpDown1 = new NumericUpDown();
+            serverPortNumeric = new NumericUpDown();
             ExitButton = new Button();
             MenuPanel.SuspendLayout();
             join.SuspendLayout();
             startPanel.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)numericUpDown2).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)serverPortNumeric).BeginInit();
             SuspendLayout();
             // 
             // StartButton
@@ -85,7 +83,7 @@
             join.Controls.Add(nameLabel);
             join.Controls.Add(nameText);
             join.Controls.Add(joinGame);
-            join.Location = new Point(127, 99);
+            join.Location = new Point(127, 35);
             join.Name = "join";
             join.Size = new Size(1121, 598);
             join.TabIndex = 4;
@@ -121,25 +119,14 @@
             // 
             // startPanel
             // 
-            startPanel.Controls.Add(numericUpDown2);
             startPanel.Controls.Add(startServer);
-            startPanel.Controls.Add(numericUpDown1);
+            startPanel.Controls.Add(serverPortNumeric);
             startPanel.Location = new Point(127, 99);
             startPanel.Margin = new Padding(3, 4, 3, 4);
             startPanel.Name = "startPanel";
             startPanel.Size = new Size(1127, 604);
             startPanel.TabIndex = 3;
             startPanel.Visible = false;
-            // 
-            // numericUpDown2
-            // 
-            numericUpDown2.Location = new Point(407, 307);
-            numericUpDown2.Maximum = new decimal(new int[] { 4, 0, 0, 0 });
-            numericUpDown2.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
-            numericUpDown2.Name = "numericUpDown2";
-            numericUpDown2.Size = new Size(190, 27);
-            numericUpDown2.TabIndex = 5;
-            numericUpDown2.Value = new decimal(new int[] { 2, 0, 0, 0 });
             // 
             // startServer
             // 
@@ -152,14 +139,15 @@
             startServer.UseVisualStyleBackColor = true;
             startServer.Click += startServer_Click;
             // 
-            // numericUpDown1
+            // serverPortNumeric
             // 
-            numericUpDown1.Location = new Point(406, 257);
-            numericUpDown1.Margin = new Padding(3, 4, 3, 4);
-            numericUpDown1.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
-            numericUpDown1.Name = "numericUpDown1";
-            numericUpDown1.Size = new Size(193, 27);
-            numericUpDown1.TabIndex = 2;
+            serverPortNumeric.Location = new Point(406, 320);
+            serverPortNumeric.Margin = new Padding(3, 4, 3, 4);
+            serverPortNumeric.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
+            serverPortNumeric.Name = "serverPortNumeric";
+            serverPortNumeric.Size = new Size(193, 27);
+            serverPortNumeric.TabIndex = 2;
+            serverPortNumeric.Value = new decimal(new int[] { 1234, 0, 0, 0 });
             // 
             // ExitButton
             // 
@@ -190,8 +178,7 @@
             join.ResumeLayout(false);
             join.PerformLayout();
             startPanel.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)numericUpDown2).EndInit();
-            ((System.ComponentModel.ISupportInitialize)numericUpDown1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)serverPortNumeric).EndInit();
             ResumeLayout(false);
         }
 
@@ -201,10 +188,9 @@
         private Button JoinButton;
         private Panel MenuPanel;
         private Button ExitButton;
-        private NumericUpDown numericUpDown1;
+        private NumericUpDown serverPortNumeric;
         private Panel startPanel;
         private Button startServer;
-        private NumericUpDown numericUpDown2;
         private Panel join;
         private Label nameLabel;
         private TextBox nameText;

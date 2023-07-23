@@ -12,6 +12,16 @@ using System.Security.Policy;
 
 namespace QuoridorClient
 {
+    class ClientConnectionException : Exception
+    {
+        public ClientConnectionException()
+        {
+        }
+
+        public ClientConnectionException(string? message) : base(message)
+        {
+        }
+    }
     public partial class Client : Form
     {
 
@@ -38,6 +48,43 @@ namespace QuoridorClient
             //gamePanel = createPanel(600);
 
 
+            DisableButtons(lobbyGame);
+            try
+            {
+
+                ConnectToServer();
+            }
+            catch (ArgumentNullException e)
+            {
+                throw new ClientConnectionException("Could not connect to server");
+
+
+            }
+            catch (ArgumentOutOfRangeException e)
+            {
+                throw new ClientConnectionException("Could not connect to server: selected port is out of range");
+
+
+            }
+            catch (SocketException e)
+            {
+                throw new ClientConnectionException("Could not connect to server: there is no server available on selected port");
+
+
+            }
+            catch (IOException ex)
+            {
+                throw new ClientConnectionException("Unexpected Client error: ");
+
+            }
+            catch (ObjectDisposedException e)
+            {
+                throw new ClientConnectionException("Unexpected Client error: client disconnected");
+
+            }
+
+            SwitchPanel(lobby);
+            sittingButtons = new Button[] { sitNorth, sitSouth, sitWest, sitEast };
             clientId = Guid.NewGuid();
             gameSquares = new GameButton[9, 9];
             gameBorders = new Button[8, 8, 2];
@@ -46,12 +93,10 @@ namespace QuoridorClient
             lobbySquares = new GameButton[9, 9];
             lobbyBorders = new Button[8, 8, 2];
             createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
-            DisableButtons(lobbyGame);
-            ConnectToServer();
-            SwitchPanel(lobby);
+
+
             // createGameBoard(9, lobbyGame);
             // Console.WriteLine("consz "+color.ToArgb()+color.ToString());
-            sittingButtons = new Button[] { sitButton2, sitButton4, sitButton1, sitButton3 };
             //foreach (var button in sittingButtons)
             //{
             //    button.Tag = false;
@@ -81,22 +126,25 @@ namespace QuoridorClient
 
         private void ConnectToServer()
         {
-            try
-            {
-                client = new TcpClient("localhost", 1234);
-                stream = client.GetStream();
-                SendPlayerInfoToServer(new Player(clientId, name));
 
 
-                Console.WriteLine("Connected to server.");
+            client = new TcpClient("localhost", 1234);
 
-                Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
-                serverListenThread.Start();
-            }
-            catch (IOException e)
-            {
-                MessageBox.Show("Could not connect to server: " + e.Message);
-            }
+
+
+            stream = client.GetStream();
+
+
+
+
+            SendPlayerInfoToServer(new Player(clientId, name));
+
+            Console.WriteLine("Connected to server.");
+
+
+            Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
+            serverListenThread.Start();
+
         }
 
         private void SendMoveToServer(Move move)
@@ -253,10 +301,10 @@ namespace QuoridorClient
                             var players = JsonConvert.DeserializeObject<Player[]>(serverMessage.Data, settings);
                             this.Invoke((MethodInvoker)delegate
                             {
-                                UpdateLobby(playerName1, sitButton1, players[2]);
-                                UpdateLobby(playerName2, sitButton2, players[0]);
-                                UpdateLobby(playerName3, sitButton3, players[3]);
-                                UpdateLobby(playerName4, sitButton4, players[1]);
+                                UpdateLobby(playerNorth, sitNorth, players[0]);
+                                UpdateLobby(playerSouth, sitSouth, players[2]);
+                                UpdateLobby(playerWest, sitWest, players[3]);
+                                UpdateLobby(playerEast, sitEast, players[1]);
 
                                 AssignPotentialWallsLeftTextBox(players[1], player1);
                                 AssignPotentialWallsLeftTextBox(players[3], player2);
@@ -422,22 +470,22 @@ namespace QuoridorClient
             TypeNameHandling = TypeNameHandling.Auto
         };
 
-        private void sitButton1_Click(object sender, EventArgs e)
+        private void sitEast_Click(object sender, EventArgs e)
         {
             SendDataToServer(MessageType.SITTING_EAST, clientId);
         }
 
-        private void sitButton2_Click(object sender, EventArgs e)
+        private void sitNorth_Click(object sender, EventArgs e)
         {
             SendDataToServer(MessageType.SITTING_NORTH, clientId);
         }
 
-        private void sitButton3_Click(object sender, EventArgs e)
+        private void sitWest_Click(object sender, EventArgs e)
         {
             SendDataToServer(MessageType.SITTING_WEST, clientId);
         }
 
-        private void sitButton4_Click(object sender, EventArgs e)
+        private void sitSouth_Click(object sender, EventArgs e)
         {
             SendDataToServer(MessageType.SITTING_SOUTH, clientId);
         }

@@ -30,17 +30,17 @@
         {
             exitButton = new Button();
             lobbyGame = new Panel();
-            sitButton1 = new Button();
-            playerName1 = new TextBox();
+            sitWest = new Button();
+            playerWest = new TextBox();
             lobby = new Panel();
             chat = new TextBox();
             startGame = new Button();
-            playerName4 = new TextBox();
-            playerName3 = new TextBox();
-            playerName2 = new TextBox();
-            sitButton3 = new Button();
-            sitButton2 = new Button();
-            sitButton4 = new Button();
+            playerSouth = new TextBox();
+            playerEast = new TextBox();
+            playerNorth = new TextBox();
+            sitEast = new Button();
+            sitNorth = new Button();
+            sitSouth = new Button();
             gamePanelWrapper = new Panel();
             player1 = new TextBox();
             player2 = new TextBox();
@@ -70,38 +70,38 @@
             lobbyGame.Size = new Size(523, 529);
             lobbyGame.TabIndex = 2;
             // 
-            // sitButton1
+            // sitWest
             // 
-            sitButton1.Location = new Point(24, 393);
-            sitButton1.Name = "sitButton1";
-            sitButton1.Size = new Size(177, 49);
-            sitButton1.TabIndex = 3;
-            sitButton1.Text = "Sit";
-            sitButton1.UseVisualStyleBackColor = true;
-            sitButton1.Click += sitButton1_Click;
+            sitWest.Location = new Point(24, 393);
+            sitWest.Name = "sitWest";
+            sitWest.Size = new Size(177, 49);
+            sitWest.TabIndex = 3;
+            sitWest.Text = "Sit";
+            sitWest.UseVisualStyleBackColor = true;
+            sitWest.Click += sitWest_Click;
             // 
-            // playerName1
+            // playerWest
             // 
-            playerName1.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerName1.Location = new Point(24, 459);
-            playerName1.Name = "playerName1";
-            playerName1.ReadOnly = true;
-            playerName1.Size = new Size(177, 41);
-            playerName1.TabIndex = 4;
+            playerWest.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            playerWest.Location = new Point(24, 459);
+            playerWest.Name = "playerWest";
+            playerWest.ReadOnly = true;
+            playerWest.Size = new Size(177, 41);
+            playerWest.TabIndex = 4;
             // 
             // lobby
             // 
             lobby.Controls.Add(chat);
             lobby.Controls.Add(startGame);
-            lobby.Controls.Add(playerName4);
-            lobby.Controls.Add(playerName3);
-            lobby.Controls.Add(playerName2);
-            lobby.Controls.Add(sitButton3);
-            lobby.Controls.Add(sitButton2);
-            lobby.Controls.Add(sitButton4);
+            lobby.Controls.Add(playerSouth);
+            lobby.Controls.Add(playerEast);
+            lobby.Controls.Add(playerNorth);
+            lobby.Controls.Add(sitEast);
+            lobby.Controls.Add(sitNorth);
+            lobby.Controls.Add(sitSouth);
             lobby.Controls.Add(lobbyGame);
-            lobby.Controls.Add(playerName1);
-            lobby.Controls.Add(sitButton1);
+            lobby.Controls.Add(playerWest);
+            lobby.Controls.Add(sitWest);
             lobby.Location = new Point(50, 12);
             lobby.Name = "lobby";
             lobby.Size = new Size(1560, 969);
@@ -126,62 +126,62 @@
             startGame.Visible = false;
             startGame.Click += startGame_Click;
             // 
-            // playerName4
+            // playerSouth
             // 
-            playerName4.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerName4.Location = new Point(403, 840);
-            playerName4.Name = "playerName4";
-            playerName4.ReadOnly = true;
-            playerName4.Size = new Size(177, 41);
-            playerName4.TabIndex = 10;
+            playerSouth.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            playerSouth.Location = new Point(403, 840);
+            playerSouth.Name = "playerSouth";
+            playerSouth.ReadOnly = true;
+            playerSouth.Size = new Size(177, 41);
+            playerSouth.TabIndex = 10;
             // 
-            // playerName3
+            // playerEast
             // 
-            playerName3.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerName3.Location = new Point(782, 459);
-            playerName3.Name = "playerName3";
-            playerName3.ReadOnly = true;
-            playerName3.Size = new Size(177, 41);
-            playerName3.TabIndex = 9;
+            playerEast.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            playerEast.Location = new Point(782, 459);
+            playerEast.Name = "playerEast";
+            playerEast.ReadOnly = true;
+            playerEast.Size = new Size(177, 41);
+            playerEast.TabIndex = 9;
             // 
-            // playerName2
+            // playerNorth
             // 
-            playerName2.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerName2.Location = new Point(403, 159);
-            playerName2.Name = "playerName2";
-            playerName2.ReadOnly = true;
-            playerName2.Size = new Size(177, 41);
-            playerName2.TabIndex = 8;
+            playerNorth.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
+            playerNorth.Location = new Point(403, 159);
+            playerNorth.Name = "playerNorth";
+            playerNorth.ReadOnly = true;
+            playerNorth.Size = new Size(177, 41);
+            playerNorth.TabIndex = 8;
             // 
-            // sitButton3
+            // sitEast
             // 
-            sitButton3.Location = new Point(782, 393);
-            sitButton3.Name = "sitButton3";
-            sitButton3.Size = new Size(177, 49);
-            sitButton3.TabIndex = 7;
-            sitButton3.Text = "Sit";
-            sitButton3.UseVisualStyleBackColor = true;
-            sitButton3.Click += sitButton3_Click;
+            sitEast.Location = new Point(782, 393);
+            sitEast.Name = "sitEast";
+            sitEast.Size = new Size(177, 49);
+            sitEast.TabIndex = 7;
+            sitEast.Text = "Sit";
+            sitEast.UseVisualStyleBackColor = true;
+            sitEast.Click += sitEast_Click;
             // 
-            // sitButton2
+            // sitNorth
             // 
-            sitButton2.Location = new Point(403, 93);
-            sitButton2.Name = "sitButton2";
-            sitButton2.Size = new Size(177, 49);
-            sitButton2.TabIndex = 6;
-            sitButton2.Text = "Sit";
-            sitButton2.UseVisualStyleBackColor = true;
-            sitButton2.Click += sitButton2_Click;
+            sitNorth.Location = new Point(403, 93);
+            sitNorth.Name = "sitNorth";
+            sitNorth.Size = new Size(177, 49);
+            sitNorth.TabIndex = 6;
+            sitNorth.Text = "Sit";
+            sitNorth.UseVisualStyleBackColor = true;
+            sitNorth.Click += sitNorth_Click;
             // 
-            // sitButton4
+            // sitSouth
             // 
-            sitButton4.Location = new Point(403, 773);
-            sitButton4.Name = "sitButton4";
-            sitButton4.Size = new Size(177, 49);
-            sitButton4.TabIndex = 5;
-            sitButton4.Text = "Sit";
-            sitButton4.UseVisualStyleBackColor = true;
-            sitButton4.Click += sitButton4_Click;
+            sitSouth.Location = new Point(403, 773);
+            sitSouth.Name = "sitSouth";
+            sitSouth.Size = new Size(177, 49);
+            sitSouth.TabIndex = 5;
+            sitSouth.Text = "Sit";
+            sitSouth.UseVisualStyleBackColor = true;
+            sitSouth.Click += sitSouth_Click;
             // 
             // gamePanelWrapper
             // 
@@ -288,15 +288,15 @@
         #endregion
         private Button exitButton;
         private Panel lobbyGame;
-        private Button sitButton1;
-        private TextBox playerName1;
+        private Button sitWest;
+        private TextBox playerWest;
         private Panel lobby;
-        private TextBox playerName4;
-        private TextBox playerName3;
-        private TextBox playerName2;
-        private Button sitButton3;
-        private Button sitButton2;
-        private Button sitButton4;
+        private TextBox playerSouth;
+        private TextBox playerEast;
+        private TextBox playerNorth;
+        private Button sitEast;
+        private Button sitNorth;
+        private Button sitSouth;
         private Button startGame;
         private Panel gamePanelWrapper;
         private Label playerTurn;

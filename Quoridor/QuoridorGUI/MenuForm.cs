@@ -13,8 +13,8 @@ namespace QuoridorClient
     public partial class MenuForm : Form
     {
 
-        public static int port;
-        public static int players { get; set; }
+        public static int port { get; private set; }
+        public static string address { get; private set; }
         public static bool started { get; set; }
         public MenuForm()
         {
@@ -67,8 +67,8 @@ namespace QuoridorClient
 
         private void startServer_Click(object sender, EventArgs e)
         {
-            port = (int)numericUpDown1.Value;
-            players = (int)numericUpDown2.Value;
+            port = (int)serverPortNumeric.Value;
+
             started = true;
             SwitchPanel(join);
 
@@ -77,7 +77,16 @@ namespace QuoridorClient
 
         private void joinGame_Click(object sender, EventArgs e)
         {
-            var client = new Client(nameText.Text);
+            Client client;
+            try
+            {
+                client = new Client(nameText.Text);
+            }
+            catch (ClientConnectionException ex)
+            {
+                MessageBox.Show(ex.Message);
+                return;
+            }
             client.Show();
             this.Hide();
         }
