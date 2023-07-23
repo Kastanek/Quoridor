@@ -69,29 +69,46 @@ namespace QuoridorClient
         {
             port = (int)serverPortNumeric.Value;
 
-            started = true;
-            Client client;
-            try
+            var name = adminName.Text;
+            if (port < 1024 || port > 65535)
             {
-                client = new Client(adminName.Text, true);
-            }
-            catch (ClientConnectionException ex)
-            {
-                MessageBox.Show(ex.Message);
+                MessageBox.Show("Port must be between 1024 and 65535");
                 return;
             }
-            client.Show();
-            this.Hide();
+            if (name.Length == 0)
+            {
+                MessageBox.Show("Name must have at least 1 character");
+                return;
+            }
+            started = true;
+            InitializeGameClient(name, port,true);
 
         }
 
 
         private void joinGame_Click(object sender, EventArgs e)
         {
+            port = (int)clientPortNumeric.Value;
+            if (port < 1024 || port > 65535)
+            {
+                MessageBox.Show("Port must be between 1024 and 65535");
+                return;
+            }
+            var name = nameText.Text;
+            if (name.Length == 0)
+            {
+                MessageBox.Show("Name must have at least 1 character");
+                return;
+            }
+            InitializeGameClient(name, port);
+        }
+
+        private void InitializeGameClient(string name, int port, bool admin = false)
+        {
             Client client;
             try
             {
-                client = new Client(nameText.Text);
+                client = new Client(name,port);
             }
             catch (ClientConnectionException ex)
             {

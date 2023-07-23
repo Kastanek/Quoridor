@@ -27,7 +27,7 @@ namespace QuoridorClient
         private Button[] sittingButtons;
         private Dictionary<Player, TextBox> wallsLeft = new();
         private bool inProgress = false;
-        public Client(string name, bool admin = false)
+        public Client(string name, int port, bool admin = false)
         {
 
             //WindowState = FormWindowState.Maximized;
@@ -45,7 +45,7 @@ namespace QuoridorClient
             try
             {
 
-                ConnectToServer();
+                ConnectToServer(port);
             }
             catch (ArgumentNullException e)
             {
@@ -122,11 +122,11 @@ namespace QuoridorClient
         }
 
 
-        private void ConnectToServer()
+        private void ConnectToServer(int port)
         {
 
 
-            client = new TcpClient("localhost", 1234);
+            client = new TcpClient("localhost", port);
 
 
 
