@@ -12,6 +12,7 @@
     using System.Drawing.Printing;
     using System.IO;
     using Newtonsoft.Json;
+    using Common;
     public class Server
     {
 
@@ -91,7 +92,7 @@
             bytesRead = clientStream.Read(message, 0, 4096);
             ASCIIEncoding encoder = new ASCIIEncoding();
             string serverMessage = Encoding.ASCII.GetString(message, 0, bytesRead);
-            var player = JsonConvert.DeserializeObject<Player>(serverMessage, settings);
+            var player = JsonConvert.DeserializeObject<Player>(serverMessage, JsonSerialization.Settings);
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             Console.WriteLine($"Client {player.Id} connected.");
@@ -125,11 +126,11 @@
 
 
                 string receivedMessage = encoder.GetString(message, 0, bytesRead);
-                var json = JsonConvert.DeserializeObject<ServerMessage>(receivedMessage);
+                var json = JsonConvert.DeserializeObject<TransferMessage>(receivedMessage);
 
                 switch (json.Type)
                 {
-                    case MessageType.MOVE:
+                    case TransferType.MOVE:
                         lock (moveLocker)
                         {
                             Move move = JsonConvert.DeserializeObject<Move>(json.Data);
@@ -148,16 +149,16 @@
                             if (game.winner != null)
                             {
                                 game.winner = null;
-                                BroadcastMessage(MessageType.WINNER, player.Id.ToString());
+                                BroadcastMessage(TransferType.WINNER, player.Id.ToString());
                                 game.Reset();
                             }
                         }
                         break;
 
-                    case MessageType.START:
+                    case TransferType.START:
                         if (game.InProgress())
                         {
-                            BroadcastEvent(MessageType.RESTART);
+                            BroadcastEvent(TransferType.RESTART);
                         }
                         else
                         {
@@ -166,17 +167,17 @@
                             BroadcastGameState(game.board);
                         }
                         break;
-                    case MessageType.START_NEW:
+                    case TransferType.START_NEW:
                         game.Reset();
                         game.Start();
                         game.Print();
                         BroadcastGameState(game.board);
                         break;
-                    case MessageType.RESTART:
+                    case TransferType.RESTART:
                         BroadcastGameState(game.board);
                         break;
 
-                    case MessageType.SITTING_SOUTH:
+                    case TransferType.SITTING_SOUTH:
                         lock(sitSouthLocker)
                         {
                         game.SitSouth(players[Guid.Parse(json.Data)]);
@@ -184,7 +185,7 @@
 
                         }
                         break;
-                    case MessageType.SITTING_NORTH:
+                    case TransferType.SITTING_NORTH:
                         lock(sitNorthLocker)
                         {
                         game.SitNorth(players[Guid.Parse(json.Data)]);
@@ -192,7 +193,7 @@
 
                         }
                         break;
-                    case MessageType.SITTING_EAST:
+                    case TransferType.SITTING_EAST:
                         lock (sitEastLocker)
                         {
                         game.SitEast(players[Guid.Parse(json.Data)]);
@@ -200,7 +201,7 @@
 
                         }
                         break;
-                    case MessageType.SITTING_WEST:
+                    case TransferType.SITTING_WEST:
                         lock (sitWestLocker)
                         {
                         game.SitWest(players[Guid.Parse(json.Data)]);
@@ -232,7 +233,7 @@
             players.Remove(clientId);
 
             Console.WriteLine($"Client {clientId} disconnected.");
-            BroadcastMessage(MessageType.DISCONNECT, clientId.ToString());
+            BroadcastMessage(TransferType.DISCONNECT, clientId.ToString());
             BroadcastLobby();
 
             // Handle the disconnection according to the rules of the game
@@ -240,10 +241,10 @@
         }
         private void BroadcastGameState(Board board)
         {
-            var message = new ServerMessage
+            var message = new TransferMessage
             {
-                Type = MessageType.GAMESTATE,
-                Data = JsonConvert.SerializeObject(board.board, settings)
+                Type = TransferType.GAMESTATE,
+                Data = JsonConvert.SerializeObject(board.board, JsonSerialization.Settings)
             };
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
@@ -255,9 +256,9 @@
             }
         }
 
-        private void BroadcastMessage(MessageType type, string data)
+        private void BroadcastMessage(TransferType type, string data)
         {
-            var message = new ServerMessage
+            var message = new TransferMessage
             {
                 Type = type,
                 Data = data
@@ -273,10 +274,10 @@
         }
         private void BroadcastLobby()
         {
-            var message = new ServerMessage
+            var message = new TransferMessage
             {
-                Type = MessageType.LOBBY,
-                Data = JsonConvert.SerializeObject(game.players, settings)
+                Type = TransferType.LOBBY,
+                Data = JsonConvert.SerializeObject(game.players, JsonSerialization.Settings)
             };
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
@@ -287,9 +288,9 @@
                 clientStream.Write(bytes, 0, bytes.Length);
             }
         }
-        private void BroadcastEvent(MessageType type)
+        private void BroadcastEvent(TransferType type)
         {
-            var message = new ServerMessage
+            var message = new TransferMessage
             {
                 Type = type,
             };
@@ -302,10 +303,7 @@
                 clientStream.Write(bytes, 0, bytes.Length);
             }
         }
-        private static readonly JsonSerializerSettings settings = new JsonSerializerSettings
-        {
-            TypeNameHandling = TypeNameHandling.Auto
-        };
+     
 
     }
 }

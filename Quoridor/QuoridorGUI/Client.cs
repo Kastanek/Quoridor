@@ -9,6 +9,7 @@ using Quoridor;
 using Newtonsoft.Json;
 using System.Numerics;
 using System.Security.Policy;
+using Common;
 
 namespace QuoridorClient
 {
@@ -67,13 +68,20 @@ namespace QuoridorClient
             }
             catch (IOException ex)
             {
-                throw new ClientConnectionException("Unexpected Client error: ");
+                MessageBox.Show("Fatal error");
+                Application.Exit();
+               // throw new ClientConnectionException("Unexpected Client error: ");
 
             }
             catch (ObjectDisposedException e)
             {
                 throw new ClientConnectionException("Unexpected Client error: client disconnected");
 
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show("Fatal error");
+                Application.Exit();
             }
 
             SwitchPanel(lobby);
@@ -151,9 +159,9 @@ namespace QuoridorClient
             {
                 if (client.Connected)
                 {
-                    var message = new ServerMessage
+                    var message = new TransferMessage
                     {
-                        Type = MessageType.MOVE,
+                        Type = TransferType.MOVE,
                         Data = JsonConvert.SerializeObject(move, settings)
                     };
 
@@ -164,13 +172,13 @@ namespace QuoridorClient
             }
         }
 
-        private void SendDataToServer(MessageType type, Guid id)
+        private void SendDataToServer(TransferType type, Guid id)
         {
             if (client != null)
             {
                 if (client.Connected)
                 {
-                    var message = new ServerMessage
+                    var message = new TransferMessage
                     {
                         Type = type,
                         Data = id.ToString()
@@ -182,13 +190,13 @@ namespace QuoridorClient
                 }
             }
         }
-        private void SendEventToServer(MessageType type)
+        private void SendEventToServer(TransferType type)
         {
             if (client != null)
             {
                 if (client.Connected)
                 {
-                    var message = new ServerMessage
+                    var message = new TransferMessage
                     {
                         Type = type,
 
@@ -237,17 +245,18 @@ namespace QuoridorClient
 
             while (true)
             {
+                //try for socket exception
                 bytesRead = stream.Read(message, 0, 16384);
                 string json = Encoding.ASCII.GetString(message, 0, bytesRead);
 
                 if (!string.IsNullOrEmpty(json))
                 {
-                    var serverMessage = JsonConvert.DeserializeObject<ServerMessage>(json);
+                    var TransferMessage = JsonConvert.DeserializeObject<TransferMessage>(json);
 
-                    switch (serverMessage.Type)
+                    switch (TransferMessage.Type)
                     {
-                        case MessageType.GAMESTATE:
-                            var board = JsonConvert.DeserializeObject<GameEntity[,]>(serverMessage.Data, settings);
+                        case TransferType.GAMESTATE:
+                            var board = JsonConvert.DeserializeObject<GameEntity[,]>(TransferMessage.Data, settings);
                             this.Invoke((MethodInvoker)delegate
                             {
                                 if (!gameStart)
@@ -273,8 +282,8 @@ namespace QuoridorClient
 
                             break;
 
-                        case MessageType.DISCONNECT:
-                            var client = Guid.Parse(serverMessage.Data);
+                        case TransferType.DISCONNECT:
+                            var client = Guid.Parse(TransferMessage.Data);
                             gameStart = false;
                             this.Invoke((MethodInvoker)delegate
                             {
@@ -285,8 +294,8 @@ namespace QuoridorClient
 
                       
 
-                        case MessageType.LOBBY:
-                            var players = JsonConvert.DeserializeObject<Player[]>(serverMessage.Data, settings);
+                        case TransferType.LOBBY:
+                            var players = JsonConvert.DeserializeObject<Player[]>(TransferMessage.Data, settings);
                             this.Invoke((MethodInvoker)delegate
                             {
                                 UpdateLobby(playerNorth, sitNorth, players[0]);
@@ -303,8 +312,8 @@ namespace QuoridorClient
                             });
 
                             break;
-                        case MessageType.WINNER:
-                            Console.WriteLine($"Winner {serverMessage.Data}");
+                        case TransferType.WINNER:
+                            Console.WriteLine($"Winner {TransferMessage.Data}");
                             gameStart = false;
                             player1.Visible = false;
                             player2.Visible = false;
@@ -318,7 +327,7 @@ namespace QuoridorClient
                             });
                             break;
 
-                        case MessageType.RESTART:
+                        case TransferType.RESTART:
                             if (admin)
                             {
                                 DialogResult dialogResult = MessageBox.Show("There is a stored game state on a server. If you want to recover it, select Yes. If you want to start a new game, select No.",
@@ -326,11 +335,11 @@ namespace QuoridorClient
 
                                 if (dialogResult == DialogResult.Yes)
                                 {
-                                    SendEventToServer(MessageType.RESTART);
+                                    SendEventToServer(TransferType.RESTART);
                                 }
                                 else if (dialogResult == DialogResult.No)
                                 {
-                                    SendEventToServer(MessageType.START_NEW);
+                                    SendEventToServer(TransferType.START_NEW);
                                 }
                             }
                             break;
@@ -460,27 +469,27 @@ namespace QuoridorClient
 
         private void sitEast_Click(object sender, EventArgs e)
         {
-            SendDataToServer(MessageType.SITTING_EAST, clientId);
+            SendDataToServer(TransferType.SITTING_EAST, clientId);
         }
 
         private void sitNorth_Click(object sender, EventArgs e)
         {
-            SendDataToServer(MessageType.SITTING_NORTH, clientId);
+            SendDataToServer(TransferType.SITTING_NORTH, clientId);
         }
 
         private void sitWest_Click(object sender, EventArgs e)
         {
-            SendDataToServer(MessageType.SITTING_WEST, clientId);
+            SendDataToServer(TransferType.SITTING_WEST, clientId);
         }
 
         private void sitSouth_Click(object sender, EventArgs e)
         {
-            SendDataToServer(MessageType.SITTING_SOUTH, clientId);
+            SendDataToServer(TransferType.SITTING_SOUTH, clientId);
         }
 
         private void startGame_Click(object sender, EventArgs e)
         {
-            SendEventToServer(MessageType.START);
+            SendEventToServer(TransferType.START);
         }
 
 
