@@ -81,7 +81,7 @@ namespace QuoridorClient
                 return;
             }
             started = true;
-            InitializeGameClient(name, port,true);
+            InitializeGameClient(name, port, true);
 
         }
 
@@ -108,7 +108,7 @@ namespace QuoridorClient
             Client client;
             try
             {
-                client = new Client(name,port);
+                client = new Client(name, port);
             }
             catch (ClientConnectionException ex)
             {
@@ -117,6 +117,11 @@ namespace QuoridorClient
             }
             client.Show();
             this.Hide();
+        }
+
+        private void backButton_Click(object sender, EventArgs e)
+        {
+            SwitchPanel(MenuPanel);
         }
     }
 }

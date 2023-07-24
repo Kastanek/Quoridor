@@ -8,20 +8,6 @@ using System.Threading.Tasks;
 
 namespace Quoridor
 {
-    public class Moves
-    {
-      
-        static bool IsValid(Player player, int x, int y, Board board)
-        {
-
-            return true;
-        }
-        static bool IsValid(Player player, int x, int y, bool horizontal, Board board)
-        {
-            return true;
-        }
-       
-    }
     public class Move
     {
         public bool isWall { get; set; }

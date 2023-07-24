@@ -11,9 +11,10 @@ using System.Numerics;
 using System.Security.Policy;
 using Common;
 
+
 namespace QuoridorClient
 {
-    
+
     public partial class Client : Form
     {
 
@@ -70,7 +71,7 @@ namespace QuoridorClient
             {
                 MessageBox.Show("Fatal error");
                 Application.Exit();
-               // throw new ClientConnectionException("Unexpected Client error: ");
+                // throw new ClientConnectionException("Unexpected Client error: ");
 
             }
             catch (ObjectDisposedException e)
@@ -78,7 +79,7 @@ namespace QuoridorClient
                 throw new ClientConnectionException("Unexpected Client error: client disconnected");
 
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 MessageBox.Show("Fatal error");
                 Application.Exit();
@@ -96,9 +97,9 @@ namespace QuoridorClient
             DisableButtons(lobbyGame);
             if (admin)
             {
-                
-                    startGame.Visible = true;
-                
+
+                startGame.Visible = true;
+
             }
 
             // createGameBoard(9, lobbyGame);
@@ -292,7 +293,7 @@ namespace QuoridorClient
                             });
                             break;
 
-                      
+
 
                         case TransferType.LOBBY:
                             var players = JsonConvert.DeserializeObject<Player[]>(TransferMessage.Data, settings);
@@ -495,13 +496,4 @@ namespace QuoridorClient
 
     }
 }
-class ClientConnectionException : Exception
-{
-    public ClientConnectionException()
-    {
-    }
 
-    public ClientConnectionException(string? message) : base(message)
-    {
-    }
-}

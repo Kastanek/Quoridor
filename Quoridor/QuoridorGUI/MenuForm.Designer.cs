@@ -31,29 +31,35 @@
             StartButton = new Button();
             JoinButton = new Button();
             MenuPanel = new Panel();
-            join = new Panel();
-            clientPortNumeric = new NumericUpDown();
+            quoridorLabel = new Label();
             startPanel = new Panel();
-            adminName = new TextBox();
-            startServer = new Button();
-            serverPortNumeric = new NumericUpDown();
+            nameLabelStart = new Label();
+            join = new Panel();
+            portLabel = new Label();
+            clientPortNumeric = new NumericUpDown();
             nameLabel = new Label();
             nameText = new TextBox();
             joinGame = new Button();
+            portLabelStart = new Label();
+            adminName = new TextBox();
+            startServer = new Button();
+            serverPortNumeric = new NumericUpDown();
             ExitButton = new Button();
+            backButton = new Button();
             MenuPanel.SuspendLayout();
+            startPanel.SuspendLayout();
             join.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)clientPortNumeric).BeginInit();
-            startPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)serverPortNumeric).BeginInit();
             SuspendLayout();
             // 
             // StartButton
             // 
-            StartButton.Location = new Point(100, 469);
+            StartButton.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            StartButton.Location = new Point(218, 509);
             StartButton.Margin = new Padding(3, 4, 3, 4);
             StartButton.Name = "StartButton";
-            StartButton.Size = new Size(190, 92);
+            StartButton.Size = new Size(285, 92);
             StartButton.TabIndex = 0;
             StartButton.Text = "Start Game";
             StartButton.UseVisualStyleBackColor = true;
@@ -61,10 +67,11 @@
             // 
             // JoinButton
             // 
-            JoinButton.Location = new Point(839, 469);
+            JoinButton.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            JoinButton.Location = new Point(820, 509);
             JoinButton.Margin = new Padding(3, 4, 3, 4);
             JoinButton.Name = "JoinButton";
-            JoinButton.Size = new Size(199, 103);
+            JoinButton.Size = new Size(286, 92);
             JoinButton.TabIndex = 1;
             JoinButton.Text = "Join Game";
             JoinButton.UseVisualStyleBackColor = true;
@@ -72,64 +79,143 @@
             // 
             // MenuPanel
             // 
+            MenuPanel.Anchor = AnchorStyles.None;
+            MenuPanel.Controls.Add(quoridorLabel);
             MenuPanel.Controls.Add(StartButton);
             MenuPanel.Controls.Add(JoinButton);
-            MenuPanel.Location = new Point(127, 99);
+            MenuPanel.Location = new Point(74, 30);
             MenuPanel.Margin = new Padding(3, 4, 3, 4);
             MenuPanel.Name = "MenuPanel";
-            MenuPanel.Size = new Size(1127, 604);
+            MenuPanel.Size = new Size(1280, 720);
             MenuPanel.TabIndex = 2;
             MenuPanel.Visible = false;
             // 
+            // quoridorLabel
+            // 
+            quoridorLabel.AutoSize = true;
+            quoridorLabel.Font = new Font("Segoe UI", 100F, FontStyle.Regular, GraphicsUnit.Point);
+            quoridorLabel.Location = new Point(284, 184);
+            quoridorLabel.Name = "quoridorLabel";
+            quoridorLabel.Size = new Size(764, 221);
+            quoridorLabel.TabIndex = 2;
+            quoridorLabel.Text = "Quoridor";
+            // 
+            // startPanel
+            // 
+            startPanel.Anchor = AnchorStyles.None;
+            startPanel.Controls.Add(nameLabelStart);
+            startPanel.Controls.Add(portLabelStart);
+            startPanel.Controls.Add(adminName);
+            startPanel.Controls.Add(startServer);
+            startPanel.Controls.Add(serverPortNumeric);
+            startPanel.Location = new Point(74, 26);
+            startPanel.Margin = new Padding(3, 4, 3, 4);
+            startPanel.Name = "startPanel";
+            startPanel.Size = new Size(1280, 720);
+            startPanel.TabIndex = 3;
+            startPanel.Visible = false;
+            // 
+            // nameLabelStart
+            // 
+            nameLabelStart.AutoSize = true;
+            nameLabelStart.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            nameLabelStart.Location = new Point(415, 335);
+            nameLabelStart.Name = "nameLabelStart";
+            nameLabelStart.Size = new Size(144, 57);
+            nameLabelStart.TabIndex = 6;
+            nameLabelStart.Text = "Name:";
+            // 
             // join
             // 
+            join.Anchor = AnchorStyles.None;
+            join.Controls.Add(portLabel);
             join.Controls.Add(clientPortNumeric);
             join.Controls.Add(nameLabel);
             join.Controls.Add(nameText);
             join.Controls.Add(joinGame);
-            join.Location = new Point(127, 99);
+            join.Location = new Point(77, 23);
             join.Name = "join";
-            join.Size = new Size(1121, 598);
+            join.Size = new Size(1280, 720);
             join.TabIndex = 4;
+            // 
+            // portLabel
+            // 
+            portLabel.AutoSize = true;
+            portLabel.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            portLabel.Location = new Point(483, 235);
+            portLabel.Name = "portLabel";
+            portLabel.Size = new Size(110, 57);
+            portLabel.TabIndex = 5;
+            portLabel.Text = "Port:";
             // 
             // clientPortNumeric
             // 
-            clientPortNumeric.Location = new Point(429, 315);
+            clientPortNumeric.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            clientPortNumeric.Location = new Point(618, 229);
             clientPortNumeric.Margin = new Padding(3, 4, 3, 4);
             clientPortNumeric.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
             clientPortNumeric.Name = "clientPortNumeric";
-            clientPortNumeric.Size = new Size(193, 27);
+            clientPortNumeric.Size = new Size(193, 63);
             clientPortNumeric.TabIndex = 4;
             clientPortNumeric.Value = new decimal(new int[] { 1234, 0, 0, 0 });
             // 
-            // startPanel
+            // nameLabel
             // 
-            startPanel.Controls.Add(adminName);
-            startPanel.Controls.Add(startServer);
-            startPanel.Controls.Add(serverPortNumeric);
-            startPanel.Location = new Point(143, 67);
-            startPanel.Margin = new Padding(3, 4, 3, 4);
-            startPanel.Name = "startPanel";
-            startPanel.Size = new Size(1127, 604);
-            startPanel.TabIndex = 3;
-            startPanel.Visible = false;
+            nameLabel.AutoSize = true;
+            nameLabel.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            nameLabel.Location = new Point(467, 332);
+            nameLabel.Name = "nameLabel";
+            nameLabel.Size = new Size(144, 57);
+            nameLabel.TabIndex = 3;
+            nameLabel.Text = "Name:";
+            // 
+            // nameText
+            // 
+            nameText.BorderStyle = BorderStyle.FixedSingle;
+            nameText.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            nameText.Location = new Point(618, 326);
+            nameText.Name = "nameText";
+            nameText.Size = new Size(193, 63);
+            nameText.TabIndex = 2;
+            // 
+            // joinGame
+            // 
+            joinGame.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            joinGame.Location = new Point(472, 480);
+            joinGame.Name = "joinGame";
+            joinGame.Size = new Size(339, 76);
+            joinGame.TabIndex = 1;
+            joinGame.Text = "Join";
+            joinGame.UseVisualStyleBackColor = true;
+            joinGame.Click += joinGame_Click;
+            // 
+            // portLabelStart
+            // 
+            portLabelStart.AutoSize = true;
+            portLabelStart.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            portLabelStart.Location = new Point(449, 232);
+            portLabelStart.Name = "portLabelStart";
+            portLabelStart.Size = new Size(110, 57);
+            portLabelStart.TabIndex = 6;
+            portLabelStart.Text = "Port:";
             // 
             // adminName
             // 
             adminName.BorderStyle = BorderStyle.FixedSingle;
-            adminName.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            adminName.Location = new Point(406, 300);
+            adminName.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            adminName.Location = new Point(605, 329);
             adminName.MaxLength = 8;
             adminName.Name = "adminName";
-            adminName.Size = new Size(193, 41);
+            adminName.Size = new Size(193, 63);
             adminName.TabIndex = 5;
             // 
             // startServer
             // 
-            startServer.Location = new Point(402, 360);
+            startServer.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            startServer.Location = new Point(486, 462);
             startServer.Margin = new Padding(3, 4, 3, 4);
             startServer.Name = "startServer";
-            startServer.Size = new Size(197, 69);
+            startServer.Size = new Size(273, 69);
             startServer.TabIndex = 3;
             startServer.Text = "Start Server";
             startServer.UseVisualStyleBackColor = true;
@@ -137,74 +223,63 @@
             // 
             // serverPortNumeric
             // 
-            serverPortNumeric.Location = new Point(406, 245);
+            serverPortNumeric.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            serverPortNumeric.Location = new Point(605, 226);
             serverPortNumeric.Margin = new Padding(3, 4, 3, 4);
             serverPortNumeric.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
             serverPortNumeric.Name = "serverPortNumeric";
-            serverPortNumeric.Size = new Size(193, 27);
+            serverPortNumeric.Size = new Size(193, 63);
             serverPortNumeric.TabIndex = 2;
             serverPortNumeric.Value = new decimal(new int[] { 1234, 0, 0, 0 });
-            // 
-            // nameLabel
-            // 
-            nameLabel.AutoSize = true;
-            nameLabel.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            nameLabel.Location = new Point(461, 207);
-            nameLabel.Name = "nameLabel";
-            nameLabel.Size = new Size(82, 35);
-            nameLabel.TabIndex = 3;
-            nameLabel.Text = "Name";
-            // 
-            // nameText
-            // 
-            nameText.BorderStyle = BorderStyle.FixedSingle;
-            nameText.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            nameText.Location = new Point(429, 254);
-            nameText.Name = "nameText";
-            nameText.Size = new Size(193, 41);
-            nameText.TabIndex = 2;
-            // 
-            // joinGame
-            // 
-            joinGame.Location = new Point(452, 366);
-            joinGame.Name = "joinGame";
-            joinGame.Size = new Size(133, 51);
-            joinGame.TabIndex = 1;
-            joinGame.Text = "Join";
-            joinGame.UseVisualStyleBackColor = true;
-            joinGame.Click += joinGame_Click;
             // 
             // ExitButton
             // 
             ExitButton.BackgroundImageLayout = ImageLayout.None;
             ExitButton.FlatAppearance.BorderSize = 0;
-            ExitButton.Location = new Point(1135, 725);
+            ExitButton.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            ExitButton.Location = new Point(1183, 784);
             ExitButton.Margin = new Padding(3, 4, 3, 4);
             ExitButton.Name = "ExitButton";
-            ExitButton.Size = new Size(122, 69);
+            ExitButton.Size = new Size(171, 69);
             ExitButton.TabIndex = 3;
             ExitButton.Text = "Exit";
             ExitButton.UseVisualStyleBackColor = true;
             ExitButton.Click += ExitButton_Click;
             // 
+            // backButton
+            // 
+            backButton.BackgroundImageLayout = ImageLayout.None;
+            backButton.FlatAppearance.BorderSize = 0;
+            backButton.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            backButton.Location = new Point(74, 784);
+            backButton.Margin = new Padding(3, 4, 3, 4);
+            backButton.Name = "backButton";
+            backButton.Size = new Size(174, 69);
+            backButton.TabIndex = 5;
+            backButton.Text = "Back";
+            backButton.UseVisualStyleBackColor = true;
+            backButton.Click += backButton_Click;
+            // 
             // MenuForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1317, 824);
+            ClientSize = new Size(1420, 875);
+            Controls.Add(backButton);
             Controls.Add(join);
             Controls.Add(startPanel);
             Controls.Add(MenuPanel);
             Controls.Add(ExitButton);
             Margin = new Padding(3, 4, 3, 4);
             Name = "MenuForm";
-            Text = "c ";
+            Text = "Quoridor";
             MenuPanel.ResumeLayout(false);
+            MenuPanel.PerformLayout();
+            startPanel.ResumeLayout(false);
+            startPanel.PerformLayout();
             join.ResumeLayout(false);
             join.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)clientPortNumeric).EndInit();
-            startPanel.ResumeLayout(false);
-            startPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)serverPortNumeric).EndInit();
             ResumeLayout(false);
         }
@@ -224,5 +299,10 @@
         private Button joinGame;
         private TextBox adminName;
         private NumericUpDown clientPortNumeric;
+        private Label portLabel;
+        private Button backButton;
+        private Label quoridorLabel;
+        private Label nameLabelStart;
+        private Label portLabelStart;
     }
 }

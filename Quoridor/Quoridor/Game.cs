@@ -390,8 +390,10 @@ namespace Quoridor
             }
             players[position] = player;
 
+           
             return true;
         }
+        
         public void RemovePlayer(Player player)
         {
             if (players.Contains(player))
