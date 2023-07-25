@@ -101,7 +101,10 @@ namespace Quoridor
         }
         private void NextPlayer()
         {
-            playerOnTurn = players[++index % count];
+            index++;
+            while (players[index % 4] == null)
+                index++;
+            playerOnTurn = players[index % 4];
             Console.WriteLine($"It's player \"{playerOnTurn.Name}\" move");
         }
         private void checkForWin(Player player)
@@ -364,10 +367,12 @@ namespace Quoridor
         {
             return SitPosition(player, 2);
         }
-        public bool SitEast(Player player) {
+        public bool SitEast(Player player)
+        {
             return SitPosition(player, 1);
         }
-        public bool SitWest(Player player) {
+        public bool SitWest(Player player)
+        {
             return SitPosition(player, 3);
         }
         private bool SitPosition(Player player, int position)
@@ -390,10 +395,10 @@ namespace Quoridor
             }
             players[position] = player;
 
-           
+
             return true;
         }
-        
+
         public void RemovePlayer(Player player)
         {
             if (players.Contains(player))
@@ -411,14 +416,14 @@ namespace Quoridor
             board[0, 8] = players[0];
             board[16, 8] = players[2];
             players[0].CurrentPosition = new Point(0, 8);
-            players[1].CurrentPosition = new Point(16, 8);
+            players[2].CurrentPosition = new Point(16, 8);
             destinations = new Dictionary<Player, Destination>
             {
                 { players[0], new Destination(16, null) },
-                { players[1], new Destination(0, null) }
+                { players[2], new Destination(0, null) }
             };
             players[0].color = colors[0].ToArgb();
-            players[1].color = colors[1].ToArgb();
+            players[2].color = colors[1].ToArgb();
             index = 0;
             playerOnTurn = players[index];
             count = 2;

@@ -33,6 +33,8 @@
             sitWest = new Button();
             playerWest = new TextBox();
             lobby = new Panel();
+            chatText = new TextBox();
+            chatButton = new Button();
             chat = new TextBox();
             startGame = new Button();
             playerSouth = new TextBox();
@@ -72,9 +74,10 @@
             // 
             // sitWest
             // 
-            sitWest.Location = new Point(24, 393);
+            sitWest.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            sitWest.Location = new Point(24, 405);
             sitWest.Name = "sitWest";
-            sitWest.Size = new Size(177, 49);
+            sitWest.Size = new Size(190, 64);
             sitWest.TabIndex = 3;
             sitWest.Text = "Sit";
             sitWest.UseVisualStyleBackColor = true;
@@ -82,15 +85,17 @@
             // 
             // playerWest
             // 
-            playerWest.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerWest.Location = new Point(24, 459);
+            playerWest.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            playerWest.Location = new Point(24, 500);
             playerWest.Name = "playerWest";
             playerWest.ReadOnly = true;
-            playerWest.Size = new Size(177, 41);
+            playerWest.Size = new Size(190, 63);
             playerWest.TabIndex = 4;
             // 
             // lobby
             // 
+            lobby.Controls.Add(chatText);
+            lobby.Controls.Add(chatButton);
             lobby.Controls.Add(chat);
             lobby.Controls.Add(startGame);
             lobby.Controls.Add(playerSouth);
@@ -102,24 +107,47 @@
             lobby.Controls.Add(lobbyGame);
             lobby.Controls.Add(playerWest);
             lobby.Controls.Add(sitWest);
-            lobby.Location = new Point(50, 12);
+            lobby.Location = new Point(35, 16);
             lobby.Name = "lobby";
             lobby.Size = new Size(1560, 969);
             lobby.TabIndex = 5;
             // 
+            // chatText
+            // 
+            chatText.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            chatText.Location = new Point(1068, 773);
+            chatText.MaxLength = 128;
+            chatText.Name = "chatText";
+            chatText.Size = new Size(474, 63);
+            chatText.TabIndex = 14;
+            // 
+            // chatButton
+            // 
+            chatButton.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            chatButton.Location = new Point(1068, 857);
+            chatButton.Name = "chatButton";
+            chatButton.Size = new Size(474, 63);
+            chatButton.TabIndex = 13;
+            chatButton.Text = "Chat!";
+            chatButton.UseVisualStyleBackColor = true;
+            chatButton.Click += chatButton_Click;
+            // 
             // chat
             // 
+            chat.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
             chat.Location = new Point(1068, 56);
             chat.Multiline = true;
             chat.Name = "chat";
-            chat.Size = new Size(474, 842);
+            chat.ReadOnly = true;
+            chat.Size = new Size(474, 697);
             chat.TabIndex = 12;
             // 
             // startGame
             // 
-            startGame.Location = new Point(801, 875);
+            startGame.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            startGame.Location = new Point(782, 857);
             startGame.Name = "startGame";
-            startGame.Size = new Size(158, 58);
+            startGame.Size = new Size(194, 63);
             startGame.TabIndex = 11;
             startGame.Text = "Start";
             startGame.UseVisualStyleBackColor = true;
@@ -128,36 +156,37 @@
             // 
             // playerSouth
             // 
-            playerSouth.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerSouth.Location = new Point(403, 840);
+            playerSouth.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            playerSouth.Location = new Point(403, 857);
             playerSouth.Name = "playerSouth";
             playerSouth.ReadOnly = true;
-            playerSouth.Size = new Size(177, 41);
+            playerSouth.Size = new Size(191, 63);
             playerSouth.TabIndex = 10;
             // 
             // playerEast
             // 
-            playerEast.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerEast.Location = new Point(782, 459);
+            playerEast.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            playerEast.Location = new Point(782, 500);
             playerEast.Name = "playerEast";
             playerEast.ReadOnly = true;
-            playerEast.Size = new Size(177, 41);
+            playerEast.Size = new Size(194, 63);
             playerEast.TabIndex = 9;
             // 
             // playerNorth
             // 
-            playerNorth.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            playerNorth.Location = new Point(403, 159);
+            playerNorth.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            playerNorth.Location = new Point(403, 139);
             playerNorth.Name = "playerNorth";
             playerNorth.ReadOnly = true;
-            playerNorth.Size = new Size(177, 41);
+            playerNorth.Size = new Size(191, 63);
             playerNorth.TabIndex = 8;
             // 
             // sitEast
             // 
-            sitEast.Location = new Point(782, 393);
+            sitEast.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            sitEast.Location = new Point(782, 405);
             sitEast.Name = "sitEast";
-            sitEast.Size = new Size(177, 49);
+            sitEast.Size = new Size(194, 64);
             sitEast.TabIndex = 7;
             sitEast.Text = "Sit";
             sitEast.UseVisualStyleBackColor = true;
@@ -165,9 +194,10 @@
             // 
             // sitNorth
             // 
-            sitNorth.Location = new Point(403, 93);
+            sitNorth.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            sitNorth.Location = new Point(403, 56);
             sitNorth.Name = "sitNorth";
-            sitNorth.Size = new Size(177, 49);
+            sitNorth.Size = new Size(191, 60);
             sitNorth.TabIndex = 6;
             sitNorth.Text = "Sit";
             sitNorth.UseVisualStyleBackColor = true;
@@ -175,9 +205,10 @@
             // 
             // sitSouth
             // 
+            sitSouth.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
             sitSouth.Location = new Point(403, 773);
             sitSouth.Name = "sitSouth";
-            sitSouth.Size = new Size(177, 49);
+            sitSouth.Size = new Size(191, 61);
             sitSouth.TabIndex = 5;
             sitSouth.Text = "Sit";
             sitSouth.UseVisualStyleBackColor = true;
@@ -194,7 +225,7 @@
             gamePanelWrapper.Controls.Add(gamePanel);
             gamePanelWrapper.Controls.Add(playerTurn);
             gamePanelWrapper.Cursor = Cursors.IBeam;
-            gamePanelWrapper.Location = new Point(1592, 977);
+            gamePanelWrapper.Location = new Point(35, 33);
             gamePanelWrapper.Name = "gamePanelWrapper";
             gamePanelWrapper.Size = new Size(1583, 955);
             gamePanelWrapper.TabIndex = 6;
@@ -273,9 +304,9 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1639, 1003);
-            Controls.Add(gamePanelWrapper);
+            ClientSize = new Size(1640, 1003);
             Controls.Add(lobby);
+            Controls.Add(gamePanelWrapper);
             Name = "Client";
             Text = "QuoridorClient";
             lobby.ResumeLayout(false);
@@ -307,5 +338,7 @@
         private TextBox player4;
         private TextBox onTurnTextBox;
         private TextBox chat;
+        private TextBox chatText;
+        private Button chatButton;
     }
 }

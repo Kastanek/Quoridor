@@ -149,6 +149,7 @@ namespace QuoridorClient
             Console.WriteLine("Connected to server.");
 
 
+
             Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
             serverListenThread.Start();
 
@@ -173,7 +174,7 @@ namespace QuoridorClient
             }
         }
 
-        private void SendDataToServer(TransferType type, Guid id)
+        private void SendDataToServer(TransferType type, string data)
         {
             if (client != null)
             {
@@ -182,7 +183,7 @@ namespace QuoridorClient
                     var message = new TransferMessage
                     {
                         Type = type,
-                        Data = id.ToString()
+                        Data = data
                     };
 
                     string jsonMove = JsonConvert.SerializeObject(message);
@@ -284,12 +285,12 @@ namespace QuoridorClient
                             break;
 
                         case TransferType.DISCONNECT:
-                            var client = Guid.Parse(TransferMessage.Data);
                             gameStart = false;
                             this.Invoke((MethodInvoker)delegate
                             {
                                 SwitchPanel(lobby);
-
+                                chat.AppendText($"Player {TransferMessage.Data} has disconnected!");
+                                chat.AppendText(Environment.NewLine);
                             });
                             break;
 
@@ -304,10 +305,10 @@ namespace QuoridorClient
                                 UpdateLobby(playerWest, sitWest, players[3]);
                                 UpdateLobby(playerEast, sitEast, players[1]);
 
-                                AssignPotentialWallsLeftTextBox(players[1], player1);
+                                AssignPotentialWallsLeftTextBox(players[1], player4);
                                 AssignPotentialWallsLeftTextBox(players[3], player2);
                                 AssignPotentialWallsLeftTextBox(players[0], player3);
-                                AssignPotentialWallsLeftTextBox(players[2], player4);
+                                AssignPotentialWallsLeftTextBox(players[2], player1);
 
                                 createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
                             });
@@ -324,6 +325,8 @@ namespace QuoridorClient
                             {
 
                                 SwitchPanel(lobby);
+                                chat.AppendText($"Player {TransferMessage.Data} has won!");
+                                chat.AppendText(Environment.NewLine);
 
                             });
                             break;
@@ -343,6 +346,15 @@ namespace QuoridorClient
                                     SendEventToServer(TransferType.START_NEW);
                                 }
                             }
+                            break;
+                        case TransferType.CHAT:
+                            this.Invoke((MethodInvoker)delegate
+                            {
+                                chat.AppendText(TransferMessage.Data);
+                                chat.AppendText(Environment.NewLine);
+                                chatText.Text = string.Empty;
+
+                            });
                             break;
 
                     }
@@ -470,28 +482,35 @@ namespace QuoridorClient
 
         private void sitEast_Click(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_EAST, clientId);
+            SendDataToServer(TransferType.SITTING_EAST, clientId.ToString());
         }
 
         private void sitNorth_Click(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_NORTH, clientId);
+            SendDataToServer(TransferType.SITTING_NORTH, clientId.ToString());
         }
 
         private void sitWest_Click(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_WEST, clientId);
+            SendDataToServer(TransferType.SITTING_WEST, clientId.ToString());
         }
 
         private void sitSouth_Click(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_SOUTH, clientId);
+            SendDataToServer(TransferType.SITTING_SOUTH, clientId.ToString());
         }
 
         private void startGame_Click(object sender, EventArgs e)
         {
             SendEventToServer(TransferType.START);
         }
+
+        private void chatButton_Click(object sender, EventArgs e)
+        {
+            SendDataToServer(TransferType.CHAT, $"{name}: {chatText.Text}");
+        }
+
+
 
 
     }

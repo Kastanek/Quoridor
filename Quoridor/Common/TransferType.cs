@@ -17,6 +17,7 @@ namespace Common
         START_NEW,
         WINNER,
         RESTART,
+        CHAT,
         SITTING_NORTH,
         SITTING_SOUTH,
         SITTING_EAST,

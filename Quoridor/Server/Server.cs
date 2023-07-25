@@ -33,7 +33,7 @@
 
         public bool accepting { get; private set; }
 
-        public Server(string ipAddress= "127.0.0.1", int port = 1234)
+        public Server(string ipAddress = "127.0.0.1", int port = 1234)
         {
             game.Print();
             Console.WriteLine($"Starting server {ipAddress} on port {port}");
@@ -96,6 +96,7 @@
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             Console.WriteLine($"Client {player.Id} connected.");
+           // BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
             players.Add(clientId, player);
 
             BroadcastLobby();
@@ -149,7 +150,7 @@
                             if (game.winner != null)
                             {
                                 game.winner = null;
-                                BroadcastMessage(TransferType.WINNER, player.Id.ToString());
+                                BroadcastMessage(TransferType.WINNER, player.Name);
                                 game.Reset();
                             }
                         }
@@ -178,36 +179,40 @@
                         break;
 
                     case TransferType.SITTING_SOUTH:
-                        lock(sitSouthLocker)
+                        lock (sitSouthLocker)
                         {
-                        game.SitSouth(players[Guid.Parse(json.Data)]);
-                        BroadcastLobby();
+                            game.SitSouth(players[Guid.Parse(json.Data)]);
+                            BroadcastLobby();
 
                         }
                         break;
                     case TransferType.SITTING_NORTH:
-                        lock(sitNorthLocker)
+                        lock (sitNorthLocker)
                         {
-                        game.SitNorth(players[Guid.Parse(json.Data)]);
-                        BroadcastLobby();
+                            game.SitNorth(players[Guid.Parse(json.Data)]);
+                            BroadcastLobby();
 
                         }
                         break;
                     case TransferType.SITTING_EAST:
                         lock (sitEastLocker)
                         {
-                        game.SitEast(players[Guid.Parse(json.Data)]);
-                        BroadcastLobby();
+                            game.SitEast(players[Guid.Parse(json.Data)]);
+                            BroadcastLobby();
 
                         }
                         break;
                     case TransferType.SITTING_WEST:
                         lock (sitWestLocker)
                         {
-                        game.SitWest(players[Guid.Parse(json.Data)]);
-                        BroadcastLobby();
+                            game.SitWest(players[Guid.Parse(json.Data)]);
+                            BroadcastLobby();
 
                         }
+                        break;
+                    case TransferType.CHAT:
+                        BroadcastMessage(TransferType.CHAT, json.Data);
+
                         break;
 
                     default:
@@ -219,7 +224,7 @@
 
             }
 
-           HandleClientDisconnection(tcpClient);
+            HandleClientDisconnection(tcpClient);
         }
 
         private void HandleClientDisconnection(TcpClient client)
@@ -230,10 +235,10 @@
             Guid clientId = connectedClients.First(kvp => kvp.Value == client).Key;
             connectedClients.Remove(clientId);
             game.RemovePlayer(players[clientId]);
+            BroadcastMessage(TransferType.DISCONNECT, players[clientId].Name);
             players.Remove(clientId);
 
             Console.WriteLine($"Client {clientId} disconnected.");
-            BroadcastMessage(TransferType.DISCONNECT, clientId.ToString());
             BroadcastLobby();
 
             // Handle the disconnection according to the rules of the game
@@ -303,7 +308,7 @@
                 clientStream.Write(bytes, 0, bytes.Length);
             }
         }
-     
+
 
     }
 }
