@@ -394,7 +394,7 @@ namespace Quoridor
                 return false;
             }
             players[position] = player;
-
+            players[position].color = colors[position].ToArgb();
 
             return true;
         }
@@ -422,8 +422,7 @@ namespace Quoridor
                 { players[0], new Destination(16, null) },
                 { players[2], new Destination(0, null) }
             };
-            players[0].color = colors[0].ToArgb();
-            players[2].color = colors[1].ToArgb();
+
             index = 0;
             playerOnTurn = players[index];
             count = 2;
@@ -448,14 +447,46 @@ namespace Quoridor
                  { players[1], new Destination(null, 16) },
                 { players[3], new Destination(null, 0) }
             };
-            players[0].color = colors[0].ToArgb();
-            players[1].color = colors[1].ToArgb();
-            players[2].color = colors[2].ToArgb();
-            players[3].color = colors[3].ToArgb();
+
             index = 0;
             playerOnTurn = players[index];
             count = 4;
             inProgressFourPlayers = true;
+        }
+        public void Restore()
+        {
+            for (int i = 0; i < board.size(); i++)
+            {
+                for (int j = 0; j < board.size(); j++)
+                {
+                    var entity = board[i, j];
+                    if (entity is Player)
+                    {
+                        var player = (Player)entity;
+
+                        if (!players.Contains(player))
+                        {
+                            foreach (var p in players)
+                            {
+                                if (p == null) continue;
+                                if (p.color == player.color)
+                                {
+
+
+                                    board[i, j] = p;
+                                    if (player == playerOnTurn)
+                                    {
+                                        playerOnTurn = p;
+                                    }
+
+
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
         public void Reset()
         {

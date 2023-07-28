@@ -247,9 +247,17 @@ namespace QuoridorClient
 
             while (true)
             {
-                //try for socket exception
-                bytesRead = stream.Read(message, 0, 16384);
-                string json = Encoding.ASCII.GetString(message, 0, bytesRead);
+                string json="";
+                try
+                {
+                    //try for socket exception
+                    bytesRead = stream.Read(message, 0, 16384);
+                    json = Encoding.ASCII.GetString(message, 0, bytesRead);
+                }
+                catch (Exception ex)
+                {
+                    Application.Exit();
+                }
 
                 if (!string.IsNullOrEmpty(json))
                 {
@@ -263,6 +271,12 @@ namespace QuoridorClient
                             {
                                 if (!gameStart)
                                 {
+
+                                    //player1.Visible = true;
+                                    //player2.Visible = true;
+                                    //player3.Visible = true;
+                                    //player4.Visible = true;
+
                                     gamePanel.Controls.Clear();
                                     lobbyGame.Controls.Clear();
 
@@ -310,20 +324,20 @@ namespace QuoridorClient
                                 AssignPotentialWallsLeftTextBox(players[0], player3);
                                 AssignPotentialWallsLeftTextBox(players[2], player1);
 
-                                createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
+
                             });
 
                             break;
                         case TransferType.WINNER:
                             Console.WriteLine($"Winner {TransferMessage.Data}");
                             gameStart = false;
-                            player1.Visible = false;
-                            player2.Visible = false;
-                            player3.Visible = false;
-                            player4.Visible = false;
+
                             this.Invoke((MethodInvoker)delegate
                             {
-
+                                player1.Visible = false;
+                                player2.Visible = false;
+                                player3.Visible = false;
+                                player4.Visible = false;
                                 SwitchPanel(lobby);
                                 chat.AppendText($"Player {TransferMessage.Data} has won!");
                                 chat.AppendText(Environment.NewLine);

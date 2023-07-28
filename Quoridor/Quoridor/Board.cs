@@ -89,7 +89,18 @@ namespace Quoridor
                 }
             }
         }
-        
+
+        public IEnumerable<GameEntity> GetLineByLine()
+        {
+            for (int i = 0; i < board.GetLength(0); i++)
+            {
+                for (int j = 0; j < board.GetLength(1); j++)
+                {
+                    yield return board[i, j];
+                }
+            }
+        }
+
     }
 
 }

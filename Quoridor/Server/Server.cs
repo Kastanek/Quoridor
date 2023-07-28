@@ -96,7 +96,7 @@
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             Console.WriteLine($"Client {player.Id} connected.");
-           // BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
+            // BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
             players.Add(clientId, player);
 
             BroadcastLobby();
@@ -150,7 +150,7 @@
                             if (game.winner != null)
                             {
                                 game.winner = null;
-                                BroadcastMessage(TransferType.WINNER, player.Name);
+                                // BroadcastMessage(TransferType.WINNER, player.Name);
                                 game.Reset();
                             }
                         }
@@ -175,6 +175,10 @@
                         BroadcastGameState(game.board);
                         break;
                     case TransferType.RESTART:
+
+
+                        game.Restore();
+
                         BroadcastGameState(game.board);
                         break;
 
