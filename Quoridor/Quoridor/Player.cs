@@ -15,13 +15,13 @@ namespace Quoridor
         public string Name { get; init; }
         public int WallsLeft { get; set; }
         public int color { get; set; }
-        public bool isWinner { get; set; }
+        public Destination destination { get; set; }
         public Player(Guid id, string name)
         {
             Id = id;
             Name = name;
             WallsLeft = 10;
-           
+
         }
         public override string ToString()
         {

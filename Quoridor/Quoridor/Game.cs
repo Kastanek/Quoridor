@@ -4,25 +4,32 @@ using System.Numerics;
 
 namespace Quoridor
 {
+    public struct Destination
+    {
+        public int? row { get; init; }
+        public int? col { get; init; }
+
+        public Destination(int? row, int? col)
+        {
+            this.row = row;
+            this.col = col;
+        }
+    }
     public class Game
     {
-        struct Destination
-        {
-            public int? row { get; init; }
-            public int? col { get; init; }
 
-            public Destination(int? row, int? col)
-            {
-                this.row = row;
-                this.col = col;
-            }
-        }
         public Board board { get; }
         public Player? winner { get; set; }
         public Player[] players { get; }
-        private Dictionary<Player, Destination> destinations;
         private Player playerOnTurn;
         private List<Color> colors = new List<Color>() { Color.Black, Color.LightBlue, Color.SandyBrown, Color.Gray };
+        private Destination[] destinations = new Destination[]
+        {
+                 new Destination(16, null),
+                 new Destination(null, 0),
+                 new Destination(0, null),
+                 new Destination(null,16)
+        };
         private int index;
         private int count;
         private bool inProgressTwoPlayers;
@@ -109,10 +116,10 @@ namespace Quoridor
         }
         private void checkForWin(Player player)
         {
-            if ((player.CurrentPosition.X == destinations[player].row)
-                || (player.CurrentPosition.Y == destinations[player].col))
+            if ((player.CurrentPosition.X == player.destination.row)
+                || (player.CurrentPosition.Y == player.destination.col))
             {
-                player.isWinner = true;
+
                 inProgressTwoPlayers = false;
                 winner = player;
                 Console.WriteLine($"Player \"{player.Name}\" won");
@@ -293,7 +300,7 @@ namespace Quoridor
             {
                 if (player == null)
                     continue;
-                if (!CanReachEnd(player, destinations[player])) return false;
+                if (!CanReachEnd(player, player.destination)) return false;
             }
             return true;
 
@@ -361,6 +368,7 @@ namespace Quoridor
         }
         public bool SitNorth(Player player)
         {
+
             return SitPosition(player, 0);
         }
         public bool SitSouth(Player player)
@@ -396,6 +404,7 @@ namespace Quoridor
             players[position] = player;
             players[position].color = colors[position].ToArgb();
 
+            player.destination = destinations[position];
             return true;
         }
 
@@ -417,11 +426,11 @@ namespace Quoridor
             board[16, 8] = players[2];
             players[0].CurrentPosition = new Point(0, 8);
             players[2].CurrentPosition = new Point(16, 8);
-            destinations = new Dictionary<Player, Destination>
+            foreach (var player in players)
             {
-                { players[0], new Destination(16, null) },
-                { players[2], new Destination(0, null) }
-            };
+                if (player != null)
+                    player.WallsLeft = 10;
+            }
 
             index = 0;
             playerOnTurn = players[index];
@@ -440,13 +449,7 @@ namespace Quoridor
             players[2].CurrentPosition = new Point(16, 8);
             players[1].CurrentPosition = new Point(8, 0);
             players[3].CurrentPosition = new Point(8, 16);
-            destinations = new Dictionary<Player, Destination>
-            {
-                { players[0], new Destination(16, null) },
-                { players[2], new Destination(0, null) },
-                 { players[1], new Destination(null, 16) },
-                { players[3], new Destination(null, 0) }
-            };
+
 
             index = 0;
             playerOnTurn = players[index];
@@ -474,6 +477,7 @@ namespace Quoridor
 
 
                                     board[i, j] = p;
+                                    p.CurrentPosition = new Point(i, j);
                                     if (player == playerOnTurn)
                                     {
                                         playerOnTurn = p;
@@ -491,7 +495,7 @@ namespace Quoridor
         public void Reset()
         {
             board.Reset();
-            destinations.Clear();
+
             index = 0;
         }
     }

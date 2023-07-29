@@ -25,7 +25,7 @@ namespace QuoridorClient
         private string name;
         private bool gameStart = false;
         private bool admin;
-        private Player? winner;
+       
         private Button[] sittingButtons;
         private Dictionary<Player, TextBox> wallsLeft = new();
         private bool inProgress = false;
@@ -272,10 +272,10 @@ namespace QuoridorClient
                                 if (!gameStart)
                                 {
 
-                                    //player1.Visible = true;
-                                    //player2.Visible = true;
-                                    //player3.Visible = true;
-                                    //player4.Visible = true;
+                                    player1.Visible = true;
+                                    player2.Visible = true;
+                                    player3.Visible = true;
+                                    player4.Visible = true;
 
                                     gamePanel.Controls.Clear();
                                     lobbyGame.Controls.Clear();
@@ -439,8 +439,6 @@ namespace QuoridorClient
 
 
 
-                        if (player.isWinner)
-                            winner = player;
                     }
                     else if (board[i, j] is EmptySquare)
                     {
@@ -450,11 +448,7 @@ namespace QuoridorClient
                 }
             }
 
-            if (winner != null)
-            {
-                Console.WriteLine($"Player \"{winner.Name}\" won!");
-
-            }
+          
 
 
         }

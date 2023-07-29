@@ -150,7 +150,7 @@
                             if (game.winner != null)
                             {
                                 game.winner = null;
-                                // BroadcastMessage(TransferType.WINNER, player.Name);
+                                BroadcastMessage(TransferType.WINNER, player.Name);
                                 game.Reset();
                             }
                         }
