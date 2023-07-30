@@ -56,11 +56,12 @@ namespace QuoridorClient
         }
         private void createGameBoard(int size, Panel panel, GameButton[,] squares, Button[,,] borders)
         {
-           
-
+            
             this.Text = $"{panel.Width},{panel.Height}";
             int width = panel.Width / (size + size / 2);
             int height = panel.Height / (size + size / 2);
+            Console.WriteLine(panel.Width);
+            Console.WriteLine(panel.Height);
             //create squares
             for (int i = 0; i < size; i++)
             {
@@ -178,15 +179,15 @@ namespace QuoridorClient
           
         }
 
-        private Panel createPanel(int size)
+        private Panel createPanel(int size, Control parent)
         {
             var panel = new Panel();
             panel.Width = size;
             panel.Height = size;
-            panel.Left = (ClientRectangle.Width - size) / 2;
-            panel.Top = (ClientRectangle.Height - size) / 2;
+            panel.Left = (parent.Width - size) / 2;
+            panel.Top = (parent.Height - size) / 2;
             panel.BackColor = Color.Beige;
-            Controls.Add(panel);
+            parent.Controls.Add(panel);
             return panel;
         }
         private void DisableUnavailabvleButtons(Button button)

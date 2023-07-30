@@ -29,6 +29,7 @@ namespace QuoridorClient
         private Button[] sittingButtons;
         private Dictionary<Player, TextBox> wallsLeft = new();
         private bool inProgress = false;
+        private Panel gp;
         public Client(string name, int port, bool admin = false)
         {
 
@@ -41,8 +42,9 @@ namespace QuoridorClient
             //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
             //ClientSize = new Size(workingArea.Width, workingArea.Height);
             InitializeComponent();
-            //gamePanel = createPanel(600);
-
+            //making sure the panel is perfect squaare, do not really understand what happens in the bacground as setting the same size in the designer results in completely different values
+            gamePanel.Height += 30;
+            gamePanel.Width = gamePanel.Height;
 
             try
             {
@@ -223,23 +225,6 @@ namespace QuoridorClient
                 }
             }
         }
-
-
-        private void SendEventToServer(Player player)
-        {
-            if (client != null)
-            {
-                if (client.Connected)
-                {
-                    string playerJson = JsonConvert.SerializeObject(player);
-                    byte[] buffer = Encoding.ASCII.GetBytes(playerJson);
-                    stream.Write(buffer, 0, buffer.Length);
-                    Console.WriteLine("Sent player Detail to server: " + player);
-                }
-            }
-        }
-
-
         private void ListenForServerUpdates()
         {
             byte[] message = new byte[16384];
@@ -278,7 +263,7 @@ namespace QuoridorClient
                                     player4.Visible = true;
 
                                     gamePanel.Controls.Clear();
-                                    lobbyGame.Controls.Clear();
+                                    //lobbyGame.Controls.Clear();
 
                                     createGameBoard(9, gamePanel, gameSquares, gameBorders);
                                     gamePanelWrapper.Controls.Add(gamePanel);
@@ -379,8 +364,8 @@ namespace QuoridorClient
         private void UpdateWallsLeft(Player player)
         {
             //wallsLeft[player].BackColor = Color.Yellow;
-            wallsLeft[player].ForeColor = Color.FromArgb(player.color);
             wallsLeft[player].Text = $"{player.Name} has {player.WallsLeft} walls left";
+            wallsLeft[player].ForeColor = Color.FromArgb(player.color);
         }
         private void AssignPotentialWallsLeftTextBox(Player player, TextBox box)
         {
