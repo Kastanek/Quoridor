@@ -19,7 +19,7 @@ namespace Quoridor
     {
 
         public Board board { get; }
-        public Player? winner { get; set; }
+        public Player? winner { get; private set; }
         public Player[] players { get; }
         private Player playerOnTurn;
         private List<Color> colors = new List<Color>() { Color.Black, Color.LightBlue, Color.SandyBrown, Color.Gray };
@@ -30,6 +30,13 @@ namespace Quoridor
                  new Destination(0, null),
                  new Destination(null,16)
         };
+        private Point[] starters = new Point[]
+       {
+                 new Point(0,8),
+                 new Point(8,16),
+                 new Point(16, 8),
+                 new Point(8, 0)
+       };
         private int index;
         private int count;
         private bool inProgressTwoPlayers;
@@ -403,8 +410,6 @@ namespace Quoridor
             }
             players[position] = player;
             players[position].color = colors[position].ToArgb();
-
-            player.destination = destinations[position];
             return true;
         }
 
@@ -422,18 +427,25 @@ namespace Quoridor
         }
         private void StartTwoPlayers()
         {
-            board[0, 8] = players[0];
-            board[16, 8] = players[2];
-            players[0].CurrentPosition = new Point(0, 8);
-            players[2].CurrentPosition = new Point(16, 8);
-            foreach (var player in players)
+            for (int i= 0; i < players.Length; i++)
             {
+                Player? player = players[i];
                 if (player != null)
+                {
+                    player.CurrentPosition = starters[i];
+                    board[player.CurrentPosition.X, player.CurrentPosition.Y] = player;
+                    player.destination = destinations[i];
                     player.WallsLeft = 10;
+                    if (playerOnTurn == null)
+                    {
+                        playerOnTurn = player;
+                        index = i;
+                    }
+                }
             }
 
-            index = 0;
-            playerOnTurn = players[index];
+           
+           
             count = 2;
             inProgressTwoPlayers = true;
 
@@ -441,18 +453,27 @@ namespace Quoridor
         }
         private void StartFourPlayers()
         {
-            board[0, 8] = players[0];
-            board[16, 8] = players[2];
-            board[8, 0] = players[1];
-            board[8, 16] = players[3];
-            players[0].CurrentPosition = new Point(0, 8);
-            players[2].CurrentPosition = new Point(16, 8);
-            players[1].CurrentPosition = new Point(8, 0);
-            players[3].CurrentPosition = new Point(8, 16);
+
+            for (int i = 0; i < players.Length; i++)
+            {
+                Player? player = players[i];
+                if (player != null)
+                {
+                    player.CurrentPosition = starters[i];
+                    board[player.CurrentPosition.X, player.CurrentPosition.Y] = player;
+                    player.destination = destinations[i];
+                    player.WallsLeft = 10;
+                    if (playerOnTurn == null)
+                    {
+                        playerOnTurn = player;
+                        index = i;
+                    }
+                }
+            }
 
 
             index = 0;
-            playerOnTurn = players[index];
+           
             count = 4;
             inProgressFourPlayers = true;
         }
@@ -495,6 +516,7 @@ namespace Quoridor
         public void Reset()
         {
             board.Reset();
+            winner = null;
 
             index = 0;
         }

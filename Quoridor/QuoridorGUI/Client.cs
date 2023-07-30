@@ -303,6 +303,7 @@ namespace QuoridorClient
                             this.Invoke((MethodInvoker)delegate
                             {
                                 SwitchPanel(lobby);
+                                
                                 chat.AppendText($"Player {TransferMessage.Data} has disconnected!");
                                 chat.AppendText(Environment.NewLine);
                             });
