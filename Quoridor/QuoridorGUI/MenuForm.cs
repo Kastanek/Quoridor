@@ -16,13 +16,15 @@ namespace QuoridorClient
         public static int port { get; private set; }
         public static string address { get; private set; }
         public static bool started { get; set; }
+        public static bool Shutdown { get; set; }
         public MenuForm()
         {
             //WindowState = FormWindowState.Maximized;
             // Set the client size to match the working area of the screen
             //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
             // ClientSize = new Size(workingArea.Width, workingArea.Height);
-            started = false;
+          
+           
             InitializeComponent();
             SwitchPanel(MenuPanel);
 
@@ -48,7 +50,7 @@ namespace QuoridorClient
             var result = MessageBox.Show("Are you sure to exit the game?", "Exit", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
-
+                Shutdown = true;
                 Application.Exit();
             }
         }

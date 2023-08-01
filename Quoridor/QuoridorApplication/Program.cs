@@ -20,7 +20,7 @@ namespace QuoridorApplication
         }
         public static void StartServer()
         {
-            while (true)
+            while (!MenuForm.Shutdown)
             {
                 while (MenuForm.started)
                 {
@@ -38,7 +38,7 @@ namespace QuoridorApplication
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine("Could not start the server");
+                        break;
                     }
                 }
 

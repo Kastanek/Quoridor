@@ -13,33 +13,90 @@
     using System.IO;
     using Newtonsoft.Json;
     using Common;
+    using System.Collections.Concurrent;
+
+    /// <summary>
+    /// Server that hosts the game
+    /// Uses TCP protocol via .NET.Sockets's TcpListener and TcpClient
+    /// </summary>
     public class Server
     {
 
-        private readonly TcpListener server;
-        private readonly Thread listenThread;
+        /// <summary>
+        /// Maximum number of connections the server can accept
+        /// </summary>
+        private const int MAX_CLIENTS = 8;
+
+        /// <summary>
+        /// Buffer size of server's network stream
+        /// </summary>
+        private const int BUFFER_SIZE = 4096;
+
+        /// <summary>
+        /// TCPListener that listens for incoming connections
+        /// </summary>
+        private readonly TcpListener tcpServer;
+
+        /// <summary>
+        /// Dictionary of connected clients to the server
+        /// </summary>
         private Dictionary<Guid, TcpClient> connectedClients = new Dictionary<Guid, TcpClient>();
-        private int playersCount;
-        private Game game = new Game(9);
+
+        /// <summary>
+        /// Game object that holds the game state
+        /// </summary>
+        private Game game;
+
+        /// <summary>
+        /// Players
+        /// </summary>
         private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
+
+        /// <summary>
+        /// Thread for listening for incoming connections
+        /// </summary>
+        private readonly Thread listenThread;
+
+        /// <summary>
+        /// For locking the move critical section
+        /// </summary>
+        /// 
         private readonly object moveLocker = new object();
+
+        /// <summary>
+        /// For locking sititng on North critical section
+        /// </summary>
         private readonly object sitNorthLocker = new object();
+
+        /// <summary>
+        /// For locking sititng on South critical section
+        /// </summary>
         private readonly object sitSouthLocker = new object();
+
+        /// <summary>
+        /// For locking sititng on East critical section
+        /// </summary>
         private readonly object sitEastLocker = new object();
+
+        /// <summary>
+        /// For locking sititng on West critical section
+        /// </summary>
         private readonly object sitWestLocker = new object();
-
-
-
 
         public bool accepting { get; private set; }
 
+        /// <summary>
+        /// Constructor for the server
+        /// Initializes the server and Game state and starts listening for incoming connections
+        /// </summary>
+        /// <param name="ipAddress">server IP Address, default localhost</param>
+        /// <param name="port">server port, default 1234</param>
+        /// <exception cref="Exception"></exception>
         public Server(string ipAddress = "127.0.0.1", int port = 1234)
         {
-            game.Print();
+            game = new Game(9);
             Console.WriteLine($"Starting server {ipAddress} on port {port}");
-
-            server = new TcpListener(IPAddress.Parse(ipAddress), port);
-
+            tcpServer = new TcpListener(IPAddress.Parse(ipAddress), port);
             try
             {
                 listenThread = new Thread(new ThreadStart(ListenForClients));
@@ -47,70 +104,67 @@
                 accepting = true;
                 Console.WriteLine("QuoridorServer started.");
             }
-            catch (Exception)
+            catch (SocketException)
             {
                 throw new Exception("Couldn't start server");
             }
         }
-
+        /// <summary>
+        /// Listens for incoming connections and starts a new thread for each client
+        /// </summary>
         private void ListenForClients()
         {
-            server.Start();
-
-
+            tcpServer.Start();
             while (true)
 
             {
-                //if (connectedClients.Count < playersCount)
-                //{
-                TcpClient client = server.AcceptTcpClient();
-                Console.WriteLine("Accepted new client.");
+                if (connectedClients.Count <= MAX_CLIENTS)
+                {
+                    TcpClient client = tcpServer.AcceptTcpClient();
+                    Console.WriteLine("Accepted new client.");
 
-                Thread clientThread = new Thread(new ParameterizedThreadStart(HandleClientComm));
-                clientThread.Start(client);
-                Console.WriteLine($"{playersCount},  {connectedClients.Count}");
+                    Thread clientThread = new Thread(new ParameterizedThreadStart(HandleClientComm));
+                    clientThread.Start(client);
 
-                // }
-                //else
-                //{
-                //    Console.WriteLine("Maximum number of clients reached. Cannot accept more connections.");
-                //    Thread.Sleep(1000); // sleep for a while to reduce CPU usage
-                //}
-
-
+                }
+                else
+                {
+                    Console.WriteLine("Maximum number of clients reached. Cannot accept more connections.");
+                    Thread.Sleep(1000); // sleep for a while to reduce CPU usage
+                }
             }
         }
 
+        /// <summary>
+        /// Handles clients communivation
+        /// </summary>
+        /// <param name="client"></param>
+        /// <exception cref="ArgumentException"></exception>
         private void HandleClientComm(object client)
         {
             TcpClient tcpClient = (TcpClient)client;
             NetworkStream clientStream = tcpClient.GetStream();
 
-            byte[] message = new byte[4096];
+            byte[] message = new byte[BUFFER_SIZE];
             int bytesRead;
 
-            bytesRead = clientStream.Read(message, 0, 4096);
-            ASCIIEncoding encoder = new ASCIIEncoding();
+            bytesRead = clientStream.Read(message, 0, BUFFER_SIZE);
             string serverMessage = Encoding.ASCII.GetString(message, 0, bytesRead);
             var player = JsonConvert.DeserializeObject<Player>(serverMessage, JsonSerialization.Settings);
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             Console.WriteLine($"Client {player.Id} connected.");
-            // BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
+            //BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
             players.Add(clientId, player);
 
             BroadcastLobby();
             while (true)
             {
-                //if (connectedClients.Count == 1)
-                //{
-                //    BroadcastMessage(MessageType.ADMIN, clientId.ToString());
-                //}
                 bytesRead = 0;
 
                 try
                 {
-                    bytesRead = clientStream.Read(message, 0, 4096);
+                    bytesRead = clientStream.Read(message, 0, BUFFER_SIZE);
                 }
                 catch (IOException)
                 {
@@ -124,14 +178,16 @@
                     break;
                 }
 
-
-
-                string receivedMessage = encoder.GetString(message, 0, bytesRead);
+                string receivedMessage = Encoding.ASCII.GetString(message, 0, bytesRead);
                 var json = JsonConvert.DeserializeObject<TransferMessage>(receivedMessage);
 
+                ///Action determined by TransferType is performed
                 switch (json.Type)
                 {
+                    //Handle incoming move from client
                     case TransferType.MOVE:
+
+                        //Move critical section
                         lock (moveLocker)
                         {
                             Move move = JsonConvert.DeserializeObject<Move>(json.Data);
@@ -143,19 +199,20 @@
                             {
                                 if (!game.MovePlayer(player, move.X * 2, move.Y * 2)) continue;
                             }
-
-                            Console.WriteLine();
-                            game.Print();
+                            //Broadcasts the game state to all clients to update their UI
                             BroadcastGameState(game.board);
+
+                            //If the game is over, broadcast the winner
                             if (game.winner != null)
                             {
-                               
+
                                 BroadcastMessage(TransferType.WINNER, player.Name);
                                 game.Reset();
                             }
                         }
                         break;
 
+                    //Handle start of the game
                     case TransferType.START:
                         if (game.InProgress())
                         {
@@ -168,20 +225,22 @@
                             BroadcastGameState(game.board);
                         }
                         break;
+
+                    //Handle start of the game
                     case TransferType.START_NEW:
                         game.Reset();
                         game.Start();
                         game.Print();
                         BroadcastGameState(game.board);
                         break;
+
+                    //Handle restart of the game
                     case TransferType.RESTART:
-
-
                         game.Restore();
-
                         BroadcastGameState(game.board);
                         break;
 
+                    //Handle client sittings for all positions, critical sections
                     case TransferType.SITTING_SOUTH:
                         lock (sitSouthLocker)
                         {
@@ -214,6 +273,7 @@
 
                         }
                         break;
+                    //Handle new chat messge
                     case TransferType.CHAT:
                         BroadcastMessage(TransferType.CHAT, json.Data);
 
@@ -221,16 +281,16 @@
 
                     default:
                         throw new ArgumentException();
-
                 }
-
-
-
             }
 
             HandleClientDisconnection(tcpClient);
         }
 
+        /// <summary>
+        /// Hnaldes client disconnection
+        /// </summary>
+        /// <param name="client"></param>
         private void HandleClientDisconnection(TcpClient client)
         {
             client.Close();
@@ -244,10 +304,12 @@
 
             Console.WriteLine($"Client {clientId} disconnected.");
             BroadcastLobby();
-
-            // Handle the disconnection according to the rules of the game
-            // For example, you might end the game, or replace the disconnected player with a bot
         }
+
+        /// <summary>
+        /// Broadcasts the board to all clients to update their UI
+        /// </summary>
+        /// <param name="board"></param>
         private void BroadcastGameState(Board board)
         {
             var message = new TransferMessage
@@ -281,6 +343,10 @@
                 clientStream.Write(bytes, 0, bytes.Length);
             }
         }
+
+        /// <summary>
+        /// Broadcats the lobby to all clients to update their UI
+        /// </summary>
         private void BroadcastLobby()
         {
             var message = new TransferMessage
@@ -297,6 +363,10 @@
                 clientStream.Write(bytes, 0, bytes.Length);
             }
         }
+        /// <summary>
+        /// Broadcasts an event to all clients
+        /// </summary>
+        /// <param name="type"></param>
         private void BroadcastEvent(TransferType type)
         {
             var message = new TransferMessage
@@ -312,7 +382,6 @@
                 clientStream.Write(bytes, 0, bytes.Length);
             }
         }
-
 
     }
 }

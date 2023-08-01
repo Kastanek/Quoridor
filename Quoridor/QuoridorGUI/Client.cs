@@ -465,7 +465,7 @@ namespace QuoridorClient
                     stream.Close();
                     client.Close();
                 }
-
+                MenuForm.Shutdown = true;
                 Application.Exit();
             }
         }
