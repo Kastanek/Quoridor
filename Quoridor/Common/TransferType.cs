@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 
 namespace Common
 {
+    /// <summary>
+    /// Transfer type for the server-client communication.
+    /// </summary>
     public enum TransferType
     {
-
         GAMESTATE,
         DISCONNECT,
         MOVE,
@@ -22,6 +24,5 @@ namespace Common
         SITTING_SOUTH,
         SITTING_EAST,
         SITTING_WEST
-
     }
 }
