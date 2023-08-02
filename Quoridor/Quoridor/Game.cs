@@ -4,17 +4,10 @@ using System.Numerics;
 
 namespace Quoridor
 {
-    public struct Destination
-    {
-        public int? row { get; init; }
-        public int? col { get; init; }
-
-        public Destination(int? row, int? col)
-        {
-            this.row = row;
-            this.col = col;
-        }
-    }
+    /// <summary>
+    /// Game class represents the game itself.
+    /// Has API methods to interact with the game state, see public methods
+    /// </summary>
     public class Game
     {
 
@@ -48,6 +41,9 @@ namespace Quoridor
             players = new Player[4];
             winner = null;
         }
+        /// <summary>
+        /// Starts the game based on the number of players
+        /// </summary>
         public void Start()
         {
             int nonNullCount = players.Where(item => item != null).Count();
@@ -58,7 +54,16 @@ namespace Quoridor
             }
         }
 
-
+        /// <summary>
+        /// Performs a move of a player on a board
+        /// </summary>
+        /// <param name="player">Player to move</param>
+        /// <param name="x"> X-Coordinate to move the player to</param>
+        /// <param name="y">Y-Coordinate to move the player to</param>
+        /// <returns>
+        /// true when the move was valid and performed on the board
+        /// false when the move is not performed
+        /// </returns>
         public bool MovePlayer(Player player, int x, int y)
         {
             if (!IsPlayerOnTurn(player))
@@ -94,6 +99,10 @@ namespace Quoridor
                 return false;
             }
         }
+        /// <summary>
+        /// Checks whether there is a game in progress running
+        /// </summary>
+        /// <returns>true if game is in progress</returns>
         public bool InProgress()
         {
             int playerCounts = players.Where(item => item != null).Count();
@@ -243,7 +252,14 @@ namespace Quoridor
             return true;
         }
 
-
+        /// <summary>
+        /// Places the wall on the board by the player
+        /// </summary>
+        /// <param name="player">Player to place the wall by</param>
+        /// <param name="x">X-Coordinate of the center of the wall</param>
+        /// <param name="y">Y-Coordinate of teh center of the wall</param>
+        /// <param name="orientation">Wal orientation - VERTICAL / HORIZONTAL</param>
+        /// <returns>true if the wall can be placed</returns>
         public bool PlaceWall(Player player, int x, int y, WallOrientation orientation)
         {
             if (!IsPlayerOnTurn(player))
@@ -320,23 +336,16 @@ namespace Quoridor
             return DFS(player.CurrentPosition.X, player.CurrentPosition.Y, destination, visited);
         }
 
+        /// <summary>
+        /// Depth Firest Search used recursively to check if the player can reach his end destination
+        /// </summary>
+        /// <param name="x">X-Coordinate</param>
+        /// <param name="y">Y-Coordinate</param>
+        /// <param name="destination">Player destination</param>
+        /// <param name="visited">Array of visited search for the DFS</param>
+        /// <returns></returns>
         private bool DFS(int x, int y, Destination destination, bool[,] visited)
-
         {
-            //Console.WriteLine( );
-            //for (int i = 0; i < visited.GetLength(0); i++)
-            //{
-            //    for (int j = 0; j < visited.GetLength(1); j++)
-            //    {
-
-            //        Console.Write(visited[i,j]?"T":"F"); // This assumes that the GameEntity class has a suitable ToString method
-            //        if (j < visited.GetLength(1) - 1)
-            //        {
-            //            Console.Write(" "); // separator for readability
-            //        }
-            //    }
-            //    Console.WriteLine();
-            //}
 
             if (x < 0 || x >= board.size() || y < 0 || y >= board.size() || visited[x, y])
             {
@@ -373,25 +382,69 @@ namespace Quoridor
 
             return false;
         }
+        /// <summary>
+        /// Sits the player on North position
+        /// If the position is already occupied by the player, the player is removed from the position
+        /// If the position is occupied by another player, the player is not moved
+        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
+        /// </summary>
+        /// <param name="player">Player to be sat</param>
+        /// <returns>true if the player was succesfully sat on the position</returns>
         public bool SitNorth(Player player)
         {
-
             return SitPosition(player, 0);
         }
+        /// <summary>
+        /// Sits the player on South position
+        /// If the position is already occupied by the player, the player is removed from the position
+        /// If the position is occupied by another player, the player is not moved
+        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
+        /// </summary>
+        /// <param name="player">Player to be sat</param>
+        /// <returns>true if the player was succesfully sat on the position</returns>
         public bool SitSouth(Player player)
         {
             return SitPosition(player, 2);
         }
+        /// <summary>
+        /// Sits the player on East position
+        /// If the position is already occupied by the player, the player is removed from the position
+        /// If the position is occupied by another player, the player is not moved
+        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
+        /// </summary>
+        /// <param name="player">Player to be sat</param>
+        /// <returns>true if the player was succesfully sat on the position</returns>
         public bool SitEast(Player player)
         {
             return SitPosition(player, 1);
         }
+        /// <summary>
+        /// Sits the player on West position
+        /// If the position is already occupied by the player, the player is removed from the position
+        /// If the position is occupied by another player, the player is not moved
+        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
+        /// </summary>
+        /// <param name="player">Player to be sat</param>
+        /// <returns>true if the player was succesfully sat on the position</returns>
         public bool SitWest(Player player)
         {
             return SitPosition(player, 3);
         }
+        /// <summary>
+        /// Helper method for sitting parametrized by the index of the position
+        /// 0 is North
+        /// 1 is East
+        /// 2 is South
+        /// 4 is West
+        /// </summary>
+        /// <param name="player">Player to be sat</param>
+        /// <param name="position">index of a position</param>
+        /// <returns></returns>
         private bool SitPosition(Player player, int position)
         {
+            if (position > 3)
+                return false;
+
             if (players[position] == player)
             {
                 Console.WriteLine($"Player {player.Name} is leaving his position");
@@ -412,7 +465,10 @@ namespace Quoridor
             players[position].color = colors[position].ToArgb();
             return true;
         }
-
+        /// <summary>
+        /// Removes player from the game rergardless his position
+        /// </summary>
+        /// <param name="player"></param>
         public void RemovePlayer(Player player)
         {
             if (players.Contains(player))
@@ -421,13 +477,20 @@ namespace Quoridor
                 players[Array.IndexOf(players, player)] = null;
             }
         }
+        /// <summary>
+        /// Prints text representation of the board
+        /// For debug purposes
+        /// </summary>
         public void Print()
         {
             board.PrintBoard();
         }
+        /// <summary>
+        /// Starts the game with two players
+        /// </summary>
         private void StartTwoPlayers()
         {
-            for (int i= 0; i < players.Length; i++)
+            for (int i = 0; i < players.Length; i++)
             {
                 Player? player = players[i];
                 if (player != null)
@@ -444,8 +507,8 @@ namespace Quoridor
                 }
             }
 
-           
-           
+
+
             count = 2;
             inProgressTwoPlayers = true;
 
@@ -473,10 +536,13 @@ namespace Quoridor
 
 
             index = 0;
-           
+
             count = 4;
             inProgressFourPlayers = true;
         }
+        /// <summary>
+        /// Restores the game state if the players changes during the game
+        /// </summary>
         public void Restore()
         {
             for (int i = 0; i < board.size(); i++)
@@ -513,11 +579,13 @@ namespace Quoridor
                 }
             }
         }
+        /// <summary>
+        /// Resets the game to start state
+        /// </summary>
         public void Reset()
         {
             board.Reset();
             winner = null;
-
             index = 0;
         }
     }

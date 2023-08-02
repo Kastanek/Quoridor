@@ -7,7 +7,9 @@ using System.Threading.Tasks;
 namespace Quoridor
 {
 
-
+    /// <summary>
+    /// Represents the board of the game.
+    /// </summary>
     public class Board
     {
         private readonly int n;
