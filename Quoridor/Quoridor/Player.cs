@@ -7,20 +7,45 @@ using System.Threading.Tasks;
 
 namespace Quoridor
 {
+    /// <summary>
+    /// Player class represents a player in the game.
+    /// </summary>
     public class Player : GameEntity
     {
+        /// <summary>
+        /// Player Unique Id
+        /// </summary>
         public Guid Id { get; init; }
 
-        public Point CurrentPosition { get; set; }
+        /// <summary>
+        /// Player's name
+        /// </summary>
         public string Name { get; init; }
+
+        /// <summary>
+        /// Player's current position on the board
+        /// </summary>
+        public Point CurrentPosition { get; set; }
+
+        /// <summary>
+        /// Number of walls the player has left in the game
+        /// </summary>
         public int WallsLeft { get; set; }
-        public int color { get; set; }
+
+        /// <summary>
+        /// Player's destination to reach in order to win the game
+        /// </summary>
         public Destination destination { get; set; }
-        public Player(Guid id, string name)
+
+        /// <summary>
+        /// Player's color for the UI representation
+        /// </summary>
+        public int color { get; set; }
+        public Player(Guid id, string name, int wallsLeft = 10)
         {
             Id = id;
             Name = name;
-            WallsLeft = 10;
+            WallsLeft = wallsLeft;
 
         }
         public override string ToString()

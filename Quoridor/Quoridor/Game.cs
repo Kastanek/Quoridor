@@ -141,6 +141,14 @@ namespace Quoridor
                 Console.WriteLine($"Player \"{player.Name}\" won");
             }
         }
+
+        /// <summary>
+        /// Chevks whether the move is valid
+        /// </summary>
+        /// <param name="prev">Previous position of a player</param>
+        /// <param name="x">new X-Coordinate</param>
+        /// <param name="y">new Y-Coordinate</param>
+        /// <returns>true if the move is valid</returns>
         private bool IsMoveValid(Point prev, int x, int y)
 
         {
@@ -226,6 +234,13 @@ namespace Quoridor
 
 
         }
+        /// <summary>
+        /// Checks whether there is a wall between the two points
+        /// </summary>
+        /// <param name="prev">Previous point position</param>
+        /// <param name="x">New X-Coordinate</param>
+        /// <param name="y">New Y-Coordinate</param>
+        /// <returns>true if there is no wall between the two points</returns>
         private bool checkForWall(Point prev, int x, int y)
         {
             int potentialWallX;

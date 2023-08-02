@@ -191,9 +191,9 @@
                         lock (moveLocker)
                         {
                             Move move = JsonConvert.DeserializeObject<Move>(json.Data);
-                            if (move.isWall)
+                            if (move.IsWall)
                             {
-                                if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
+                                if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.Horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
                             }
                             else
                             {

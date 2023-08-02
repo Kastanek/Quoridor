@@ -8,24 +8,46 @@ using System.Threading.Tasks;
 
 namespace Quoridor
 {
+    /// <summary>
+    /// Represents a move on the board.
+    /// </summary>
     public class Move
     {
-        public bool isWall { get; set; }
+        /// <summary>
+        /// Whether the move is wall placement
+        /// </summary>
+        public bool IsWall { get; set; }
+
+        /// <summary>
+        /// If the move is wall placement, determines the wall orientation
+        /// </summary>
+        public bool Horizontal { get; set; }
+
+        /// <summary>
+        /// X-Coordinate of the move
+        /// If the move is wall placement, this is the middle coordinate of the wall
+        /// If the move is pawn movement, this is the destination coordinate of the pawn
+        /// </summary>
         public int X { get; init; }
+
+        /// <summary>
+        /// Y-Coordinate of the move
+        /// If the move is wall placement, this is the middle coordinate of the wall
+        /// If the move is pawn movement, this is the destination coordinate of the pawn
+        /// </summary>
         public int Y { get; init; }
-        public bool horizontal { get; set; }
 
         public Move(bool isWall, int x, int y, bool horizontal)
         {
-            this.isWall = isWall;
+            IsWall = isWall;
             X = x;
             Y = y;
-            this.horizontal = horizontal;
+            Horizontal = horizontal;
         }
 
         public override string ToString()
         {
-            return $"{isWall}, {X}, {Y},{horizontal}";
+            return $"{IsWall}, {X}, {Y},{Horizontal}";
         }
     }
 }
