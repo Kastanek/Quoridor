@@ -267,10 +267,7 @@ namespace QuoridorClient
                                 if (!gameStart)
                                 {
 
-                                    //player1.Visible = true;
-                                    //player2.Visible = true;
-                                    //player3.Visible = true;
-                                    //player4.Visible = true;
+                                   
 
                                     gamePanel.Controls.Clear();
                                     //lobbyGame.Controls.Clear();
@@ -330,10 +327,7 @@ namespace QuoridorClient
 
                             this.Invoke((MethodInvoker)delegate
                             {
-                                //player1.Visible = false;
-                                //player2.Visible = false;
-                                //player3.Visible = false;
-                                //player4.Visible = false;
+                               
                                 SwitchPanel(lobby);
                                 chat.AppendText($"Player {TransferMessage.Data} has won!");
                                 chat.AppendText(Environment.NewLine);
@@ -380,10 +374,15 @@ namespace QuoridorClient
         }
         private void UpdateWallsLeft(Player player)
         {
-            //wallsLeft[player].BackColor = Color.Yellow;
+            
             wallsLeft[player].Text = $"{player.Name} has {player.WallsLeft} walls left";
             wallsLeft[player].ForeColor = Color.FromArgb(player.color);
-            wallsLeft[player].Refresh();
+
+            
+            // This is a hack to trigger an update of the ForeColor property
+            // Microsoft Magic
+            wallsLeft[player].BackColor = wallsLeft[player].BackColor;
+           
         }
         private void AssignPotentialWallsLeftTextBox(Player player, TextBox box)
         {

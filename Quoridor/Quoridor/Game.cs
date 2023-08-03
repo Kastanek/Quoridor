@@ -15,7 +15,7 @@ namespace Quoridor
         public Player? winner { get; private set; }
         public Player[] players { get; }
         private Player playerOnTurn;
-        private List<Color> colors = new List<Color>() { Color.Coral, Color.LightBlue, Color.SandyBrown, Color.GreenYellow };
+        private List<Color> colors = new List<Color>() { Color.DarkCyan, Color.Maroon, Color.Aqua, Color.DarkOrchid };
         private Destination[] destinations = new Destination[]
         {
                  new Destination(16, null),
