@@ -193,14 +193,23 @@
                             Move move = JsonConvert.DeserializeObject<Move>(json.Data);
                             if (move.IsWall)
                             {
-                                if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.Horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL)) continue;
+                                if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.Horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL))
+                                {
+                                    Console.WriteLine("Wall cannot be placed");
+                                    continue;
+                                }
+                                Console.WriteLine("Wall succesfully placed");
                             }
                             else
                             {
-                                if (!game.MovePlayer(player, move.X * 2, move.Y * 2)) continue;
+                                if (!game.MovePlayer(player, move.X * 2, move.Y * 2))
+                                {
+                                    continue;
+                                }
                             }
                             //Broadcasts the game state to all clients to update their UI
                             BroadcastGameState(game.board);
+                            game.Print();
 
                             //If the game is over, broadcast the winner
                             if (game.winner != null)
@@ -220,7 +229,7 @@
                         }
                         else
                         {
-                           if (! game.Start())
+                            if (!game.Start())
                             {
                                 BroadcastMessage(TransferType.START_FAILED, "Not enough players to start the game.");
                                 break;

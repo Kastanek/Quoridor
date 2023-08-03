@@ -365,7 +365,7 @@ namespace Quoridor
 
             if (x < 0 || x >= board.size() || y < 0 || y >= board.size() || visited[x, y])
             {
-                Console.WriteLine("Cannot place wall");
+               
                 return false;
 
             }
@@ -390,7 +390,7 @@ namespace Quoridor
                 if (IsMoveValid(new Point(x, y), newX, newY) &&
                     DFS(newX, newY, destination, visited))
                 {
-                    Console.WriteLine("Wall can be placed");
+                  
                     return true;
                 }
             }
@@ -506,24 +506,9 @@ namespace Quoridor
         /// </summary>
         private void StartTwoPlayers()
         {
-            for (int i = 0; i < players.Length; i++)
-            {
-                Player? player = players[i];
-                if (player != null)
-                {
-                    player.CurrentPosition = starters[i];
-                    board[player.CurrentPosition.X, player.CurrentPosition.Y] = player;
-                    player.destination = destinations[i];
-                    player.WallsLeft = 10;
-                    if (playerOnTurn == null)
-                    {
-                        playerOnTurn = player;
-                        index = i;
-                    }
-                }
-            }
 
 
+            InitPlayersForGame();
 
             count = 2;
             inProgressTwoPlayers = true;
@@ -533,6 +518,17 @@ namespace Quoridor
         private void StartFourPlayers()
         {
 
+            InitPlayersForGame();
+
+
+            index = 0;
+
+            count = 4;
+            inProgressFourPlayers = true;
+        }
+        private void InitPlayersForGame()
+        {
+            bool onTurnSelected = false;
             for (int i = 0; i < players.Length; i++)
             {
                 Player? player = players[i];
@@ -542,19 +538,14 @@ namespace Quoridor
                     board[player.CurrentPosition.X, player.CurrentPosition.Y] = player;
                     player.destination = destinations[i];
                     player.WallsLeft = 10;
-                    if (playerOnTurn == null)
+                    if (!onTurnSelected)
                     {
                         playerOnTurn = player;
                         index = i;
+                        onTurnSelected = true;
                     }
                 }
             }
-
-
-            index = 0;
-
-            count = 4;
-            inProgressFourPlayers = true;
         }
         /// <summary>
         /// Restores the game state if the players changes during the game
@@ -581,6 +572,8 @@ namespace Quoridor
 
                                     board[i, j] = p;
                                     p.CurrentPosition = new Point(i, j);
+                                    p.destination = player.destination;
+                                    p.WallsLeft = player.WallsLeft;
                                     if (player == playerOnTurn)
                                     {
                                         playerOnTurn = p;
