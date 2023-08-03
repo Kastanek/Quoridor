@@ -15,7 +15,7 @@ namespace Quoridor
         public Player? winner { get; private set; }
         public Player[] players { get; }
         private Player playerOnTurn;
-        private List<Color> colors = new List<Color>() { Color.DarkCyan, Color.Maroon, Color.Aqua, Color.DarkOrchid };
+        private List<Color> colors = new List<Color>() { Color.DarkCyan, Color.Aqua, Color.Maroon, Color.DarkOrchid };
         private Destination[] destinations = new Destination[]
         {
                  new Destination(16, null),
@@ -244,6 +244,11 @@ namespace Quoridor
         /// <returns>true if there is no wall between the two points</returns>
         private bool checkForWall(Point prev, int x, int y)
         {
+            //make sure we are not checking for impossible moves out of the board
+            if (x < 0 || x >= board.size() || y < 0 || y >= board.size())
+            {
+                return false;
+            }
             int potentialWallX;
             int potentialWallY;
 
@@ -363,9 +368,11 @@ namespace Quoridor
         private bool DFS(int x, int y, Destination destination, bool[,] visited)
         {
 
+
+
             if (x < 0 || x >= board.size() || y < 0 || y >= board.size() || visited[x, y])
             {
-               
+
                 return false;
 
             }
@@ -390,7 +397,7 @@ namespace Quoridor
                 if (IsMoveValid(new Point(x, y), newX, newY) &&
                     DFS(newX, newY, destination, visited))
                 {
-                  
+
                     return true;
                 }
             }
