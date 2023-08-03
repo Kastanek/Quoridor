@@ -44,13 +44,14 @@ namespace Quoridor
         /// <summary>
         /// Starts the game based on the number of players
         /// </summary>
-        public void Start()
+        public bool Start()
         {
             int nonNullCount = players.Where(item => item != null).Count();
             switch (nonNullCount)
             {
-                case 2: StartTwoPlayers(); break;
-                case 4: StartFourPlayers(); break;
+                case 2: StartTwoPlayers(); return true;
+                case 4: StartFourPlayers(); return true;
+                default: return false;
             }
         }
 

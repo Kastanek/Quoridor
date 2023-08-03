@@ -15,15 +15,17 @@ using Common;
 namespace QuoridorClient
 {
 
+    /// <summary>
+    /// Cllent class is the main class of the client application
+    /// </summary>
     public partial class Client : Form
     {
 
         private TcpClient client;
         private NetworkStream stream;
         private Guid clientId;
-        // private Panel gamePanel;
         private string name;
-        private bool gameStart = false;
+        private bool gameStart;
         private bool admin;
        
         private Button[] sittingButtons;
@@ -90,12 +92,12 @@ namespace QuoridorClient
             SwitchPanel(lobby);
             sittingButtons = new Button[] { sitNorth, sitSouth, sitWest, sitEast };
             gameSquares = new GameButton[9, 9];
-            gameBorders = new Button[8, 8, 2];
+            gameWalls = new Button[8, 8, 2];
 
 
             lobbySquares = new GameButton[9, 9];
-            lobbyBorders = new Button[8, 8, 2];
-            createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
+            lobbyWalls = new Button[8, 8, 2];
+            createGameBoard(9, lobbyGame, lobbySquares, lobbyWalls);
             DisableButtons(lobbyGame);
             if (admin)
             {
@@ -116,7 +118,10 @@ namespace QuoridorClient
 
 
 
-
+        /// <summary>
+        /// Switches the panel to the desired one
+        /// </summary>
+        /// <param name="panelToShow">panel to be switched to and showe</param>
         private void SwitchPanel(Panel panelToShow)
         {
 
@@ -125,14 +130,15 @@ namespace QuoridorClient
                 if (control is Panel panel)
                     panel.Visible = false;
             }
-
-            // Show the desired panel
             if (panelToShow.Name == "gamePanelWrapper")
                 gamePanel.Visible = true;
             panelToShow.Visible = true;
         }
 
-
+        /// <summary>
+        /// Connects to the server
+        /// </summary>
+        /// <param name="port">the port to connect </param>
         private void ConnectToServer(int port)
         {
 
@@ -157,6 +163,10 @@ namespace QuoridorClient
 
         }
 
+        /// <summary>
+        /// Sends the move to the server
+        /// </summary>
+        /// <param name="move"></param>
         private void SendMoveToServer(Move move)
         {
             if (client != null)
@@ -166,7 +176,7 @@ namespace QuoridorClient
                     var message = new TransferMessage
                     {
                         Type = TransferType.MOVE,
-                        Data = JsonConvert.SerializeObject(move, settings)
+                        Data = JsonConvert.SerializeObject(move, JsonSerialization.Settings)
                     };
 
                     string jsonMove = JsonConvert.SerializeObject(message);
@@ -251,7 +261,7 @@ namespace QuoridorClient
                     switch (TransferMessage.Type)
                     {
                         case TransferType.GAMESTATE:
-                            var board = JsonConvert.DeserializeObject<GameEntity[,]>(TransferMessage.Data, settings);
+                            var board = JsonConvert.DeserializeObject<GameEntity[,]>(TransferMessage.Data, JsonSerialization.Settings);
                             this.Invoke((MethodInvoker)delegate
                             {
                                 if (!gameStart)
@@ -265,7 +275,7 @@ namespace QuoridorClient
                                     gamePanel.Controls.Clear();
                                     //lobbyGame.Controls.Clear();
 
-                                    createGameBoard(9, gamePanel, gameSquares, gameBorders);
+                                    createGameBoard(9, gamePanel, gameSquares, gameWalls);
                                     gamePanelWrapper.Controls.Add(gamePanel);
 
                                     // createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
@@ -276,8 +286,8 @@ namespace QuoridorClient
 
                                 }
                                 //Thread.Sleep(2000);
-                                UpdateGameState(board, gameSquares, gameBorders);
-                                UpdateGameState(board, lobbySquares, lobbyBorders);
+                                UpdateGameState(board, gameSquares, gameWalls);
+                                UpdateGameState(board, lobbySquares, lobbyWalls);
 
                             });
 
@@ -297,7 +307,7 @@ namespace QuoridorClient
 
 
                         case TransferType.LOBBY:
-                            var players = JsonConvert.DeserializeObject<Player[]>(TransferMessage.Data, settings);
+                            var players = JsonConvert.DeserializeObject<Player[]>(TransferMessage.Data, JsonSerialization.Settings);
                             this.Invoke((MethodInvoker)delegate
                             {
                                 UpdateLobby(playerNorth, sitNorth, players[0]);
@@ -356,6 +366,13 @@ namespace QuoridorClient
 
                             });
                             break;
+                        case TransferType.START_FAILED:
+                            if (admin)
+                            {
+                                MessageBox.Show(TransferMessage.Data);
+                            }
+
+                            break;
 
                     }
                 }
@@ -397,7 +414,13 @@ namespace QuoridorClient
                 sitButton.BackColor = Color.Gray;
             }
         }
-        private void UpdateGameState(GameEntity[,] board, GameButton[,] squares, Button[,,] borders)
+        /// <summary>
+        /// Updates the game state on the client side
+        /// </summary>
+        /// <param name="board">board representation gotten from server</param>
+        /// <param name="squares">UI representation of the game pawn squares</param>
+        /// <param name="walls">UI representation of the Wall squares</param>
+        private void UpdateGameState(GameEntity[,] board, GameButton[,] squares, Button[,,] walls)
         {
             for (int i = 0; i < board.GetLength(0); i++)
             {
@@ -407,7 +430,7 @@ namespace QuoridorClient
                     {
                         var wall = board[i, j] as Wall;
                         //TODO MAPPER
-                        var btn = borders[(wall.Middle.X - 1) / 2, (wall.Middle.Y - 1) / 2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
+                        var btn = walls[(wall.Middle.X - 1) / 2, (wall.Middle.Y - 1) / 2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
 
                         btn.BackColor = Color.SaddleBrown;
                         var info = (ButtonInfo)btn.Tag;
@@ -469,10 +492,7 @@ namespace QuoridorClient
                 Application.Exit();
             }
         }
-        private static readonly JsonSerializerSettings settings = new JsonSerializerSettings
-        {
-            TypeNameHandling = TypeNameHandling.Auto
-        };
+       
 
         private void sitEast_Click(object sender, EventArgs e)
         {

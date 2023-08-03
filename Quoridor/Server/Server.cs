@@ -220,8 +220,11 @@
                         }
                         else
                         {
-                            game.Start();
-                            game.Print();
+                           if (! game.Start())
+                            {
+                                BroadcastMessage(TransferType.START_FAILED, "Not enough players to start the game.");
+                                break;
+                            }
                             BroadcastGameState(game.board);
                         }
                         break;

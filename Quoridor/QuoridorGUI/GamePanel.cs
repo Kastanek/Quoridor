@@ -9,11 +9,11 @@ namespace QuoridorClient
 {
     public partial class Client : Form
     {
-        private Button[,,] gameBorders;
+        private Button[,,] gameWalls;
         private GameButton[,] gameSquares;
 
 
-        private Button[,,] lobbyBorders;
+        private Button[,,] lobbyWalls;
         private GameButton[,] lobbySquares;
 
         private void button3_MouseEnter(object sender, EventArgs e)
@@ -203,19 +203,19 @@ namespace QuoridorClient
 
 
 
-                if (info.y + 1 < gameBorders.GetLength(1))
+                if (info.y + 1 < gameWalls.GetLength(1))
                 {
-                    gameBorders[info.x, info.y + 1, 0].Hide();
+                    gameWalls[info.x, info.y + 1, 0].Hide();
                 }
 
                 if (info.y - 1 >= 0)
                 {
-                    gameBorders[info.x, info.y - 1, 0].Hide();
+                    gameWalls[info.x, info.y - 1, 0].Hide();
                 }
 
-                if (info.x < gameBorders.GetLength(0) && info.y < gameBorders.GetLength(1))
+                if (info.x < gameWalls.GetLength(0) && info.y < gameWalls.GetLength(1))
                 {
-                    gameBorders[info.x, info.y, 1].Hide();
+                    gameWalls[info.x, info.y, 1].Hide();
                 }
             }
             else
@@ -225,19 +225,19 @@ namespace QuoridorClient
                 //borders[info.x, info.y, 0].BackColor=Color.Black;
 
 
-                if (info.x + 1 < gameBorders.GetLength(0))
+                if (info.x + 1 < gameWalls.GetLength(0))
                 {
-                    gameBorders[info.x + 1, info.y, 1].Hide();
+                    gameWalls[info.x + 1, info.y, 1].Hide();
                 }
 
                 if (info.x - 1 >= 0)
                 {
-                    gameBorders[info.x - 1, info.y, 1].Hide();
+                    gameWalls[info.x - 1, info.y, 1].Hide();
                 }
 
-                if (info.y < gameBorders.GetLength(1))
+                if (info.y < gameWalls.GetLength(1))
                 {
-                    gameBorders[info.x, info.y, 0].Hide();
+                    gameWalls[info.x, info.y, 0].Hide();
                 }
 
             }

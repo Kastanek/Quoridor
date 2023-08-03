@@ -23,6 +23,7 @@ namespace Common
         SITTING_NORTH,
         SITTING_SOUTH,
         SITTING_EAST,
-        SITTING_WEST
+        SITTING_WEST,
+        START_FAILED
     }
 }
