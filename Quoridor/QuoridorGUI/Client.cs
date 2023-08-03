@@ -27,7 +27,7 @@ namespace QuoridorClient
         private string name;
         private bool gameStart;
         private bool admin;
-       
+
         private Button[] sittingButtons;
         private Dictionary<Player, TextBox> wallsLeft = new();
         private bool inProgress = false;
@@ -242,7 +242,7 @@ namespace QuoridorClient
 
             while (true)
             {
-                string json="";
+                string json = "";
                 try
                 {
                     //try for socket exception
@@ -267,10 +267,10 @@ namespace QuoridorClient
                                 if (!gameStart)
                                 {
 
-                                    player1.Visible = true;
-                                    player2.Visible = true;
-                                    player3.Visible = true;
-                                    player4.Visible = true;
+                                    //player1.Visible = true;
+                                    //player2.Visible = true;
+                                    //player3.Visible = true;
+                                    //player4.Visible = true;
 
                                     gamePanel.Controls.Clear();
                                     //lobbyGame.Controls.Clear();
@@ -298,7 +298,7 @@ namespace QuoridorClient
                             this.Invoke((MethodInvoker)delegate
                             {
                                 SwitchPanel(lobby);
-                                
+
                                 chat.AppendText($"Player {TransferMessage.Data} has disconnected!");
                                 chat.AppendText(Environment.NewLine);
                             });
@@ -310,10 +310,10 @@ namespace QuoridorClient
                             var players = JsonConvert.DeserializeObject<Player[]>(TransferMessage.Data, JsonSerialization.Settings);
                             this.Invoke((MethodInvoker)delegate
                             {
-                                UpdateLobby(playerNorth, sitNorth, players[0]);
-                                UpdateLobby(playerSouth, sitSouth, players[2]);
-                                UpdateLobby(playerWest, sitWest, players[3]);
-                                UpdateLobby(playerEast, sitEast, players[1]);
+                                UpdateLobby(playerNorth, sitNorth, lobbySquares[0, 4], players[0]);
+                                UpdateLobby(playerSouth, sitSouth, lobbySquares[8, 4], players[2]);
+                                UpdateLobby(playerWest, sitWest, lobbySquares[4, 0], players[3]);
+                                UpdateLobby(playerEast, sitEast, lobbySquares[4, 8], players[1]);
 
                                 AssignPotentialWallsLeftTextBox(players[1], player4);
                                 AssignPotentialWallsLeftTextBox(players[3], player2);
@@ -383,15 +383,19 @@ namespace QuoridorClient
             //wallsLeft[player].BackColor = Color.Yellow;
             wallsLeft[player].Text = $"{player.Name} has {player.WallsLeft} walls left";
             wallsLeft[player].ForeColor = Color.FromArgb(player.color);
+            wallsLeft[player].Refresh();
         }
         private void AssignPotentialWallsLeftTextBox(Player player, TextBox box)
         {
             if (player == null)
+            {
+                box.Visible = false;
                 return;
+            }
             box.Visible = true;
             wallsLeft[player] = box;
         }
-        private void UpdateLobby(TextBox tb, Button sitButton, Player player)
+        private void UpdateLobby(TextBox tb, Button sitButton, GameButton startButton, Player player)
         {
             if (player == null)
             {
@@ -399,13 +403,15 @@ namespace QuoridorClient
                 sitButton.Text = "Sit";
                 sitButton.Enabled = true;
                 sitButton.BackColor = Control.DefaultBackColor;
+                startButton.ClearCircle();
                 return;
             }
             tb.Text = player.Name;
+            startButton.DrawCircle(Color.FromArgb(player.color));
             if (player.Id == clientId)
             {
                 sitButton.Text = "Leave";
-                sitButton.BackColor = Color.Gray;
+                sitButton.BackColor = Color.FromArgb(player.color);
             }
             else
             {
@@ -457,7 +463,7 @@ namespace QuoridorClient
                 }
             }
 
-          
+
 
 
         }
@@ -492,7 +498,7 @@ namespace QuoridorClient
                 Application.Exit();
             }
         }
-       
+
 
         private void sitEast_Click(object sender, EventArgs e)
         {
