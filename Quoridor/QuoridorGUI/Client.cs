@@ -330,10 +330,10 @@ namespace QuoridorClient
 
                             this.Invoke((MethodInvoker)delegate
                             {
-                                player1.Visible = false;
-                                player2.Visible = false;
-                                player3.Visible = false;
-                                player4.Visible = false;
+                                //player1.Visible = false;
+                                //player2.Visible = false;
+                                //player3.Visible = false;
+                                //player4.Visible = false;
                                 SwitchPanel(lobby);
                                 chat.AppendText($"Player {TransferMessage.Data} has won!");
                                 chat.AppendText(Environment.NewLine);
