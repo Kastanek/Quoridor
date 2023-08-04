@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Numerics;
 
@@ -10,7 +11,12 @@ namespace Quoridor
     /// </summary>
     public class Game
     {
-
+        public enum MoveType
+        {
+            VALID,
+            INVALID,
+            SHOW
+        }
         public Board board { get; }
         public Player? winner { get; private set; }
         public Player[] players { get; }
@@ -35,7 +41,7 @@ namespace Quoridor
         private bool inProgressTwoPlayers;
         private bool inProgressFourPlayers;
 
-       
+
         public Game(int size)
         {
             board = new Board(9);
@@ -66,12 +72,16 @@ namespace Quoridor
         /// true when the move was valid and performed on the board
         /// false when the move is not performed
         /// </returns>
-        public bool MovePlayer(Player player, int x, int y)
+        public MoveType MovePlayer(Player player, int x, int y)
         {
             if (!IsPlayerOnTurn(player))
             {
                 Console.WriteLine($"It's not players \"{player.Name}\" move");
-                return false;
+                return MoveType.INVALID;
+            }
+            if (player.CurrentPosition.X == x && player.CurrentPosition.Y == y)
+            {
+                return MoveType.SHOW;
             }
             try
             {
@@ -82,7 +92,7 @@ namespace Quoridor
                 if (!IsMoveValid(prev, x, y))
                 {
                     Console.WriteLine("This move is not legal");
-                    return false;
+                    return MoveType.INVALID;
                 }
 
 
@@ -93,12 +103,12 @@ namespace Quoridor
                 checkForWin(player);
                 NextPlayer();
 
-                return true;
+                return MoveType.VALID;
             }
             catch (Exception e)
             {
                 Console.WriteLine($"Unexpected error ocurred:\n{e.Message}");
-                return false;
+                return MoveType.INVALID;
             }
         }
         /// <summary>
@@ -142,6 +152,31 @@ namespace Quoridor
                 winner = player;
                 Console.WriteLine($"Player \"{player.Name}\" won");
             }
+        }
+
+        public List<Point> GetPossibleMoves(Player player)
+        {
+            var moves = new List<Point>();
+            int x = player.CurrentPosition.X;
+            int y = player.CurrentPosition.Y;
+
+            int[] dx = { 0, 2, 0, -2, 2, -2, 2, -2, 4, 0, -4, 0 };
+            int[] dy = { 2, 0, -2, 0, 2, -2, -2, 2, 0, 4, 0, -4 };
+
+            for (int direction = 0; direction < 12; direction++)
+            {
+                int newX = x + dx[direction];
+                int newY = y + dy[direction];
+
+
+
+                if (IsMoveValid(new Point(x, y), newX, newY))
+                {
+                    moves.Add(new Point(newX, newY));
+                }
+            }
+            return moves;
+
         }
 
         /// <summary>

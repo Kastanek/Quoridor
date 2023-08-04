@@ -199,25 +199,39 @@
                                     continue;
                                 }
                                 Console.WriteLine("Wall succesfully placed");
+                                BroadcastGameState(game.board);
+                                game.Print();
                             }
                             else
                             {
-                                if (!game.MovePlayer(player, move.X * 2, move.Y * 2))
+                                var type = game.MovePlayer(player, move.X * 2, move.Y * 2);
+                                switch (type)
                                 {
-                                    continue;
+                                    case Game.MoveType.VALID:
+                                        BroadcastGameState(game.board);
+                                        game.Print();
+
+                                        //If the game is over, broadcast the winner
+                                        if (game.winner != null)
+                                        {
+
+                                            BroadcastMessage(TransferType.WINNER, player.Name);
+                                            game.Reset();
+                                        }
+
+                                        break;
+                                    case Game.MoveType.INVALID:
+                                        break;
+
+                                    case Game.MoveType.SHOW:
+                                        var moves = game.GetPossibleMoves(player);
+                                        BroadcastMoves(player, moves);
+                                        break;
+
                                 }
-                            }
-                            //Broadcasts the game state to all clients to update their UI
-                            BroadcastGameState(game.board);
-                            game.Print();
 
-                            //If the game is over, broadcast the winner
-                            if (game.winner != null)
-                            {
-
-                                BroadcastMessage(TransferType.WINNER, player.Name);
-                                game.Reset();
                             }
+
                         }
                         break;
 
@@ -225,7 +239,7 @@
                     case TransferType.START:
                         if (game.InProgress())
                         {
-                            BroadcastEvent(TransferType.RESTART);
+                            BroadcastEvent(TransferType.RESTORE);
                         }
                         else
                         {
@@ -247,7 +261,7 @@
                         break;
 
                     //Handle restart of the game
-                    case TransferType.RESTART:
+                    case TransferType.RESTORE:
                         game.Restore();
                         BroadcastGameState(game.board);
                         break;
@@ -374,6 +388,24 @@
                 NetworkStream clientStream = client.GetStream();
                 clientStream.Write(bytes, 0, bytes.Length);
             }
+        }
+
+
+        private void BroadcastMoves(Player player, List<Point> moves)
+        {
+            var message = new TransferMessage
+            {
+                Type = TransferType.SHOW_MOVES,
+                Data = JsonConvert.SerializeObject(moves, JsonSerialization.Settings)
+            };
+            var json = JsonConvert.SerializeObject(message);
+            byte[] bytes = Encoding.ASCII.GetBytes(json);
+
+            var client = connectedClients[player.Id];
+
+            NetworkStream clientStream = client.GetStream();
+            clientStream.Write(bytes, 0, bytes.Length);
+
         }
         /// <summary>
         /// Broadcasts an event to all clients

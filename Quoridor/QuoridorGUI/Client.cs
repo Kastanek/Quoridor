@@ -267,7 +267,7 @@ namespace QuoridorClient
                                 if (!gameStart)
                                 {
 
-                                   
+
 
                                     gamePanel.Controls.Clear();
                                     //lobbyGame.Controls.Clear();
@@ -327,7 +327,7 @@ namespace QuoridorClient
 
                             this.Invoke((MethodInvoker)delegate
                             {
-                               
+
                                 SwitchPanel(lobby);
                                 chat.AppendText($"Player {TransferMessage.Data} has won!");
                                 chat.AppendText(Environment.NewLine);
@@ -335,7 +335,7 @@ namespace QuoridorClient
                             });
                             break;
 
-                        case TransferType.RESTART:
+                        case TransferType.RESTORE:
                             if (admin)
                             {
                                 DialogResult dialogResult = MessageBox.Show("There is a stored game state on a server. If you want to recover it, select Yes. If you want to start a new game, select No.",
@@ -343,7 +343,7 @@ namespace QuoridorClient
 
                                 if (dialogResult == DialogResult.Yes)
                                 {
-                                    SendEventToServer(TransferType.RESTART);
+                                    SendEventToServer(TransferType.RESTORE);
                                 }
                                 else if (dialogResult == DialogResult.No)
                                 {
@@ -367,22 +367,45 @@ namespace QuoridorClient
                             }
 
                             break;
+                        case TransferType.SHOW_MOVES:
+                            var moves = JsonConvert.DeserializeObject<List<Point>>(TransferMessage.Data, JsonSerialization.Settings);
+                            foreach (var move in moves)
+                                Console.WriteLine(move);
+                            this.Invoke((MethodInvoker)delegate
+                            {
+                                ShowPossibleMoves(moves, gameSquares);
+                            });
+
+                            break;
 
                     }
                 }
             }
         }
+        private void ShowPossibleMoves(List<Point> points, GameButton[,] squares)
+        {
+
+
+
+            foreach (var point in points)
+            {
+                squares[point.X / 2, point.Y / 2].DrawCircle(Color.PapayaWhip);
+            }
+
+
+
+        }
         private void UpdateWallsLeft(Player player)
         {
-            
+
             wallsLeft[player].Text = $"{player.Name} has {player.WallsLeft} walls left";
             wallsLeft[player].ForeColor = Color.FromArgb(player.color);
 
-            
+
             // This is a hack to trigger an update of the ForeColor property
             // Microsoft Magic
             wallsLeft[player].BackColor = wallsLeft[player].BackColor;
-           
+
         }
         private void AssignPotentialWallsLeftTextBox(Player player, TextBox box)
         {
