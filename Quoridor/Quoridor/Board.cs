@@ -85,9 +85,9 @@ namespace Quoridor
             {
                 for (int j = 0; j < n * 2 - 1; j++)
                 {
-                    if (i % 2 == 0 && j % 2 == 0) board[i, j] = new EmptySquare();
-                    else if (i % 2 == 1 && j % 2 == 1) board[i, j] = new EmptyWall();
-                    else board[i, j] = new EmptyWall();
+                    if (i % 2 == 0 && j % 2 == 0) board[i, j] = EmptySquare.Instance;
+                    else if (i % 2 == 1 && j % 2 == 1) board[i, j] = EmptyWall.Instance;
+                    else board[i, j] = EmptyWall.Instance;
                 }
             }
         }

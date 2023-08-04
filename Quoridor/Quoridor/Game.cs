@@ -35,6 +35,7 @@ namespace Quoridor
         private bool inProgressTwoPlayers;
         private bool inProgressFourPlayers;
 
+       
         public Game(int size)
         {
             board = new Board(9);
@@ -86,7 +87,7 @@ namespace Quoridor
 
 
                 //make the move
-                board[prev.X, prev.Y] = new EmptySquare();
+                board[prev.X, prev.Y] = EmptySquare.Instance;
                 board[x, y] = player;
                 player.CurrentPosition = new Point(x, y);
                 checkForWin(player);
@@ -324,16 +325,16 @@ namespace Quoridor
             if (orientation == WallOrientation.HORIZONTAL)
             {
 
-                board[x, y - 1] = new EmptyWall();
-                board[x, y] = new EmptyWall();
-                board[x, y + 1] = new EmptyWall();
+                board[x, y - 1] = EmptyWall.Instance;
+                board[x, y] = EmptyWall.Instance;
+                board[x, y + 1] = EmptyWall.Instance;
             }
             else
             {
 
-                board[x - 1, y] = new EmptyWall();
-                board[x, y] = new EmptyWall();
-                board[x + 1, y] = new EmptyWall();
+                board[x - 1, y] = EmptyWall.Instance;
+                board[x, y] = EmptyWall.Instance;
+                board[x + 1, y] = EmptyWall.Instance;
             }
 
         }

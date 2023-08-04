@@ -9,8 +9,10 @@ namespace Quoridor
     /// <summary>
     /// EmptyWall is a GameEntity that represents a wall on the board that is not placed
     /// </summary>
-    public class EmptyWall : GameEntity
+    public sealed class EmptyWall : GameEntity
     {
+        public static readonly EmptyWall Instance = new EmptyWall();
+        private EmptyWall() { }
         public override string ToString()
         {
             return "EW";

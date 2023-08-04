@@ -6,8 +6,10 @@ using System.Threading.Tasks;
 
 namespace Quoridor
 {
-    public class EmptySquare : GameEntity
+    public sealed class EmptySquare : GameEntity
     {
+        public static readonly EmptySquare Instance = new EmptySquare();
+        private EmptySquare() { }
         public override string ToString()
         {
             return "ES";

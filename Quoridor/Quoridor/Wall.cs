@@ -10,7 +10,7 @@ namespace Quoridor
     /// <summary>
     /// Wall is a GameEntity that represents a wall on the board that is Placed
     /// </summary>
-    public class Wall : GameEntity
+    public sealed class Wall : GameEntity
     {
         /// <summary>
         /// Wall orientation
