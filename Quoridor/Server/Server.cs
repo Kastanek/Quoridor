@@ -14,6 +14,7 @@
     using Newtonsoft.Json;
     using Common;
     using System.Collections.Concurrent;
+    using System.Numerics;
 
     /// <summary>
     /// Server that hosts the game
@@ -191,47 +192,7 @@
                         lock (moveLocker)
                         {
                             Move move = JsonConvert.DeserializeObject<Move>(json.Data);
-                            if (move.IsWall)
-                            {
-                                if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.Horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL))
-                                {
-                                    Console.WriteLine("Wall cannot be placed");
-                                    continue;
-                                }
-                                Console.WriteLine("Wall succesfully placed");
-                                BroadcastGameState(game.board);
-                                game.Print();
-                            }
-                            else
-                            {
-                                var type = game.MovePlayer(player, move.X * 2, move.Y * 2);
-                                switch (type)
-                                {
-                                    case Game.MoveType.VALID:
-                                        BroadcastGameState(game.board);
-                                        game.Print();
-
-                                        //If the game is over, broadcast the winner
-                                        if (game.winner != null)
-                                        {
-
-                                            BroadcastMessage(TransferType.WINNER, player.Name);
-                                            game.Reset();
-                                        }
-
-                                        break;
-                                    case Game.MoveType.INVALID:
-                                        break;
-
-                                    case Game.MoveType.SHOW:
-                                        var moves = game.GetPossibleMoves(player);
-                                        BroadcastMoves(player, moves);
-                                        break;
-
-                                }
-
-                            }
-
+                            HandleMove(move, player);
                         }
                         break;
 
@@ -312,6 +273,52 @@
 
             HandleClientDisconnection(tcpClient);
         }
+
+        private void HandleMove(Move move,Player player)
+        {
+           
+            if (move.IsWall)
+            {
+                if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.Horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL))
+                {
+                    Console.WriteLine("Wall cannot be placed");
+                    return;
+                }
+                Console.WriteLine("Wall succesfully placed");
+                BroadcastGameState(game.board);
+                game.Print();
+            }
+            else
+            {
+                var type = game.MovePlayer(player, move.X * 2, move.Y * 2);
+                switch (type)
+                {
+                    case Game.MoveType.VALID:
+                        BroadcastGameState(game.board);
+                        game.Print();
+
+                        //If the game is over, broadcast the winner
+                        if (game.winner != null)
+                        {
+
+                            BroadcastMessage(TransferType.WINNER, player.Name);
+                            game.Reset();
+                        }
+
+                        break;
+                    case Game.MoveType.INVALID:
+                        break;
+
+                    case Game.MoveType.SHOW:
+                        var moves = game.GetPossibleMoves(player);
+                        BroadcastMoves(player, moves);
+                        break;
+
+                }
+
+            }
+        }
+
 
         /// <summary>
         /// Hnaldes client disconnection

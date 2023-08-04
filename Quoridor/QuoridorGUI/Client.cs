@@ -106,13 +106,6 @@ namespace QuoridorClient
 
             }
 
-            // createGameBoard(9, lobbyGame);
-            // Console.WriteLine("consz "+color.ToArgb()+color.ToString());
-            //foreach (var button in sittingButtons)
-            //{
-            //    button.Tag = false;
-            //}
-
         }
 
 
@@ -142,15 +135,8 @@ namespace QuoridorClient
         private void ConnectToServer(int port)
         {
 
-
             client = new TcpClient("localhost", port);
-
-
-
             stream = client.GetStream();
-
-
-
 
             SendPlayerInfoToServer(new Player(clientId, name));
 

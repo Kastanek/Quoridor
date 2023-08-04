@@ -130,30 +130,6 @@ namespace Quoridor
 
             }
         }
-        private bool IsPlayerOnTurn(Player player)
-        {
-            return player.Equals(playerOnTurn);
-        }
-        private void NextPlayer()
-        {
-            index++;
-            while (players[index % 4] == null)
-                index++;
-            playerOnTurn = players[index % 4];
-            Console.WriteLine($"It's player \"{playerOnTurn.Name}\" move");
-        }
-        private void checkForWin(Player player)
-        {
-            if ((player.CurrentPosition.X == player.destination.row)
-                || (player.CurrentPosition.Y == player.destination.col))
-            {
-
-                inProgressTwoPlayers = false;
-                winner = player;
-                Console.WriteLine($"Player \"{player.Name}\" won");
-            }
-        }
-
         public List<Point> GetPossibleMoves(Player player)
         {
             var moves = new List<Point>();
@@ -178,6 +154,178 @@ namespace Quoridor
             return moves;
 
         }
+        /// <summary>
+        /// Places the wall on the board by the player
+        /// </summary>
+        /// <param name="player">Player to place the wall by</param>
+        /// <param name="x">X-Coordinate of the center of the wall</param>
+        /// <param name="y">Y-Coordinate of teh center of the wall</param>
+        /// <param name="orientation">Wal orientation - VERTICAL / HORIZONTAL</param>
+        /// <returns>true if the wall can be placed</returns>
+        public bool PlaceWall(Player player, int x, int y, WallOrientation orientation)
+        {
+            if (!IsPlayerOnTurn(player))
+            {
+                Console.WriteLine($"It's not player \"{player.Name}\" move");
+                return false;
+            }
+            if (player.WallsLeft == 0)
+            {
+                Console.WriteLine($"Player \"{player.Name}\" is out of walls");
+                return false;
+            }
+            Wall wall = new Wall();
+            wall.Middle = new Point(x, y);
+            if (orientation == WallOrientation.HORIZONTAL)
+            {
+                wall.Orientation = WallOrientation.HORIZONTAL;
+                board[x, y - 1] = wall;
+                board[x, y] = wall;
+                board[x, y + 1] = wall;
+            }
+            else
+            {
+                wall.Orientation = WallOrientation.VERTICAL;
+                board[x - 1, y] = wall;
+                board[x, y] = wall;
+                board[x + 1, y] = wall;
+            }
+            if (!CanPlaceWall(x, y, orientation))
+            {
+                RemoveWall(x, y, orientation);
+                return false;
+            }
+            player.WallsLeft--;
+            Console.WriteLine($"Player \"{player.Name}\" has {player.WallsLeft} walls left");
+            NextPlayer();
+            return true;
+        }
+        /// <summary>
+        /// Sits the player on North position
+        /// If the position is already occupied by the player, the player is removed from the position
+        /// If the position is occupied by another player, the player is not moved
+        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
+        /// </summary>
+        /// <param name="player">Player to be sat</param>
+        /// <returns>true if the player was succesfully sat on the position</returns>
+        public bool SitNorth(Player player)
+        {
+            return SitPosition(player, 0);
+        }
+        /// <summary>
+        /// Sits the player on South position
+        /// If the position is already occupied by the player, the player is removed from the position
+        /// If the position is occupied by another player, the player is not moved
+        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
+        /// </summary>
+        /// <param name="player">Player to be sat</param>
+        /// <returns>true if the player was succesfully sat on the position</returns>
+        public bool SitSouth(Player player)
+        {
+            return SitPosition(player, 2);
+        }
+        /// <summary>
+        /// Sits the player on East position
+        /// If the position is already occupied by the player, the player is removed from the position
+        /// If the position is occupied by another player, the player is not moved
+        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
+        /// </summary>
+        /// <param name="player">Player to be sat</param>
+        /// <returns>true if the player was succesfully sat on the position</returns>
+        public bool SitEast(Player player)
+        {
+            return SitPosition(player, 1);
+        }
+        /// <summary>
+        /// Sits the player on West position
+        /// If the position is already occupied by the player, the player is removed from the position
+        /// If the position is occupied by another player, the player is not moved
+        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
+        /// </summary>
+        /// <param name="player">Player to be sat</param>
+        /// <returns>true if the player was succesfully sat on the position</returns>
+        public bool SitWest(Player player)
+        {
+            return SitPosition(player, 3);
+        }
+        /// <summary>
+        /// Restores the game state if the players changes during the game
+        /// </summary>
+        public void Restore()
+        {
+            for (int i = 0; i < board.size(); i++)
+            {
+                for (int j = 0; j < board.size(); j++)
+                {
+                    var entity = board[i, j];
+                    if (entity is Player)
+                    {
+                        var player = (Player)entity;
+
+                        if (!players.Contains(player))
+                        {
+                            foreach (var p in players)
+                            {
+                                if (p == null) continue;
+                                if (p.color == player.color)
+                                {
+
+
+                                    board[i, j] = p;
+                                    p.CurrentPosition = new Point(i, j);
+                                    p.destination = player.destination;
+                                    p.WallsLeft = player.WallsLeft;
+                                    if (player == playerOnTurn)
+                                    {
+                                        playerOnTurn = p;
+                                    }
+
+
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        /// <summary>
+        /// Resets the game to start state
+        /// </summary>
+        public void Reset()
+        {
+            board.Reset();
+            winner = null;
+            index = 0;
+        }
+
+
+
+
+        private bool IsPlayerOnTurn(Player player)
+        {
+            return player.Equals(playerOnTurn);
+        }
+        private void NextPlayer()
+        {
+            index++;
+            while (players[index % 4] == null)
+                index++;
+            playerOnTurn = players[index % 4];
+            Console.WriteLine($"It's player \"{playerOnTurn.Name}\" move");
+        }
+        private void checkForWin(Player player)
+        {
+            if ((player.CurrentPosition.X == player.destination.row)
+                || (player.CurrentPosition.Y == player.destination.col))
+            {
+
+                inProgressTwoPlayers = false;
+                winner = player;
+                Console.WriteLine($"Player \"{player.Name}\" won");
+            }
+        }
+
 
         /// <summary>
         /// Chevks whether the move is valid
@@ -309,52 +457,6 @@ namespace Quoridor
             return true;
         }
 
-        /// <summary>
-        /// Places the wall on the board by the player
-        /// </summary>
-        /// <param name="player">Player to place the wall by</param>
-        /// <param name="x">X-Coordinate of the center of the wall</param>
-        /// <param name="y">Y-Coordinate of teh center of the wall</param>
-        /// <param name="orientation">Wal orientation - VERTICAL / HORIZONTAL</param>
-        /// <returns>true if the wall can be placed</returns>
-        public bool PlaceWall(Player player, int x, int y, WallOrientation orientation)
-        {
-            if (!IsPlayerOnTurn(player))
-            {
-                Console.WriteLine($"It's not player \"{player.Name}\" move");
-                return false;
-            }
-            if (player.WallsLeft == 0)
-            {
-                Console.WriteLine($"Player \"{player.Name}\" is out of walls");
-                return false;
-            }
-            Wall wall = new Wall();
-            wall.Middle = new Point(x, y);
-            if (orientation == WallOrientation.HORIZONTAL)
-            {
-                wall.Orientation = WallOrientation.HORIZONTAL;
-                board[x, y - 1] = wall;
-                board[x, y] = wall;
-                board[x, y + 1] = wall;
-            }
-            else
-            {
-                wall.Orientation = WallOrientation.VERTICAL;
-                board[x - 1, y] = wall;
-                board[x, y] = wall;
-                board[x + 1, y] = wall;
-            }
-            if (!CanPlaceWall(x, y, orientation))
-            {
-                RemoveWall(x, y, orientation);
-                return false;
-            }
-            player.WallsLeft--;
-            Console.WriteLine($"Player \"{player.Name}\" has {player.WallsLeft} walls left");
-            NextPlayer();
-            return true;
-        }
         private void RemoveWall(int x, int y, WallOrientation orientation)
         {
             if (orientation == WallOrientation.HORIZONTAL)
@@ -440,54 +542,6 @@ namespace Quoridor
 
 
             return false;
-        }
-        /// <summary>
-        /// Sits the player on North position
-        /// If the position is already occupied by the player, the player is removed from the position
-        /// If the position is occupied by another player, the player is not moved
-        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
-        /// </summary>
-        /// <param name="player">Player to be sat</param>
-        /// <returns>true if the player was succesfully sat on the position</returns>
-        public bool SitNorth(Player player)
-        {
-            return SitPosition(player, 0);
-        }
-        /// <summary>
-        /// Sits the player on South position
-        /// If the position is already occupied by the player, the player is removed from the position
-        /// If the position is occupied by another player, the player is not moved
-        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
-        /// </summary>
-        /// <param name="player">Player to be sat</param>
-        /// <returns>true if the player was succesfully sat on the position</returns>
-        public bool SitSouth(Player player)
-        {
-            return SitPosition(player, 2);
-        }
-        /// <summary>
-        /// Sits the player on East position
-        /// If the position is already occupied by the player, the player is removed from the position
-        /// If the position is occupied by another player, the player is not moved
-        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
-        /// </summary>
-        /// <param name="player">Player to be sat</param>
-        /// <returns>true if the player was succesfully sat on the position</returns>
-        public bool SitEast(Player player)
-        {
-            return SitPosition(player, 1);
-        }
-        /// <summary>
-        /// Sits the player on West position
-        /// If the position is already occupied by the player, the player is removed from the position
-        /// If the position is occupied by another player, the player is not moved
-        /// If player is already sitting on different position, the player is not moved, he needs to leave his current position first
-        /// </summary>
-        /// <param name="player">Player to be sat</param>
-        /// <returns>true if the player was succesfully sat on the position</returns>
-        public bool SitWest(Player player)
-        {
-            return SitPosition(player, 3);
         }
         /// <summary>
         /// Helper method for sitting parametrized by the index of the position
@@ -589,56 +643,6 @@ namespace Quoridor
                     }
                 }
             }
-        }
-        /// <summary>
-        /// Restores the game state if the players changes during the game
-        /// </summary>
-        public void Restore()
-        {
-            for (int i = 0; i < board.size(); i++)
-            {
-                for (int j = 0; j < board.size(); j++)
-                {
-                    var entity = board[i, j];
-                    if (entity is Player)
-                    {
-                        var player = (Player)entity;
-
-                        if (!players.Contains(player))
-                        {
-                            foreach (var p in players)
-                            {
-                                if (p == null) continue;
-                                if (p.color == player.color)
-                                {
-
-
-                                    board[i, j] = p;
-                                    p.CurrentPosition = new Point(i, j);
-                                    p.destination = player.destination;
-                                    p.WallsLeft = player.WallsLeft;
-                                    if (player == playerOnTurn)
-                                    {
-                                        playerOnTurn = p;
-                                    }
-
-
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        /// <summary>
-        /// Resets the game to start state
-        /// </summary>
-        public void Reset()
-        {
-            board.Reset();
-            winner = null;
-            index = 0;
         }
     }
 }
