@@ -51,7 +51,7 @@ namespace QuoridorClient
             if (result == DialogResult.Yes)
             {
                 Shutdown = true;
-                Application.Exit();
+               Application.Exit();
             }
         }
         private void SwitchPanel(Panel panelToShow)
@@ -125,5 +125,11 @@ namespace QuoridorClient
         {
             SwitchPanel(MenuPanel);
         }
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            Shutdown = true;
+            base.OnFormClosing(e);
+        }
+
     }
 }

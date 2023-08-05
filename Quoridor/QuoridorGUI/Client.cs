@@ -21,6 +21,10 @@ namespace QuoridorClient
     public partial class Client : Form
     {
 
+       
+
+
+
         private TcpClient client;
         private NetworkStream stream;
         private Guid clientId;
@@ -91,12 +95,12 @@ namespace QuoridorClient
 
             SwitchPanel(lobby);
             sittingButtons = new Button[] { sitNorth, sitSouth, sitWest, sitEast };
-            gameSquares = new GameButton[9, 9];
-            gameWalls = new Button[8, 8, 2];
+            gameSquares = new PawnButton[9, 9];
+            gameWalls = new WallButton[8, 8, 2];
 
 
-            lobbySquares = new GameButton[9, 9];
-            lobbyWalls = new Button[8, 8, 2];
+            lobbySquares = new PawnButton[9, 9];
+            lobbyWalls = new WallButton[8, 8, 2];
             createGameBoard(9, lobbyGame, lobbySquares, lobbyWalls);
             DisableButtons(lobbyGame);
             if (admin)
@@ -110,7 +114,17 @@ namespace QuoridorClient
 
 
 
-
+        private void ResetLobbyGameState()
+        {
+            foreach (var square in lobbySquares)
+            {
+                square.ClearPawn();
+            }
+            foreach(var wall in lobbyWalls)
+            {
+                wall.RemoveWall();
+            }
+        }
         /// <summary>
         /// Switches the panel to the desired one
         /// </summary>
@@ -293,6 +307,7 @@ namespace QuoridorClient
                             var players = JsonConvert.DeserializeObject<Player[]>(TransferMessage.Data, JsonSerialization.Settings);
                             this.Invoke((MethodInvoker)delegate
                             {
+                                ResetLobbyGameState();
                                 UpdateLobby(playerNorth, sitNorth, lobbySquares[0, 4], players[0]);
                                 UpdateLobby(playerSouth, sitSouth, lobbySquares[8, 4], players[2]);
                                 UpdateLobby(playerWest, sitWest, lobbySquares[4, 0], players[3]);
@@ -368,14 +383,14 @@ namespace QuoridorClient
                 }
             }
         }
-        private void ShowPossibleMoves(List<Point> points, GameButton[,] squares)
+        private void ShowPossibleMoves(List<Point> points, PawnButton[,] squares)
         {
 
 
 
             foreach (var point in points)
             {
-                squares[point.X / 2, point.Y / 2].DrawCircle(Color.PapayaWhip);
+                squares[point.X / 2, point.Y / 2].PlacePawn(Color.PapayaWhip);
             }
 
 
@@ -403,7 +418,7 @@ namespace QuoridorClient
             box.Visible = true;
             wallsLeft[player] = box;
         }
-        private void UpdateLobby(TextBox tb, Button sitButton, GameButton startButton, Player player)
+        private void UpdateLobby(TextBox tb, Button sitButton, PawnButton startButton, Player player)
         {
             if (player == null)
             {
@@ -411,11 +426,11 @@ namespace QuoridorClient
                 sitButton.Text = "Sit";
                 sitButton.Enabled = true;
                 sitButton.BackColor = Control.DefaultBackColor;
-                startButton.ClearCircle();
+                startButton.ClearPawn();
                 return;
             }
             tb.Text = player.Name;
-            startButton.DrawCircle(Color.FromArgb(player.color));
+            startButton.PlacePawn(Color.FromArgb(player.color));
             if (player.Id == clientId)
             {
                 sitButton.Text = "Leave";
@@ -434,7 +449,7 @@ namespace QuoridorClient
         /// <param name="board">board representation gotten from server</param>
         /// <param name="squares">UI representation of the game pawn squares</param>
         /// <param name="walls">UI representation of the Wall squares</param>
-        private void UpdateGameState(GameEntity[,] board, GameButton[,] squares, Button[,,] walls)
+        private void UpdateGameState(GameEntity[,] board, PawnButton[,] squares, WallButton[,,] walls)
         {
             for (int i = 0; i < board.GetLength(0); i++)
             {
@@ -450,14 +465,14 @@ namespace QuoridorClient
                         var info = (ButtonInfo)btn.Tag;
                         info.used = true;
                         btn.Tag = info;
-                        DisableUnavailabvleButtons(btn);
+                        DisableUnavailabvleWalls(btn);
                         btn.BringToFront();
                         btn.Enabled = false;
                     }
                     else if (board[i, j] is Player)
                     {
                         var player = board[i, j] as Player;
-                        squares[i / 2, j / 2].DrawCircle(Color.FromArgb(player.color));
+                        squares[i / 2, j / 2].PlacePawn(Color.FromArgb(player.color));
                         UpdateWallsLeft(player);
 
 
@@ -465,7 +480,7 @@ namespace QuoridorClient
                     }
                     else if (board[i, j] is EmptySquare)
                     {
-                        squares[i / 2, j / 2].ClearCircle();
+                        squares[i / 2, j / 2].ClearPawn();
                     }
 
                 }
@@ -536,6 +551,12 @@ namespace QuoridorClient
         private void chatButton_Click(object sender, EventArgs e)
         {
             SendDataToServer(TransferType.CHAT, $"{name}: {chatText.Text}");
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            Environment.Exit(0);
+           // base.OnFormClosing(e);
         }
 
 

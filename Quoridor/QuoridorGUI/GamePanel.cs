@@ -9,31 +9,34 @@ namespace QuoridorClient
 {
     public partial class Client : Form
     {
-        private Button[,,] gameWalls;
-        private GameButton[,] gameSquares;
 
 
-        private Button[,,] lobbyWalls;
-        private GameButton[,] lobbySquares;
+        private WallButton[,,] gameWalls;
+        private PawnButton[,] gameSquares;
+
+
+        private WallButton[,,] lobbyWalls;
+        private PawnButton[,] lobbySquares;
 
         private void button3_MouseEnter(object sender, EventArgs e)
         {
-            var btn = (Button)sender;
+            var btn = (WallButton)sender;
             var info = (ButtonInfo)btn.Tag;
             if (info.used)
                 return;
-            btn.BackColor = Color.SaddleBrown;
-            btn.BringToFront();
+            btn.PlaceWall();
         }
 
         private void button3_MouseLeave(object sender, EventArgs e)
         {
-            var btn = (Button)sender;
+            var btn = (WallButton)sender;
             var info = (ButtonInfo)btn.Tag;
             if (!info.used)
             {
-                btn.BackColor = Color.Beige;
-                btn.SendToBack();
+                //btn.BackColor = Color.Beige;
+                //btn.SendToBack();
+
+                btn.RemoveWall();
             }
         }
 
@@ -42,11 +45,6 @@ namespace QuoridorClient
             var btn = (Button)sender;
             // btn.BackColor = Color.SaddleBrown;
             var info = (ButtonInfo)btn.Tag;
-            //info.used = true;
-            //btn.Tag = info;
-            //DisableUnavailabvleButtons(btn);
-            //btn.BringToFront();
-            //btn.Enabled = false;
             int x = info.x;
             int y = info.y;
             bool isWall = info.isWall;
@@ -54,9 +52,9 @@ namespace QuoridorClient
 
             SendMoveToServer(new Move(isWall, x, y, orientation));
         }
-        private void createGameBoard(int size, Panel panel, GameButton[,] squares, Button[,,] borders)
+        private void createGameBoard(int size, Panel panel, PawnButton[,] squares, Button[,,] walls)
         {
-            
+
             this.Text = $"{panel.Width},{panel.Height}";
             int width = panel.Width / (size + size / 2);
             int height = panel.Height / (size + size / 2);
@@ -70,7 +68,7 @@ namespace QuoridorClient
                 {
 
 
-                    var button = new GameButton();
+                    var button = new PawnButton();
 
                     button.Click += move_Click;
                     button.Width = width;
@@ -97,9 +95,9 @@ namespace QuoridorClient
 
 
 
-           
-            //create horizontal borders
-          
+
+            //create horizontal walls
+
             int borderWidth = 2 * width + width / 2;
             int borderHeight = height / 2;
             for (int i = 0; i < size - 1; i++)
@@ -107,21 +105,14 @@ namespace QuoridorClient
 
                 for (int j = size - 2; j >= 0; j--)
                 {
-                    var button = new Button();
-                    button.Width = borderWidth;
-                    button.Height = borderHeight;
-                    button.FlatAppearance.BorderSize = 0;
-                    button.FlatStyle = FlatStyle.Flat;
+                    var button = new WallButton(borderWidth, borderHeight);
                     button.Left = j * width + j * width / 2;
                     button.Top = i * height + i * height / 2 + height;
-                    button.BackColor = Color.Beige;
                     button.MouseEnter += button3_MouseEnter;
                     button.MouseLeave += button3_MouseLeave;
                     button.Click += move_Click;
-                    button.TextAlign = ContentAlignment.MiddleLeft;
-                    // button.Text = $"{j}, {i}";
                     panel.Controls.Add(button);
-                    borders[i, j, 0] = button;
+                    walls[i, j, 0] = button;
                     button.Tag = new ButtonInfo
                     {
                         x = i,
@@ -136,31 +127,21 @@ namespace QuoridorClient
 
             }
 
-            //create vertical borders
+            //create vertical walls
 
             for (int i = 0; i < size - 1; i++)
             {
 
                 for (int j = size - 2; j >= 0; j--)
                 {
-                    var button = new Button();
-                    button.Width = borderHeight;
-                    button.Height = borderWidth;
-                    button.FlatAppearance.BorderSize = 0;
-                    button.FlatStyle = FlatStyle.Flat;
-
-
-
+                    var button = new WallButton(borderHeight, borderWidth);
                     button.Left = j * width + j * width / 2 + width;
                     button.Top = i * height + i * height / 2;
-                    button.BackColor = Color.Beige;
                     button.MouseEnter += button3_MouseEnter;
                     button.MouseLeave += button3_MouseLeave;
                     button.Click += move_Click;
-                    button.TextAlign = ContentAlignment.TopCenter;
-                    // button.Text = $"{j}, {i}";
                     panel.Controls.Add(button);
-                    borders[i, j, 1] = button;
+                    walls[i, j, 1] = button;
                     button.Tag = new ButtonInfo
                     {
                         x = i,
@@ -176,7 +157,7 @@ namespace QuoridorClient
 
             }
 
-          
+
         }
 
         private Panel createPanel(int size, Control parent)
@@ -190,16 +171,16 @@ namespace QuoridorClient
             parent.Controls.Add(panel);
             return panel;
         }
-        private void DisableUnavailabvleButtons(Button button)
+        private void DisableUnavailabvleWalls(WallButton button)
         {
             var info = (ButtonInfo)button.Tag;
             if (info.orientation)
             {
 
 
-                //borders[info.x + 1, info.y, 0].BackColor=Color.Black;
-                //borders[info.x - 1, info.y, 0].BackColor=Color.Black;
-                //borders[info.x, info.y, 1].BackColor=Color.Black;
+                //walls[info.x + 1, info.y, 0].BackColor=Color.Black;
+                //walls[info.x - 1, info.y, 0].BackColor=Color.Black;
+                //walls[info.x, info.y, 1].BackColor=Color.Black;
 
 
 
@@ -220,9 +201,9 @@ namespace QuoridorClient
             }
             else
             {
-                //borders[info.x, info.y + 1, 1].BackColor=Color.Black;
-                //borders[info.x, info.y - 1, 1].BackColor=Color.Black;
-                //borders[info.x, info.y, 0].BackColor=Color.Black;
+                //walls[info.x, info.y + 1, 1].BackColor=Color.Black;
+                //walls[info.x, info.y - 1, 1].BackColor=Color.Black;
+                //walls[info.x, info.y, 0].BackColor=Color.Black;
 
 
                 if (info.x + 1 < gameWalls.GetLength(0))
@@ -243,6 +224,7 @@ namespace QuoridorClient
             }
 
         }
+
 
     }
     struct ButtonInfo

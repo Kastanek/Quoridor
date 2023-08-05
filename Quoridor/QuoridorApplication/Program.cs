@@ -16,7 +16,8 @@ namespace QuoridorApplication
             form = new MenuForm();
             Application.EnableVisualStyles();
             Application.Run(form);
-            Console.ReadKey();
+            Console.WriteLine(MenuForm.Shutdown);
+          
         }
         public static void StartServer()
         {
@@ -27,6 +28,10 @@ namespace QuoridorApplication
                     var port = MenuForm.port;
 
                     var ip = "127.0.0.1";
+                    if (MenuForm.Shutdown)
+                    {
+                        return;
+                    }
                     try
                     {
                         Server server = new Server(ip, port);
@@ -38,7 +43,7 @@ namespace QuoridorApplication
                     }
                     catch (Exception ex)
                     {
-                        break;
+                        return;
                     }
                 }
 

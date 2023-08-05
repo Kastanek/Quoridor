@@ -289,6 +289,7 @@
             gamePanel.Name = "gamePanel";
             gamePanel.Size = new Size(750, 750);
             gamePanel.TabIndex = 1;
+            gamePanel.BackColor = Color.Beige;
             // 
             // playerTurn
             // 
