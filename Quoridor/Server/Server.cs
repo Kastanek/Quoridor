@@ -162,13 +162,22 @@
 
             byte[] bytesLength = new byte[4];
             int bytesRead;
+            string serverMessage = "";
+            try
+            {
 
-            bytesRead =ReadFully(clientStream, bytesLength, 0, 4);
-            int messageLength = BitConverter.ToInt32(bytesLength, 0);
-            byte[] messageBytes = new byte[messageLength];
-            ReadFully(clientStream, messageBytes, 0, messageLength);
-            string serverMessage = Encoding.ASCII.GetString(messageBytes);
-            Console.WriteLine(serverMessage);
+
+                bytesRead = ReadFully(clientStream, bytesLength, 0, 4);
+                int messageLength = BitConverter.ToInt32(bytesLength, 0);
+                byte[] messageBytes = new byte[messageLength];
+                ReadFully(clientStream, messageBytes, 0, messageLength);
+                serverMessage = Encoding.ASCII.GetString(messageBytes);
+            }
+            catch (Exception ex)
+            {
+                return;
+            }
+
             var player = JsonConvert.DeserializeObject<Player>(serverMessage, JsonSerialization.Settings);
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
@@ -176,17 +185,24 @@
             players.Add(clientId, player);
 
             BroadcastLobby();
-           
+
             BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
             while (true)
             {
-                bytesRead = ReadFully(clientStream, bytesLength, 0, 4);
-                messageLength = BitConverter.ToInt32(bytesLength, 0);
-                messageBytes = new byte[messageLength];
-                ReadFully(clientStream, messageBytes, 0, messageLength);
-                string receivedMessage = Encoding.ASCII.GetString(messageBytes);
-                var json = JsonConvert.DeserializeObject<TransferMessage>(receivedMessage);
-                Console.WriteLine(json);
+              
+                try
+                {
+                    bytesRead = ReadFully(clientStream, bytesLength, 0, 4);
+                    int messageLength = BitConverter.ToInt32(bytesLength, 0);
+                    byte[] messageBytes = new byte[messageLength];
+                    ReadFully(clientStream, messageBytes, 0, messageLength);
+                    serverMessage = Encoding.ASCII.GetString(messageBytes);
+                }
+                catch (Exception ex)
+                {
+                    break;
+                }
+                var json = JsonConvert.DeserializeObject<TransferMessage>(serverMessage);
 
                 ///Action determined by TransferType is performed
                 switch (json.Type)
@@ -317,7 +333,7 @@
 
                     case Game.MoveType.SHOW:
                         var moves = game.GetHelp(player);
-                        BroadcastMoves(player, moves);
+                        BroadcastHelp(player, moves);
                         break;
 
                 }
@@ -348,7 +364,7 @@
 
 
 
-        private void BroadcastToClients(byte[] messageBytes)
+        private void BroadcastToAllClients(byte[] messageBytes)
         {
             byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
 
@@ -360,6 +376,17 @@
                 clientStream.Write(messageBytes, 0, messageBytes.Length);
             }
         }
+        private void BroadcastToClient(TcpClient client, byte[] messageBytes)
+        {
+            byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
+
+
+            NetworkStream clientStream = client.GetStream();
+            clientStream.Write(lengthBytes, 0, lengthBytes.Length);
+            clientStream.Write(messageBytes, 0, messageBytes.Length);
+
+        }
+
         /// <summary>
         /// Broadcasts the board to all clients to update their UI
         /// </summary>
@@ -374,7 +401,7 @@
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
 
-            BroadcastToClients(bytes);
+            BroadcastToAllClients(bytes);
         }
 
         private void BroadcastMessage(TransferType type, string data)
@@ -387,7 +414,7 @@
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
 
-            BroadcastToClients(bytes);
+            BroadcastToAllClients(bytes);
         }
 
         /// <summary>
@@ -403,11 +430,11 @@
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
 
-            BroadcastToClients(bytes);
+            BroadcastToAllClients(bytes);
         }
 
 
-        private void BroadcastMoves(Player player, List<NullablePoint> moves)
+        private void BroadcastHelp(Player player, List<NullablePoint> moves)
         {
             var message = new TransferMessage
             {
@@ -419,8 +446,7 @@
 
             var client = connectedClients[player.Id];
 
-            NetworkStream clientStream = client.GetStream();
-            clientStream.Write(bytes, 0, bytes.Length);
+            BroadcastToClient(client, bytes);
 
         }
         /// <summary>
@@ -436,7 +462,7 @@
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
 
-            BroadcastToClients(bytes);
+            BroadcastToAllClients(bytes);
         }
 
     }

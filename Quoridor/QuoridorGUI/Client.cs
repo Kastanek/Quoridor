@@ -34,9 +34,9 @@ namespace QuoridorClient
         private Dictionary<Player, TextBox> wallsLeft = new();
         private bool inProgress = false;
         private Panel gp;
-       
 
-       
+
+
         public Client(string name, int port, bool admin = false)
         {
             InitializeComponent();
@@ -265,7 +265,7 @@ namespace QuoridorClient
             while (true)
             {
                 string json = "";
-              
+
                 try
                 {
                     //try for socket exception
@@ -274,7 +274,7 @@ namespace QuoridorClient
                     byte[] messageBytes = new byte[messageLength];
                     ReadFully(stream, messageBytes, 0, messageLength);
                     json = Encoding.ASCII.GetString(messageBytes);
-                    Console.WriteLine( json);
+
                 }
                 catch (Exception ex)
                 {
@@ -570,7 +570,7 @@ namespace QuoridorClient
                 }
             }
 
-
+            isHelpShown = false;
 
 
         }

@@ -48,9 +48,7 @@
             player2 = new TextBox();
             player3 = new TextBox();
             player4 = new TextBox();
-            onTurnTextBox = new TextBox();
             gamePanel = new Panel();
-            playerTurn = new Label();
             lobby.SuspendLayout();
             gamePanelWrapper.SuspendLayout();
             SuspendLayout();
@@ -107,7 +105,7 @@
             lobby.Controls.Add(lobbyGame);
             lobby.Controls.Add(playerWest);
             lobby.Controls.Add(sitWest);
-            lobby.Location = new Point(35, 16);
+            lobby.Location = new Point(48, 9);
             lobby.Name = "lobby";
             lobby.Size = new Size(1566, 969);
             lobby.TabIndex = 5;
@@ -221,11 +219,9 @@
             gamePanelWrapper.Controls.Add(exitButton);
             gamePanelWrapper.Controls.Add(player3);
             gamePanelWrapper.Controls.Add(player4);
-            gamePanelWrapper.Controls.Add(onTurnTextBox);
             gamePanelWrapper.Controls.Add(gamePanel);
-            gamePanelWrapper.Controls.Add(playerTurn);
             gamePanelWrapper.Cursor = Cursors.IBeam;
-            gamePanelWrapper.Location = new Point(35, 33);
+            gamePanelWrapper.Location = new Point(45, 26);
             gamePanelWrapper.Name = "gamePanelWrapper";
             gamePanelWrapper.Size = new Size(1583, 955);
             gamePanelWrapper.TabIndex = 6;
@@ -274,32 +270,13 @@
             player4.TabIndex = 3;
             player4.Visible = false;
             // 
-            // onTurnTextBox
-            // 
-            onTurnTextBox.Font = new Font("Segoe UI", 18F, FontStyle.Regular, GraphicsUnit.Point);
-            onTurnTextBox.Location = new Point(1211, 84);
-            onTurnTextBox.Name = "onTurnTextBox";
-            onTurnTextBox.ReadOnly = true;
-            onTurnTextBox.Size = new Size(240, 47);
-            onTurnTextBox.TabIndex = 2;
-            // 
             // gamePanel
             // 
             gamePanel.BackColor = Color.Beige;
-            gamePanel.Location = new Point(404, 84);
+            gamePanel.Location = new Point(403, 84);
             gamePanel.Name = "gamePanel";
             gamePanel.Size = new Size(750, 750);
             gamePanel.TabIndex = 1;
-            // 
-            // playerTurn
-            // 
-            playerTurn.AutoSize = true;
-            playerTurn.Font = new Font("Segoe UI", 20F, FontStyle.Regular, GraphicsUnit.Point);
-            playerTurn.Location = new Point(1253, 24);
-            playerTurn.Name = "playerTurn";
-            playerTurn.Size = new Size(149, 46);
-            playerTurn.TabIndex = 0;
-            playerTurn.Text = "On Turn:";
             // 
             // Client
             // 
@@ -331,13 +308,11 @@
         private Button sitSouth;
         private Button startGame;
         private Panel gamePanelWrapper;
-        private Label playerTurn;
         private Panel gamePanel;
         private TextBox player1;
         private TextBox player2;
         private TextBox player3;
         private TextBox player4;
-        private TextBox onTurnTextBox;
         private TextBox chat;
         private TextBox chatText;
         private Button chatButton;
