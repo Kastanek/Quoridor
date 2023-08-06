@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using System.Numerics;
 using System.Security.Policy;
 using Common;
+using System.Text.Json.Nodes;
 
 
 namespace QuoridorClient
@@ -33,6 +34,9 @@ namespace QuoridorClient
         private Dictionary<Player, TextBox> wallsLeft = new();
         private bool inProgress = false;
         private Panel gp;
+       
+
+       
         public Client(string name, int port, bool admin = false)
         {
             InitializeComponent();
@@ -164,6 +168,13 @@ namespace QuoridorClient
         /// Sends the move to the server
         /// </summary>
         /// <param name="move"></param>
+        /// 
+        private void SendDataToServer(byte[] dataBytes)
+        {
+            byte[] lengthBytes = BitConverter.GetBytes(dataBytes.Length);
+            stream.Write(lengthBytes, 0, lengthBytes.Length);
+            stream.Write(dataBytes, 0, dataBytes.Length);
+        }
         private void SendMoveToServer(Move move)
         {
             if (client != null)
@@ -178,7 +189,7 @@ namespace QuoridorClient
 
                     string jsonMove = JsonConvert.SerializeObject(message);
                     byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
-                    stream.Write(buffer, 0, buffer.Length);
+                    SendDataToServer(buffer);
                 }
             }
         }
@@ -197,7 +208,7 @@ namespace QuoridorClient
 
                     string jsonMove = JsonConvert.SerializeObject(message);
                     byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
-                    stream.Write(buffer, 0, buffer.Length);
+                    SendDataToServer(buffer);
                 }
             }
         }
@@ -215,7 +226,7 @@ namespace QuoridorClient
 
                     string jsonMove = JsonConvert.SerializeObject(message);
                     byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
-                    stream.Write(buffer, 0, buffer.Length);
+                    SendDataToServer(buffer);
                 }
             }
         }
@@ -227,24 +238,43 @@ namespace QuoridorClient
                 {
                     string playerJson = JsonConvert.SerializeObject(player);
                     byte[] buffer = Encoding.ASCII.GetBytes(playerJson);
-                    stream.Write(buffer, 0, buffer.Length);
+                    SendDataToServer(buffer);
                     Console.WriteLine("Sent player Detail to server: " + player);
                 }
             }
         }
+        private int ReadFully(NetworkStream stream, byte[] buffer, int offset, int size)
+        {
+            int totalRead = 0;
+            while (totalRead < size)
+            {
+                int read = stream.Read(buffer, offset + totalRead, size - totalRead);
+                if (read == 0)
+                {
+                    throw new IOException("Connection closed by remote end.");
+                }
+                totalRead += read;
+            }
+            return totalRead;
+        }
         private void ListenForServerUpdates()
         {
-            byte[] message = new byte[16384];
+            byte[] bytesLength = new byte[4];  //int is 4 bytes
             int bytesRead;
 
             while (true)
             {
                 string json = "";
+              
                 try
                 {
                     //try for socket exception
-                    bytesRead = stream.Read(message, 0, 16384);
-                    json = Encoding.ASCII.GetString(message, 0, bytesRead);
+                    bytesRead = ReadFully(stream, bytesLength, 0, 4);
+                    int messageLength = BitConverter.ToInt32(bytesLength, 0);
+                    byte[] messageBytes = new byte[messageLength];
+                    ReadFully(stream, messageBytes, 0, messageLength);
+                    json = Encoding.ASCII.GetString(messageBytes);
+                    Console.WriteLine( json);
                 }
                 catch (Exception ex)
                 {
@@ -280,7 +310,7 @@ namespace QuoridorClient
 
                                 }
                                 //Thread.Sleep(2000);
-                              
+
                                 UpdateGameState(board, gameSquares, gameWalls);
                                 UpdateGameState(board, lobbySquares, lobbyWalls);
 
@@ -379,6 +409,7 @@ namespace QuoridorClient
 
                     }
                 }
+
             }
         }
         private void ShowHelp(List<NullablePoint> points, PawnButton[,] squares)
@@ -515,8 +546,8 @@ namespace QuoridorClient
 
                         btn.PlaceWall();
                         DisableUnavailabvleWalls(btn);
-                       
-                       
+
+
                     }
                     else if (board[i, j] is Player)
                     {

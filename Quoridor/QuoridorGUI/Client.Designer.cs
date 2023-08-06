@@ -109,7 +109,7 @@
             lobby.Controls.Add(sitWest);
             lobby.Location = new Point(35, 16);
             lobby.Name = "lobby";
-            lobby.Size = new Size(1560, 969);
+            lobby.Size = new Size(1566, 969);
             lobby.TabIndex = 5;
             // 
             // chatText
@@ -285,11 +285,11 @@
             // 
             // gamePanel
             // 
+            gamePanel.BackColor = Color.Beige;
             gamePanel.Location = new Point(404, 84);
             gamePanel.Name = "gamePanel";
             gamePanel.Size = new Size(750, 750);
             gamePanel.TabIndex = 1;
-            gamePanel.BackColor = Color.Beige;
             // 
             // playerTurn
             // 

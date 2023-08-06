@@ -15,6 +15,7 @@
     using Common;
     using System.Collections.Concurrent;
     using System.Numerics;
+    using System.Threading.Tasks.Dataflow;
 
     /// <summary>
     /// Server that hosts the game
@@ -135,7 +136,20 @@
                 }
             }
         }
-
+        private int ReadFully(NetworkStream stream, byte[] buffer, int offset, int size)
+        {
+            int totalRead = 0;
+            while (totalRead < size)
+            {
+                int read = stream.Read(buffer, offset + totalRead, size - totalRead);
+                if (read == 0)
+                {
+                    throw new IOException("Connection closed by remote end.");
+                }
+                totalRead += read;
+            }
+            return totalRead;
+        }
         /// <summary>
         /// Handles clients communivation
         /// </summary>
@@ -146,41 +160,33 @@
             TcpClient tcpClient = (TcpClient)client;
             NetworkStream clientStream = tcpClient.GetStream();
 
-            byte[] message = new byte[BUFFER_SIZE];
+            byte[] bytesLength = new byte[4];
             int bytesRead;
 
-            bytesRead = clientStream.Read(message, 0, BUFFER_SIZE);
-            string serverMessage = Encoding.ASCII.GetString(message, 0, bytesRead);
+            bytesRead =ReadFully(clientStream, bytesLength, 0, 4);
+            int messageLength = BitConverter.ToInt32(bytesLength, 0);
+            byte[] messageBytes = new byte[messageLength];
+            ReadFully(clientStream, messageBytes, 0, messageLength);
+            string serverMessage = Encoding.ASCII.GetString(messageBytes);
+            Console.WriteLine(serverMessage);
             var player = JsonConvert.DeserializeObject<Player>(serverMessage, JsonSerialization.Settings);
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             Console.WriteLine($"Client {player.Id} connected.");
-            //BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
             players.Add(clientId, player);
 
             BroadcastLobby();
+           
+            BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
             while (true)
             {
-                bytesRead = 0;
-
-                try
-                {
-                    bytesRead = clientStream.Read(message, 0, BUFFER_SIZE);
-                }
-                catch (IOException)
-                {
-                    // The client has disconnected
-                    HandleClientDisconnection(tcpClient);
-                    return;
-                }
-
-                if (bytesRead == 0)
-                {
-                    break;
-                }
-
-                string receivedMessage = Encoding.ASCII.GetString(message, 0, bytesRead);
+                bytesRead = ReadFully(clientStream, bytesLength, 0, 4);
+                messageLength = BitConverter.ToInt32(bytesLength, 0);
+                messageBytes = new byte[messageLength];
+                ReadFully(clientStream, messageBytes, 0, messageLength);
+                string receivedMessage = Encoding.ASCII.GetString(messageBytes);
                 var json = JsonConvert.DeserializeObject<TransferMessage>(receivedMessage);
+                Console.WriteLine(json);
 
                 ///Action determined by TransferType is performed
                 switch (json.Type)
@@ -274,9 +280,9 @@
             HandleClientDisconnection(tcpClient);
         }
 
-        private void HandleMove(Move move,Player player)
+        private void HandleMove(Move move, Player player)
         {
-           
+
             if (move.IsWall)
             {
                 if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.Horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL))
@@ -339,6 +345,21 @@
             BroadcastLobby();
         }
 
+
+
+
+        private void BroadcastToClients(byte[] messageBytes)
+        {
+            byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
+
+
+            foreach (var client in connectedClients.Values)
+            {
+                NetworkStream clientStream = client.GetStream();
+                clientStream.Write(lengthBytes, 0, lengthBytes.Length);
+                clientStream.Write(messageBytes, 0, messageBytes.Length);
+            }
+        }
         /// <summary>
         /// Broadcasts the board to all clients to update their UI
         /// </summary>
@@ -353,11 +374,7 @@
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
 
-            foreach (var client in connectedClients.Values)
-            {
-                NetworkStream clientStream = client.GetStream();
-                clientStream.Write(bytes, 0, bytes.Length);
-            }
+            BroadcastToClients(bytes);
         }
 
         private void BroadcastMessage(TransferType type, string data)
@@ -370,11 +387,7 @@
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
 
-            foreach (var client in connectedClients.Values)
-            {
-                NetworkStream clientStream = client.GetStream();
-                clientStream.Write(bytes, 0, bytes.Length);
-            }
+            BroadcastToClients(bytes);
         }
 
         /// <summary>
@@ -390,11 +403,7 @@
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
 
-            foreach (var client in connectedClients.Values)
-            {
-                NetworkStream clientStream = client.GetStream();
-                clientStream.Write(bytes, 0, bytes.Length);
-            }
+            BroadcastToClients(bytes);
         }
 
 
@@ -427,11 +436,7 @@
             var json = JsonConvert.SerializeObject(message);
             byte[] bytes = Encoding.ASCII.GetBytes(json);
 
-            foreach (var client in connectedClients.Values)
-            {
-                NetworkStream clientStream = client.GetStream();
-                clientStream.Write(bytes, 0, bytes.Length);
-            }
+            BroadcastToClients(bytes);
         }
 
     }
