@@ -27,6 +27,7 @@ namespace QuoridorClient
         private string name;
         private bool gameStart;
         private bool admin;
+        private bool isHelpShown;
 
         private Button[] sittingButtons;
         private Dictionary<Player, TextBox> wallsLeft = new();
@@ -279,6 +280,7 @@ namespace QuoridorClient
 
                                 }
                                 //Thread.Sleep(2000);
+                              
                                 UpdateGameState(board, gameSquares, gameWalls);
                                 UpdateGameState(board, lobbySquares, lobbyWalls);
 
@@ -381,34 +383,68 @@ namespace QuoridorClient
         }
         private void ShowHelp(List<NullablePoint> points, PawnButton[,] squares)
         {
-
-
-            if (points.Count > 0)
+            if (!isHelpShown)
             {
-                var destination = points[0];
-                points.RemoveAt(0);
-                if (destination.X == null)
+
+                if (points.Count > 0)
                 {
-                    for (var i = 0; i < squares.GetLength(1); i++)
+                    var destination = points[0];
+                    points.RemoveAt(0);
+                    if (destination.X == null)
                     {
-                        squares[i, (int)(destination.Y / 2)].BackColor = Color.Pink;
+                        for (var i = 0; i < squares.GetLength(1); i++)
+                        {
+                            squares[i, (int)(destination.Y / 2)].Highlight();
+                        }
+
+                    }
+                    if (destination.Y == null)
+                    {
+                        for (var i = 0; i < squares.GetLength(0); i++)
+                        {
+                            squares[(int)(destination.X / 2), i].Highlight();
+                        }
+                    }
+
+
+                    foreach (var point in points)
+                    {
+                        squares[(int)(point.X / 2), (int)(point.Y / 2)].PlacePawn(Color.PapayaWhip);
                     }
 
                 }
-                if (destination.Y == null)
+                isHelpShown = true;
+            }
+            else
+            {
+                if (points.Count > 0)
                 {
-                    for (var i = 0; i < squares.GetLength(0); i++)
+                    var destination = points[0];
+                    points.RemoveAt(0);
+                    if (destination.X == null)
                     {
-                        squares[(int)(destination.X / 2), i].Highlight();
+                        for (var i = 0; i < squares.GetLength(1); i++)
+                        {
+                            squares[i, (int)(destination.Y / 2)].RemoveHighlight();
+                        }
+
                     }
+                    if (destination.Y == null)
+                    {
+                        for (var i = 0; i < squares.GetLength(0); i++)
+                        {
+                            squares[(int)(destination.X / 2), i].RemoveHighlight();
+                        }
+                    }
+
+
+                    foreach (var point in points)
+                    {
+                        squares[(int)(point.X / 2), (int)(point.Y / 2)].ClearPawn();
+                    }
+
                 }
-
-
-                foreach (var point in points)
-                {
-                    squares[(int)(point.X / 2), (int)(point.Y / 2)].PlacePawn(Color.PapayaWhip);
-                }
-
+                isHelpShown = false;
             }
 
         }
@@ -485,7 +521,9 @@ namespace QuoridorClient
                     else if (board[i, j] is Player)
                     {
                         var player = board[i, j] as Player;
-                        squares[i / 2, j / 2].PlacePawn(Color.FromArgb(player.color));
+                        var button = squares[i / 2, j / 2];
+                        button.RemoveHighlight();
+                        button.PlacePawn(Color.FromArgb(player.color));
                         UpdateWallsLeft(player);
 
 
