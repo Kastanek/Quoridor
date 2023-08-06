@@ -35,7 +35,7 @@ namespace Quoridor
         /// <summary>
         /// Player's destination to reach in order to win the game
         /// </summary>
-        public Destination destination { get; set; }
+        public NullablePoint destination { get; set; }
 
         /// <summary>
         /// Player's color for the UI representation

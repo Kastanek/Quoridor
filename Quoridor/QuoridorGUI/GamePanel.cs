@@ -22,7 +22,7 @@ namespace QuoridorClient
         {
             var btn = (WallButton)sender;
             if (!btn.IsPlaced)
-                btn.PlaceWall();
+                btn.Highlight();
         }
 
         private void button3_MouseLeave(object sender, EventArgs e)
@@ -30,7 +30,7 @@ namespace QuoridorClient
 
             var btn = (WallButton)sender;
             if (!btn.IsPlaced)
-                btn.RemoveWall();
+                btn.RemoveHighLight();
 
         }
 

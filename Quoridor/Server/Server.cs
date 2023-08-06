@@ -310,7 +310,7 @@
                         break;
 
                     case Game.MoveType.SHOW:
-                        var moves = game.GetPossibleMoves(player);
+                        var moves = game.GetHelp(player);
                         BroadcastMoves(player, moves);
                         break;
 
@@ -398,7 +398,7 @@
         }
 
 
-        private void BroadcastMoves(Player player, List<Point> moves)
+        private void BroadcastMoves(Player player, List<NullablePoint> moves)
         {
             var message = new TransferMessage
             {

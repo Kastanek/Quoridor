@@ -50,6 +50,14 @@ namespace QuoridorClient
             isPlaced = false;
             this.Invalidate(); // This will cause the button to be redrawn, which will call OnPaint again
         }
+        public void Highlight()
+        {
+            this.BackColor = Color.Pink;
+        }
+        public void RemoveHighlight()
+        {
+            this.BackColor = Color.DarkGray;
+        }
     }
 
 

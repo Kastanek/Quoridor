@@ -22,12 +22,12 @@ namespace Quoridor
         public Player[] players { get; }
         private Player playerOnTurn;
         private List<Color> colors = new List<Color>() { Color.DarkCyan, Color.Aqua, Color.Maroon, Color.DarkOrchid };
-        private Destination[] destinations = new Destination[]
+        private NullablePoint[] destinations = new NullablePoint[]
         {
-                 new Destination(16, null),
-                 new Destination(null, 0),
-                 new Destination(0, null),
-                 new Destination(null,16)
+                 new NullablePoint(16, null),
+                 new NullablePoint(null, 0),
+                 new NullablePoint(0, null),
+                 new NullablePoint(null,16)
         };
         private Point[] starters = new Point[]
        {
@@ -130,9 +130,13 @@ namespace Quoridor
 
             }
         }
-        public List<Point> GetPossibleMoves(Player player)
+        public List<NullablePoint> GetHelp(Player player)
         {
-            var moves = new List<Point>();
+            var moves = new List<NullablePoint>();
+
+            //destination is always the first item
+            moves.Add(player.destination);
+
             int x = player.CurrentPosition.X;
             int y = player.CurrentPosition.Y;
 
@@ -148,7 +152,7 @@ namespace Quoridor
 
                 if (IsMoveValid(new Point(x, y), newX, newY))
                 {
-                    moves.Add(new Point(newX, newY));
+                    moves.Add(new NullablePoint(newX, newY));
                 }
             }
             return moves;
@@ -316,8 +320,8 @@ namespace Quoridor
         }
         private void checkForWin(Player player)
         {
-            if ((player.CurrentPosition.X == player.destination.row)
-                || (player.CurrentPosition.Y == player.destination.col))
+            if ((player.CurrentPosition.X == player.destination.X)
+                || (player.CurrentPosition.Y == player.destination.Y))
             {
 
                 inProgressTwoPlayers = false;
@@ -487,7 +491,7 @@ namespace Quoridor
             return true;
 
         }
-        private bool CanReachEnd(Player player, Destination destination)
+        private bool CanReachEnd(Player player, NullablePoint destination)
         {
             bool[,] visited = new bool[board.size(), board.size()];
 
@@ -503,7 +507,7 @@ namespace Quoridor
         /// <param name="destination">Player destination</param>
         /// <param name="visited">Array of visited search for the DFS</param>
         /// <returns></returns>
-        private bool DFS(int x, int y, Destination destination, bool[,] visited)
+        private bool DFS(int x, int y, NullablePoint destination, bool[,] visited)
         {
 
 
@@ -519,7 +523,7 @@ namespace Quoridor
             visited[x, y] = true;
 
 
-            if ((x == destination.row) || (y == destination.col))
+            if ((x == destination.X) || (y == destination.Y))
                 return true;
 
             int[] dx = { 0, 2, 0, -2, 2, -2, 2, -2, 4, 0, -4, 0 };

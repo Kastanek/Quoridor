@@ -116,7 +116,7 @@ namespace QuoridorClient
             {
                 square.ClearPawn();
             }
-            foreach(var wall in lobbyWalls)
+            foreach (var wall in lobbyWalls)
             {
                 wall.RemoveWall();
             }
@@ -365,12 +365,12 @@ namespace QuoridorClient
 
                             break;
                         case TransferType.SHOW_MOVES:
-                            var moves = JsonConvert.DeserializeObject<List<Point>>(TransferMessage.Data, JsonSerialization.Settings);
+                            var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(TransferMessage.Data, JsonSerialization.Settings);
                             foreach (var move in moves)
                                 Console.WriteLine(move);
                             this.Invoke((MethodInvoker)delegate
                             {
-                                ShowPossibleMoves(moves, gameSquares);
+                                ShowHelp(moves, gameSquares);
                             });
 
                             break;
@@ -379,17 +379,37 @@ namespace QuoridorClient
                 }
             }
         }
-        private void ShowPossibleMoves(List<Point> points, PawnButton[,] squares)
+        private void ShowHelp(List<NullablePoint> points, PawnButton[,] squares)
         {
 
 
-
-            foreach (var point in points)
+            if (points.Count > 0)
             {
-                squares[point.X / 2, point.Y / 2].PlacePawn(Color.PapayaWhip);
+                var destination = points[0];
+                points.RemoveAt(0);
+                if (destination.X == null)
+                {
+                    for (var i = 0; i < squares.GetLength(1); i++)
+                    {
+                        squares[i, (int)(destination.Y / 2)].BackColor = Color.Pink;
+                    }
+
+                }
+                if (destination.Y == null)
+                {
+                    for (var i = 0; i < squares.GetLength(0); i++)
+                    {
+                        squares[(int)(destination.X / 2), i].Highlight();
+                    }
+                }
+
+
+                foreach (var point in points)
+                {
+                    squares[(int)(point.X / 2), (int)(point.Y / 2)].PlacePawn(Color.PapayaWhip);
+                }
+
             }
-
-
 
         }
         private void UpdateWallsLeft(Player player)
@@ -457,11 +477,10 @@ namespace QuoridorClient
                         //TODO MAPPER
                         var btn = walls[(wall.Middle.X - 1) / 2, (wall.Middle.Y - 1) / 2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
 
-                        btn.BackColor = Color.SaddleBrown;
-                        btn.IsPlaced = true;
+                        btn.PlaceWall();
                         DisableUnavailabvleWalls(btn);
-                        btn.BringToFront();
-                        btn.Enabled = false;
+                       
+                       
                     }
                     else if (board[i, j] is Player)
                     {
@@ -474,7 +493,9 @@ namespace QuoridorClient
                     }
                     else if (board[i, j] is EmptySquare)
                     {
-                        squares[i / 2, j / 2].ClearPawn();
+                        var button = squares[i / 2, j / 2];
+                        button.RemoveHighlight();
+                        button.ClearPawn();
                     }
 
                 }
@@ -550,7 +571,7 @@ namespace QuoridorClient
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             Environment.Exit(0);
-           // base.OnFormClosing(e);
+            // base.OnFormClosing(e);
         }
 
 

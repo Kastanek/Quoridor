@@ -12,7 +12,7 @@ namespace QuoridorClient
         public int Y { get; init; }
 
         public bool Horizontal { get; init; }
-        public bool IsPlaced { get; set; }
+        public bool IsPlaced { get; private set; }
 
 
         public WallButton(int width, int height, int x, int y,bool horizontal)
@@ -30,16 +30,30 @@ namespace QuoridorClient
             this.BackColor = Color.Beige;
             this.TextAlign = ContentAlignment.MiddleLeft;
         }
-        public void PlaceWall()
+        public void Highlight()
         {
             this.BackColor = Color.SaddleBrown;
             this.BringToFront();
+        }
+        public void RemoveHighLight()
+        {
+            this.BackColor = Color.Beige;
+
+            this.SendToBack();
+        }
+        public void PlaceWall()
+        {
+            Highlight();
+            this.IsPlaced = true;
+            this.Enabled = false;
         }
         public void RemoveWall()
         {
             this.BackColor = Color.Beige;
 
             this.SendToBack();
+            IsPlaced = false;
+            this.Enabled = true; 
         }
     }
 }
