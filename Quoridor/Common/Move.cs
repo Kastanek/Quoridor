@@ -37,7 +37,7 @@ namespace Quoridor
         /// </summary>
         public int Y { get; init; }
 
-        public Move(bool isWall, int x, int y, bool horizontal)
+        public Move(int x, int y, bool isWall = false, bool horizontal = false)
         {
             IsWall = isWall;
             X = x;

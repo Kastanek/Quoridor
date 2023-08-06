@@ -6,8 +6,21 @@ using System.Threading.Tasks;
 
 namespace QuoridorClient
 {
-    public  class PawnButton : Button
+    public class PawnButton : Button
     {
+        public int X { get; init; }
+        public int y { get; init; }
+
+        public PawnButton(int width,int height,int x, int y)
+        {
+            this.Width = width;
+            this.Height = height;
+            this.X = x;
+            this.y = y;
+            this.BackColor = Color.DarkGray;
+        }
+
+
         private bool isPlaced = false;
         private Color CircleColor;
 
@@ -39,5 +52,5 @@ namespace QuoridorClient
         }
     }
 
-  
+
 }

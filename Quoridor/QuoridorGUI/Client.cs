@@ -21,10 +21,6 @@ namespace QuoridorClient
     public partial class Client : Form
     {
 
-       
-
-
-
         private TcpClient client;
         private NetworkStream stream;
         private Guid clientId;
@@ -38,6 +34,7 @@ namespace QuoridorClient
         private Panel gp;
         public Client(string name, int port, bool admin = false)
         {
+            InitializeComponent();
 
             //WindowState = FormWindowState.Maximized;
             this.name = name;
@@ -47,7 +44,6 @@ namespace QuoridorClient
             // Set the client size to match the working area of the screen
             //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
             //ClientSize = new Size(workingArea.Width, workingArea.Height);
-            InitializeComponent();
             //making sure the panel is perfect squaare, do not really understand what happens in the bacground as setting the same size in the designer results in completely different values
             gamePanel.Height += 30;
             gamePanel.Width = gamePanel.Height;
@@ -462,9 +458,7 @@ namespace QuoridorClient
                         var btn = walls[(wall.Middle.X - 1) / 2, (wall.Middle.Y - 1) / 2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
 
                         btn.BackColor = Color.SaddleBrown;
-                        var info = (ButtonInfo)btn.Tag;
-                        info.used = true;
-                        btn.Tag = info;
+                        btn.IsPlaced = true;
                         DisableUnavailabvleWalls(btn);
                         btn.BringToFront();
                         btn.Enabled = false;
