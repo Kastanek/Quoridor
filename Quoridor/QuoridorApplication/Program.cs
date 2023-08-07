@@ -36,10 +36,10 @@ namespace QuoridorApplication
                     {
                         Server server = new Server(ip, port);
                         Console.WriteLine("acceptiong");
-                        while (server.accepting)
-                        {
-                            Thread.Sleep(5000);
-                        }
+                        //while (server.accepting)
+                        //{
+                        //    Thread.Sleep(5000);
+                        //}
                     }
                     catch (Exception ex)
                     {

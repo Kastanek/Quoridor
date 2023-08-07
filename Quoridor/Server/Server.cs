@@ -6,16 +6,10 @@
     using System.Net.Sockets;
     using System.Net;
     using System.Text;
-    using System.Threading.Tasks;
     using Quoridor;
-    using System.Drawing;
-    using System.Drawing.Printing;
     using System.IO;
     using Newtonsoft.Json;
     using Common;
-    using System.Collections.Concurrent;
-    using System.Numerics;
-    using System.Threading.Tasks.Dataflow;
 
     /// <summary>
     /// Server that hosts the game
@@ -23,7 +17,7 @@
     /// </summary>
     public class Server
     {
-
+        #region Fields
         /// <summary>
         /// Maximum number of connections the server can accept
         /// </summary>
@@ -80,8 +74,11 @@
         /// </summary>
         private readonly object sitWestLocker = new object();
 
-        public bool accepting { get; private set; }
+        //public bool accepting { get; private set; }
 
+        #endregion
+
+        #region Constructor
         /// <summary>
         /// Constructor for the server
         /// Initializes the server and Game state and starts listening for incoming connections
@@ -98,7 +95,7 @@
             {
                 listenThread = new Thread(new ThreadStart(ListenForClients));
                 listenThread.Start();
-                accepting = true;
+                //accepting = true;
                 Console.WriteLine("QuoridorServer started.");
             }
             catch (SocketException)
@@ -106,6 +103,9 @@
                 throw new Exception("Couldn't start server");
             }
         }
+        #endregion
+
+        #region ServerLoops
         /// <summary>
         /// Listens for incoming connections and starts a new thread for each client
         /// </summary>
@@ -130,29 +130,6 @@
                     Thread.Sleep(1000); // sleep for a while to reduce CPU usage
                 }
             }
-        }
-        /// <summary>
-        /// Reads the stream until the buffer is full
-        /// </summary>
-        /// <param name="stream">Stream to read from</param>
-        /// <param name="buffer">Buffer to full</param>
-        /// <param name="offset">Offset to start readin ´f from</param>
-        /// <param name="size">Total size to read</param>
-        /// <returns>total number of read bytes</returns>
-        /// <exception cref="IOException">If stream is unavailable to read from</exception>
-        private int ReadFully(NetworkStream stream, byte[] buffer, int offset, int size)
-        {
-            int totalRead = 0;
-            while (totalRead < size)
-            {
-                int read = stream.Read(buffer, offset + totalRead, size - totalRead);
-                if (read == 0)
-                {
-                    throw new IOException("Connection closed by remote end.");
-                }
-                totalRead += read;
-            }
-            return totalRead;
         }
         /// <summary>
         /// Handles clients communivation
@@ -306,7 +283,155 @@
 
             HandleClientDisconnection(tcpClient);
         }
+        #endregion
 
+        #region Communication Methods
+
+        #region Helper Communication Methods
+        /// <summary>
+        /// Reads the stream until the buffer is full
+        /// </summary>
+        /// <param name="stream">Stream to read from</param>
+        /// <param name="buffer">Buffer to full</param>
+        /// <param name="offset">Offset to start readin ´f from</param>
+        /// <param name="size">Total size to read</param>
+        /// <returns>total number of read bytes</returns>
+        /// <exception cref="IOException">If stream is unavailable to read from</exception>
+        private int ReadFully(NetworkStream stream, byte[] buffer, int offset, int size)
+        {
+            int totalRead = 0;
+            while (totalRead < size)
+            {
+                int read = stream.Read(buffer, offset + totalRead, size - totalRead);
+                if (read == 0)
+                {
+                    throw new IOException("Connection closed by remote end.");
+                }
+                totalRead += read;
+            }
+            return totalRead;
+        }
+
+        /// <summary>
+        /// Creates byte array to send via the network stream
+        /// </summary>
+        /// <typeparam name="T">any object to send</typeparam>
+        /// <param name="type">TransferType of the message</param>
+        /// <param name="data">Data itself</param>
+        /// <returns></returns>
+        private byte[] CreateMessageBytes<T>(TransferType type, T data = default(T))
+        {
+            var message = new TransferMessage
+            {
+                Type = type,
+                Data = data != null ? JsonConvert.SerializeObject(data, JsonSerialization.Settings) : null
+            };
+            var json = JsonConvert.SerializeObject(message);
+            return Encoding.ASCII.GetBytes(json);
+
+        }
+        #endregion
+
+
+
+        /// <summary>
+        /// Broadcasts data to all clients
+        /// Sends the messgae Lenght first and then the data itself
+        /// </summary>
+        /// <param name="messageBytes">data to send</param>
+        private void BroadcastToAllClients(byte[] messageBytes)
+        {
+            byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
+
+
+            foreach (var client in connectedClients.Values)
+            {
+                NetworkStream clientStream = client.GetStream();
+                clientStream.Write(lengthBytes, 0, lengthBytes.Length);
+                clientStream.Write(messageBytes, 0, messageBytes.Length);
+            }
+        }
+        /// <summary>
+        /// Broadcasts data to specified client
+        /// </summary>
+        /// <param name="client">Client to send data to</param>
+        /// <param name="messageBytes">Data tos end</param>
+        private void BroadcastToClient(TcpClient client, byte[] messageBytes)
+        {
+            byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
+            NetworkStream clientStream = client.GetStream();
+            clientStream.Write(lengthBytes, 0, lengthBytes.Length);
+            clientStream.Write(messageBytes, 0, messageBytes.Length);
+        }
+
+        /// <summary>
+        /// Broadcasts the board to all clients to update their UI
+        /// </summary>
+        private void BroadcastGameState()
+        {
+            var bytes = CreateMessageBytes(TransferType.GAMESTATE, game.board.board);
+            BroadcastToAllClients(bytes);
+        }
+        /// <summary>
+        /// Broadcasts current player on turn in the game
+        /// </summary>
+        private void BroadcastPlayerOnTurn()
+        {
+            var bytes = CreateMessageBytes(TransferType.ONMOVE, game.playerOnTurn);
+            BroadcastToAllClients(bytes);
+        }
+
+
+        /// <summary>
+        /// Broadcats the lobby to all clients to update their UI
+        /// </summary>
+        private void BroadcastLobby()
+        {
+            var bytes = CreateMessageBytes(TransferType.LOBBY, game.players);
+            BroadcastToAllClients(bytes);
+        }
+
+        /// <summary>
+        /// Broadcasts moves Help to specified client
+        /// </summary>
+        /// <param name="player">Player that requested help</param>
+        /// <param name="moves">Moves help</param>
+        private void BroadcastHelp(Player player, List<NullablePoint> moves)
+        {
+            var bytes = CreateMessageBytes(TransferType.HELP, moves);
+            var client = connectedClients[player.Id];
+            BroadcastToClient(client, bytes);
+
+        }
+        /// <summary>
+        /// Broadcasts an event to all clients
+        /// </summary>
+        /// <param name="type"></param>
+        private void BroadcastEvent(TransferType type)
+        {
+            var bytes = CreateMessageBytes<object>(type);
+            BroadcastToAllClients(bytes);
+        }
+
+        /// <summary>
+        /// General function that can be used to Broadcast any data to all clients
+        /// </summary>
+        /// <typeparam name="T">any type</typeparam>
+        /// <param name="type">TransferType of the message</param>
+        /// <param name="data">Data itself</param>
+        private void BroadcastMessage<T>(TransferType type,T data)
+        {
+            var bytes = CreateMessageBytes(type, data);
+            BroadcastToAllClients(bytes);
+        }
+        #endregion
+
+        #region Helper Methods
+        /// <summary>
+        /// Hnadles the move made by player
+        /// </summary>
+        /// <param name="move">Move done</param>
+        /// <param name="player">Player that moved</param>
         private void HandleMove(Move move, Player player)
         {
 
@@ -351,8 +476,6 @@
 
             }
         }
-
-
         /// <summary>
         /// Hnaldes client disconnection
         /// </summary>
@@ -371,98 +494,6 @@
             Console.WriteLine($"Client {clientId} disconnected.");
             BroadcastLobby();
         }
-
-
-
-
-        private void BroadcastToAllClients(byte[] messageBytes)
-        {
-            byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
-
-
-            foreach (var client in connectedClients.Values)
-            {
-                NetworkStream clientStream = client.GetStream();
-                clientStream.Write(lengthBytes, 0, lengthBytes.Length);
-                clientStream.Write(messageBytes, 0, messageBytes.Length);
-            }
-        }
-        private void BroadcastToClient(TcpClient client, byte[] messageBytes)
-        {
-            byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
-
-
-            NetworkStream clientStream = client.GetStream();
-            clientStream.Write(lengthBytes, 0, lengthBytes.Length);
-            clientStream.Write(messageBytes, 0, messageBytes.Length);
-
-        }
-
-        /// <summary>
-        /// Broadcasts the board to all clients to update their UI
-        /// </summary>
-        /// <param name="board"></param>
-        private void BroadcastGameState()
-        {
-            var bytes = CreateMessageBytes(TransferType.GAMESTATE, game.board.board);
-
-            BroadcastToAllClients(bytes);
-        }
-        private void BroadcastPlayerOnTurn()
-        {
-            var bytes = CreateMessageBytes(TransferType.ONMOVE, game.playerOnTurn);
-            BroadcastToAllClients(bytes);
-        }
-
-        private byte[] CreateMessageBytes<T>(TransferType type, T data = default(T))
-        {
-            var message = new TransferMessage
-            {
-                Type = type,
-                Data = data != null ? JsonConvert.SerializeObject(data, JsonSerialization.Settings) : null
-            };
-            var json = JsonConvert.SerializeObject(message);
-            return Encoding.ASCII.GetBytes(json);
-
-        }
-
-        /// <summary>
-        /// Broadcats the lobby to all clients to update their UI
-        /// </summary>
-        private void BroadcastLobby()
-        {
-            var bytes = CreateMessageBytes(TransferType.LOBBY, game.players);
-            BroadcastToAllClients(bytes);
-        }
-
-
-        private void BroadcastHelp(Player player, List<NullablePoint> moves)
-        {
-            var bytes = CreateMessageBytes(TransferType.HELP, moves);
-            var client = connectedClients[player.Id];
-            BroadcastToClient(client, bytes);
-
-        }
-        /// <summary>
-        /// Broadcasts an event to all clients
-        /// </summary>
-        /// <param name="type"></param>
-        private void BroadcastEvent(TransferType type)
-        {
-            var bytes = CreateMessageBytes<object>(type);
-            BroadcastToAllClients(bytes);
-        }
-
-        private void BroadcastMessage<T>(TransferType type,T data)
-        {
-            var bytes = CreateMessageBytes(type, data);
-            BroadcastToAllClients(bytes);
-        }
-
+        #endregion
     }
 }
-
-
-
-
-

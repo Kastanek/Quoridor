@@ -11,6 +11,7 @@ namespace Quoridor
     /// </summary>
     public class Game
     {
+        #region Fields
         /// <summary>
         /// Represents the type of move that is determined by the game rules
         /// VALID - move is ´valid and will be done on the board
@@ -76,7 +77,9 @@ namespace Quoridor
         /// </summary>
         private bool inProgressFourPlayers;
 
+        #endregion
 
+        #region Constructor
         public Game(int size)
         {
             board = new Board(9);
@@ -97,6 +100,9 @@ namespace Quoridor
                  new Point(8, 0)
             };
         }
+        #endregion
+
+        #region public API methods
         /// <summary>
         /// Starts the game based on the number of players
         /// </summary>
@@ -347,9 +353,9 @@ namespace Quoridor
             winner = null;
             index = 0;
         }
+        #endregion
 
-
-
+        #region Helper Methods
         /// <summary>
         /// Checks if player is on turn
         /// </summary>
@@ -734,5 +740,6 @@ namespace Quoridor
                 }
             }
         }
+        #endregion
     }
 }

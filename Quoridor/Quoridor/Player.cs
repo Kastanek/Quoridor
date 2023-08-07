@@ -12,6 +12,7 @@ namespace Quoridor
     /// </summary>
     public class Player : GameEntity
     {
+        #region Fields
         /// <summary>
         /// Player Unique Id
         /// </summary>
@@ -41,13 +42,20 @@ namespace Quoridor
         /// Player's color for the UI representation
         /// </summary>
         public int color { get; set; }
+
+        #endregion
+
+        #region Conctructor
         public Player(Guid id, string name, int wallsLeft = 10)
         {
-            Id = id;
-            Name = name;
-            WallsLeft = wallsLeft;
+            this.Id = id;
+            this.Name = name;
+            this.WallsLeft = wallsLeft;
 
         }
+        #endregion
+
+        #region Override Methods
         public override string ToString()
         {
             return $"P{Id.ToString()[0]}";
@@ -69,4 +77,5 @@ namespace Quoridor
             return this.Id.GetHashCode();
         }
     }
+    #endregion
 }

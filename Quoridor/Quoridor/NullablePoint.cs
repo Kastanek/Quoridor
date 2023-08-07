@@ -12,7 +12,14 @@ namespace Quoridor
     /// </summary>
     public struct NullablePoint
     {
+        /// <summary>
+        /// X-Coordinate that is nullable
+        /// </summary>
         public int? X { get; init; }
+
+        /// <summary>
+        /// Y-Coordinate that is nullable
+        /// </summary>
         public int? Y { get; init; }
 
         public NullablePoint(int? row, int? col)

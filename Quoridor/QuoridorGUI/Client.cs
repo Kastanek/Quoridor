@@ -125,8 +125,8 @@ namespace QuoridorClient
 
             lobbySquares = new PawnButton[9, 9];
             lobbyWalls = new WallButton[8, 8, 2];
-            createGameBoard(9, gamePanel, gameSquares, gameWalls);
-            createGameBoard(9, lobbyGame, lobbySquares, lobbyWalls);
+            CreateGameBoard(9, gamePanel, gameSquares, gameWalls);
+            CreateGameBoard(9, lobbyGame, lobbySquares, lobbyWalls);
             DisableButtons(lobbyGame);
             if (admin)
             {
@@ -302,7 +302,7 @@ namespace QuoridorClient
                                 {
 
                                     gamePanel.Controls.Clear();
-                                    createGameBoard(9, gamePanel, gameSquares, gameWalls);
+                                    CreateGameBoard(9, gamePanel, gameSquares, gameWalls);
                                     gamePanelWrapper.Controls.Add(gamePanel);
                                     SwitchPanel(gamePanelWrapper);
                                     gameStart = true;
