@@ -44,6 +44,8 @@
             sitNorth = new Button();
             sitSouth = new Button();
             gamePanelWrapper = new Panel();
+            onTurnText = new TextBox();
+            onTurnLabel = new Label();
             player1 = new TextBox();
             player2 = new TextBox();
             player3 = new TextBox();
@@ -214,6 +216,8 @@
             // 
             // gamePanelWrapper
             // 
+            gamePanelWrapper.Controls.Add(onTurnText);
+            gamePanelWrapper.Controls.Add(onTurnLabel);
             gamePanelWrapper.Controls.Add(player1);
             gamePanelWrapper.Controls.Add(player2);
             gamePanelWrapper.Controls.Add(exitButton);
@@ -225,6 +229,27 @@
             gamePanelWrapper.Name = "gamePanelWrapper";
             gamePanelWrapper.Size = new Size(1583, 955);
             gamePanelWrapper.TabIndex = 6;
+            // 
+            // onTurnText
+            // 
+            onTurnText.BackColor = SystemColors.Control;
+            onTurnText.BorderStyle = BorderStyle.None;
+            onTurnText.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            onTurnText.Location = new Point(1209, 84);
+            onTurnText.Name = "onTurnText";
+            onTurnText.ReadOnly = true;
+            onTurnText.Size = new Size(357, 56);
+            onTurnText.TabIndex = 8;
+            // 
+            // onTurnLabel
+            // 
+            onTurnLabel.AutoSize = true;
+            onTurnLabel.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            onTurnLabel.Location = new Point(1200, 24);
+            onTurnLabel.Name = "onTurnLabel";
+            onTurnLabel.Size = new Size(179, 57);
+            onTurnLabel.TabIndex = 7;
+            onTurnLabel.Text = "On turn:";
             // 
             // player1
             // 
@@ -283,8 +308,8 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1640, 1003);
-            Controls.Add(lobby);
             Controls.Add(gamePanelWrapper);
+            Controls.Add(lobby);
             Name = "Client";
             Text = "QuoridorClient";
             lobby.ResumeLayout(false);
@@ -316,5 +341,7 @@
         private TextBox chat;
         private TextBox chatText;
         private Button chatButton;
+        private TextBox onTurnText;
+        private Label onTurnLabel;
     }
 }

@@ -102,6 +102,7 @@ namespace QuoridorClient
 
             lobbySquares = new PawnButton[9, 9];
             lobbyWalls = new WallButton[8, 8, 2];
+            createGameBoard(9, gamePanel, gameSquares, gameWalls);
             createGameBoard(9, lobbyGame, lobbySquares, lobbyWalls);
             DisableButtons(lobbyGame);
             if (admin)
@@ -294,22 +295,14 @@ namespace QuoridorClient
                                 if (!gameStart)
                                 {
 
-
-
                                     gamePanel.Controls.Clear();
-                                    //lobbyGame.Controls.Clear();
-
                                     createGameBoard(9, gamePanel, gameSquares, gameWalls);
                                     gamePanelWrapper.Controls.Add(gamePanel);
-
-                                    // createGameBoard(9, lobbyGame, lobbySquares, lobbyBorders);
                                     SwitchPanel(gamePanelWrapper);
-
-
                                     gameStart = true;
 
                                 }
-                                //Thread.Sleep(2000);
+
 
                                 UpdateGameState(board, gameSquares, gameWalls);
                                 UpdateGameState(board, lobbySquares, lobbyWalls);
@@ -396,7 +389,7 @@ namespace QuoridorClient
                             }
 
                             break;
-                        case TransferType.SHOW_MOVES:
+                        case TransferType.HELP:
                             var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(TransferMessage.Data, JsonSerialization.Settings);
                             foreach (var move in moves)
                                 Console.WriteLine(move);
@@ -405,6 +398,15 @@ namespace QuoridorClient
                                 ShowHelp(moves, gameSquares);
                             });
 
+                            break;
+                        case TransferType.ONMOVE:
+                            var player = JsonConvert.DeserializeObject<Player>(TransferMessage.Data, JsonSerialization.Settings);
+                            this.Invoke((MethodInvoker)delegate
+                            {
+                                onTurnText.Text = player.Name;
+                                onTurnText.ForeColor = Color.FromArgb(player.color);
+                                onTurnText.BackColor = onTurnText.BackColor;
+                            });
                             break;
 
                     }

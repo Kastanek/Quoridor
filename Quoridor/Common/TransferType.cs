@@ -14,7 +14,7 @@ namespace Common
         GAMESTATE,
         DISCONNECT,
         MOVE,
-        SHOW_MOVES,
+        HELP,
         LOBBY,
         START,
         START_NEW,
@@ -25,6 +25,7 @@ namespace Common
         SITTING_SOUTH,
         SITTING_EAST,
         SITTING_WEST,
-        START_FAILED
+        START_FAILED,
+        ONMOVE
     }
 }

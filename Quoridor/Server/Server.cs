@@ -189,7 +189,7 @@
             BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
             while (true)
             {
-              
+
                 try
                 {
                     bytesRead = ReadFully(clientStream, bytesLength, 0, 4);
@@ -215,6 +215,7 @@
                         {
                             Move move = JsonConvert.DeserializeObject<Move>(json.Data);
                             HandleMove(move, player);
+                            BroadcastOnTurn(game.playerOnTurn);
                         }
                         break;
 
@@ -232,6 +233,7 @@
                                 break;
                             }
                             BroadcastGameState(game.board);
+                            BroadcastOnTurn(game.playerOnTurn);
                         }
                         break;
 
@@ -241,6 +243,7 @@
                         game.Start();
                         game.Print();
                         BroadcastGameState(game.board);
+                        BroadcastOnTurn(game.playerOnTurn);
                         break;
 
                     //Handle restart of the game
@@ -403,6 +406,18 @@
 
             BroadcastToAllClients(bytes);
         }
+        private void BroadcastOnTurn(Player player)
+        {
+            var message = new TransferMessage
+            {
+                Type = TransferType.ONMOVE,
+                Data = JsonConvert.SerializeObject(player, JsonSerialization.Settings)
+            };
+            var json = JsonConvert.SerializeObject(message);
+            byte[] bytes = Encoding.ASCII.GetBytes(json);
+
+            BroadcastToAllClients(bytes);
+        }
 
         private void BroadcastMessage(TransferType type, string data)
         {
@@ -438,7 +453,7 @@
         {
             var message = new TransferMessage
             {
-                Type = TransferType.SHOW_MOVES,
+                Type = TransferType.HELP,
                 Data = JsonConvert.SerializeObject(moves, JsonSerialization.Settings)
             };
             var json = JsonConvert.SerializeObject(message);

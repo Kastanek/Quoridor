@@ -20,7 +20,7 @@ namespace Quoridor
         public Board board { get; }
         public Player? winner { get; private set; }
         public Player[] players { get; }
-        private Player playerOnTurn;
+        public Player playerOnTurn { get; private set; }
         private List<Color> colors = new List<Color>() { Color.DarkCyan, Color.Aqua, Color.Maroon, Color.DarkOrchid };
         private NullablePoint[] destinations = new NullablePoint[]
         {
@@ -565,6 +565,7 @@ namespace Quoridor
             if (players[position] == player)
             {
                 Console.WriteLine($"Player {player.Name} is leaving his position");
+                players[position].color = 0;
                 players[position] = null;
                 return true;
             }
