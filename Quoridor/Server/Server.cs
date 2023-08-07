@@ -30,11 +30,6 @@
         private const int MAX_CLIENTS = 8;
 
         /// <summary>
-        /// Buffer size of server's network stream
-        /// </summary>
-        private const int BUFFER_SIZE = 4096;
-
-        /// <summary>
         /// TCPListener that listens for incoming connections
         /// </summary>
         private readonly TcpListener tcpServer;
@@ -97,8 +92,8 @@
         public Server(string ipAddress = "127.0.0.1", int port = 1234)
         {
             game = new Game(9);
-            Console.WriteLine($"Starting server {ipAddress} on port {port}");
             tcpServer = new TcpListener(IPAddress.Parse(ipAddress), port);
+            Console.WriteLine($"Starting server {ipAddress} on port {port}");
             try
             {
                 listenThread = new Thread(new ThreadStart(ListenForClients));
@@ -136,6 +131,15 @@
                 }
             }
         }
+        /// <summary>
+        /// Reads the stream until the buffer is full
+        /// </summary>
+        /// <param name="stream">Stream to read from</param>
+        /// <param name="buffer">Buffer to full</param>
+        /// <param name="offset">Offset to start readin ´f from</param>
+        /// <param name="size">Total size to read</param>
+        /// <returns>total number of read bytes</returns>
+        /// <exception cref="IOException">If stream is unavailable to read from</exception>
         private int ReadFully(NetworkStream stream, byte[] buffer, int offset, int size)
         {
             int totalRead = 0;

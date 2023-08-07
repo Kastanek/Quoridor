@@ -11,34 +11,69 @@ namespace Quoridor
     /// </summary>
     public class Game
     {
+        /// <summary>
+        /// Represents the type of move that is determined by the game rules
+        /// VALID - move is ´valid and will be done on the board
+        /// INVALID - move is invalid and will not be done on the board
+        /// SHOW - Player clicked on his current position, show his possible moves and destination on the board
+        /// </summary>
         public enum MoveType
         {
             VALID,
             INVALID,
             SHOW
         }
+        /// <summary>
+        /// GameBoard holding the board state
+        /// </summary>
         public Board board { get; }
+
+        /// <summary>
+        /// Game winner
+        /// Is set when any player wins
+        /// </summary>
         public Player? winner { get; private set; }
+
+        /// <summary>
+        /// Players that are currently playing the game
+        /// Indexes from 0-3 are North, East, South and West
+        /// </summary>
         public Player[] players { get; }
+
+        /// <summary>
+        /// Player who is on turn
+        /// </summary>
         public Player playerOnTurn { get; private set; }
+
+        /// <summary>
+        /// Every player has his own color that is displayed on the board
+        /// Therefore game does not require the players to have different names as they are determined by color too
+        /// </summary>
         private List<Color> colors = new List<Color>() { Color.DarkCyan, Color.Aqua, Color.Maroon, Color.DarkOrchid };
-        private NullablePoint[] destinations = new NullablePoint[]
-        {
-                 new NullablePoint(16, null),
-                 new NullablePoint(null, 0),
-                 new NullablePoint(0, null),
-                 new NullablePoint(null,16)
-        };
-        private Point[] starters = new Point[]
-       {
-                 new Point(0,8),
-                 new Point(8,16),
-                 new Point(16, 8),
-                 new Point(8, 0)
-       };
+
+        /// <summary>
+        /// Destination row / column for player on correspodning index
+        /// </summary>
+        private NullablePoint[] destinations;
+
+        /// <summary>
+        /// Starting points for players on corresponmding index
+        /// </summary>
+        private Point[] starters;
+
+        /// <summary>
+        /// Index of a current player on turn
+        /// </summary>
         private int index;
-        private int count;
+
+        /// <summary>
+        /// Whether there is a game in progress for two players
+        /// </summary>
         private bool inProgressTwoPlayers;
+
+        /// <summary>
+        /// Whether there is a game in progress for four players
+        /// </summary>
         private bool inProgressFourPlayers;
 
 
@@ -47,6 +82,20 @@ namespace Quoridor
             board = new Board(9);
             players = new Player[4];
             winner = null;
+            destinations = new NullablePoint[]
+        {
+                 new NullablePoint(16, null),
+                 new NullablePoint(null, 0),
+                 new NullablePoint(0, null),
+                 new NullablePoint(null,16)
+        };
+            starters = new Point[]
+            {
+                 new Point(0,8),
+                 new Point(8,16),
+                 new Point(16, 8),
+                 new Point(8, 0)
+            };
         }
         /// <summary>
         /// Starts the game based on the number of players
@@ -74,15 +123,19 @@ namespace Quoridor
         /// </returns>
         public MoveType MovePlayer(Player player, int x, int y)
         {
+            //check if player is on turn
             if (!IsPlayerOnTurn(player))
             {
                 Console.WriteLine($"It's not players \"{player.Name}\" move");
                 return MoveType.INVALID;
             }
+
+            //check if player wants to show help
             if (player.CurrentPosition.X == x && player.CurrentPosition.Y == y)
             {
                 return MoveType.SHOW;
             }
+
             try
             {
                 //retrieve curernt position of the player
@@ -130,15 +183,24 @@ namespace Quoridor
 
             }
         }
+        /// <summary>
+        /// Determines possible moves for player and his final destination
+        /// 1st item is always final detination, other items are possible moves
+        /// </summary>
+        /// <param name="player">Player to get help moves</param>
+        /// <returns>List of points where the first item is playrš final destination and the otehrs are his next possible positions</returns>
         public List<NullablePoint> GetHelp(Player player)
         {
             var moves = new List<NullablePoint>();
 
             //destination is always the first item
+
             moves.Add(player.destination);
 
             int x = player.CurrentPosition.X;
             int y = player.CurrentPosition.Y;
+
+            //forall possible moves check what are valid and save new possition coordinates
 
             int[] dx = { 0, 2, 0, -2, 2, -2, 2, -2, 4, 0, -4, 0 };
             int[] dy = { 2, 0, -2, 0, 2, -2, -2, 2, 0, 4, 0, -4 };
@@ -147,8 +209,6 @@ namespace Quoridor
             {
                 int newX = x + dx[direction];
                 int newY = y + dy[direction];
-
-
 
                 if (IsMoveValid(new Point(x, y), newX, newY))
                 {
@@ -168,37 +228,26 @@ namespace Quoridor
         /// <returns>true if the wall can be placed</returns>
         public bool PlaceWall(Player player, int x, int y, WallOrientation orientation)
         {
+            //check if player is on turn
             if (!IsPlayerOnTurn(player))
             {
                 Console.WriteLine($"It's not player \"{player.Name}\" move");
                 return false;
             }
+
+            //check if player has walls to be placed
             if (player.WallsLeft == 0)
             {
                 Console.WriteLine($"Player \"{player.Name}\" is out of walls");
                 return false;
             }
-            Wall wall = new Wall();
-            wall.Middle = new Point(x, y);
-            if (orientation == WallOrientation.HORIZONTAL)
-            {
-                wall.Orientation = WallOrientation.HORIZONTAL;
-                board[x, y - 1] = wall;
-                board[x, y] = wall;
-                board[x, y + 1] = wall;
-            }
-            else
-            {
-                wall.Orientation = WallOrientation.VERTICAL;
-                board[x - 1, y] = wall;
-                board[x, y] = wall;
-                board[x + 1, y] = wall;
-            }
-            if (!CanPlaceWall(x, y, orientation))
-            {
-                RemoveWall(x, y, orientation);
-                return false;
-            }
+
+            //Create the wall
+            Wall wall = new Wall(new Point(x, y),orientation);
+         
+            //Chgeck if the wall can be placed on that position
+            if (!CanPlaceWall(wall)) return false;
+            
             player.WallsLeft--;
             Console.WriteLine($"Player \"{player.Name}\" has {player.WallsLeft} walls left");
             NextPlayer();
@@ -273,8 +322,6 @@ namespace Quoridor
                                 if (p == null) continue;
                                 if (p.color == player.color)
                                 {
-
-
                                     board[i, j] = p;
                                     p.CurrentPosition = new Point(i, j);
                                     p.destination = player.destination;
@@ -283,8 +330,6 @@ namespace Quoridor
                                     {
                                         playerOnTurn = p;
                                     }
-
-
                                     break;
                                 }
                             }
@@ -305,11 +350,19 @@ namespace Quoridor
 
 
 
-
+        /// <summary>
+        /// Checks if player is on turn
+        /// </summary>
+        /// <param name="player">Player that is checked for turn</param>
+        /// <returns>true if player is on turn</returns>
         private bool IsPlayerOnTurn(Player player)
         {
             return player.Equals(playerOnTurn);
         }
+
+        /// <summary>
+        /// Sets next Player on turn
+        /// </summary>
         private void NextPlayer()
         {
             index++;
@@ -318,6 +371,11 @@ namespace Quoridor
             playerOnTurn = players[index % 4];
             Console.WriteLine($"It's player \"{playerOnTurn.Name}\" move");
         }
+
+        /// <summary>
+        /// Checks if player is on his winning destination
+        /// </summary>
+        /// <param name="player">Player that is check for win</param>
         private void checkForWin(Player player)
         {
             if ((player.CurrentPosition.X == player.destination.X)
@@ -339,8 +397,9 @@ namespace Quoridor
         /// <param name="y">new Y-Coordinate</param>
         /// <returns>true if the move is valid</returns>
         private bool IsMoveValid(Point prev, int x, int y)
-
         {
+            //checks all possible scenarios for a move
+
             if (x >= board.size() || x < 0) return false;
             if (y >= board.size() || y < 0) return false;
             int deltaX = Math.Abs(prev.X - x);
@@ -398,8 +457,6 @@ namespace Quoridor
                         return checkForWall(new Point(x + xt, y), x, y);
                     }
                     return false;
-
-
 
                 }
                 return (deltaY < 2) && (checkForWall(prev, x, y));
@@ -460,9 +517,15 @@ namespace Quoridor
 
             return true;
         }
-
-        private void RemoveWall(int x, int y, WallOrientation orientation)
+       /// <summary>
+       /// Removes the wall from the board
+       /// </summary>
+       /// <param name="wall">Wall to remove from the board</param>
+        private void RemoveWall(Wall wall)
         {
+            int x = wall.Middle.X;
+            int y = wall.Middle.Y;
+            var orientation = wall.Orientation;
             if (orientation == WallOrientation.HORIZONTAL)
             {
 
@@ -479,19 +542,50 @@ namespace Quoridor
             }
 
         }
-        private bool CanPlaceWall(int x, int y, WallOrientation orientation)
+        private bool CanPlaceWall(Wall wall)
         {
+            //Place the wall first
+            int x = wall.Middle.X;
+            int y = wall.Middle.Y;
+            var orientation = wall.Orientation;
+            if (orientation == WallOrientation.HORIZONTAL)
+            {
 
+                board[x, y - 1] = wall;
+                board[x, y] = wall;
+                board[x, y + 1] = wall;
+            }
+            else
+            {
+
+                board[x - 1, y] = wall;
+                board[x, y] = wall;
+                board[x + 1, y] = wall;
+            }
+
+            //Check if every player can reach his winning destination
             foreach (Player player in players)
             {
                 if (player == null)
                     continue;
-                if (!CanReachEnd(player, player.destination)) return false;
+                if (!CanReachDestination(player, player.destination))
+                {
+                    //If not, remove the wall
+                    RemoveWall(wall);
+                    return false;
+                }
             }
             return true;
 
         }
-        private bool CanReachEnd(Player player, NullablePoint destination)
+        /// <summary>
+        /// Checks if player can reach a destination
+        /// Used for checking for the winning destination
+        /// </summary>
+        /// <param name="player">Player to check for</param>
+        /// <param name="destination">Destination to reach</param>
+        /// <returns>true if the destination can be reached by the palyer</returns>
+        private bool CanReachDestination(Player player, NullablePoint destination)
         {
             bool[,] visited = new bool[board.size(), board.size()];
 
@@ -500,13 +594,13 @@ namespace Quoridor
         }
 
         /// <summary>
-        /// Depth Firest Search used recursively to check if the player can reach his end destination
+        /// Depth Firest Search used recursively to check if the player can reach destination
         /// </summary>
         /// <param name="x">X-Coordinate</param>
         /// <param name="y">Y-Coordinate</param>
-        /// <param name="destination">Player destination</param>
+        /// <param name="destination">Destination to reach</param>
         /// <param name="visited">Array of visited search for the DFS</param>
-        /// <returns></returns>
+        /// <returns>true if player can reach the destination</returns>
         private bool DFS(int x, int y, NullablePoint destination, bool[,] visited)
         {
 
@@ -608,26 +702,17 @@ namespace Quoridor
         /// </summary>
         private void StartTwoPlayers()
         {
-
-
             InitPlayersForGame();
-
-            count = 2;
             inProgressTwoPlayers = true;
-
-
         }
         private void StartFourPlayers()
         {
-
             InitPlayersForGame();
-
-
-            index = 0;
-
-            count = 4;
             inProgressFourPlayers = true;
         }
+        /// <summary>
+        /// Inits the players' propertries at game start
+        /// </summary>
         private void InitPlayersForGame()
         {
             bool onTurnSelected = false;

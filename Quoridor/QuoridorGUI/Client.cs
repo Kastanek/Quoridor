@@ -642,11 +642,8 @@ namespace QuoridorClient
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             Environment.Exit(0);
-            // base.OnFormClosing(e);
+           
         }
-
-
-
 
     }
 }

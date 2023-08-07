@@ -16,12 +16,18 @@ namespace Quoridor
         /// Wall orientation
         /// Horizontal / Vertical
         /// </summary>
-        public WallOrientation Orientation { get; set; }
+        public WallOrientation Orientation { get; init; }
 
         /// <summary>
         /// Middle Point of the wall
         /// </summary>
-        public Point Middle { get; set; }
+        public Point Middle { get; init; }
+
+        public Wall(Point middle,WallOrientation orientation)
+        {
+            this.Middle = middle;
+            this.Orientation = orientation;
+        }
         public override string ToString()
         {
             return "WW";
