@@ -10,53 +10,84 @@ using System.Text.Json;
 
 namespace QuoridorClient
 {
+    /// <summary>
+    /// StartUp menu form
+    /// </summary>
     public partial class MenuForm : Form
     {
 
+        #region Fields
+        /// <summary>
+        /// Port of server
+        /// </summary>
         public static int port { get; private set; }
+
+        /// <summary>
+        /// Address of server
+        /// </summary>
         public static string address { get; private set; }
+
+        /// <summary>
+        /// Whether user wants to start server
+        /// </summary>
         public static bool started { get; set; }
+
+        /// <summary>
+        /// Whether the App shut be killed
+        /// </summary>
         public static bool Shutdown { get; set; }
+        #endregion
+
+        #region Constructor
         public MenuForm()
         {
-            //WindowState = FormWindowState.Maximized;
-            // Set the client size to match the working area of the screen
-            //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
-            // ClientSize = new Size(workingArea.Width, workingArea.Height);
-          
-           
             InitializeComponent();
             SwitchPanel(MenuPanel);
-
         }
+        #endregion
 
-        private void StartButton_Click(object sender, EventArgs e)
-
+        #region Methods
+        /// <summary>
+        /// Switches to start Server panel when button is clicked
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void StartButtonClick(object sender, EventArgs e)
         {
             SwitchPanel(startPanel);
-            //started = true;
-            //new GameForm().Show();
-
         }
 
-        private void JoinButton_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Switches to join server Panel after the button ic clicked
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void JoinButtonClick(object sender, EventArgs e)
         {
             SwitchPanel(join);
-
         }
 
-        private void ExitButton_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Exits the app
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void ExitButtonClick(object sender, EventArgs e)
         {
             var result = MessageBox.Show("Are you sure to exit the game?", "Exit", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
                 Shutdown = true;
-               Application.Exit();
+                Application.Exit();
             }
         }
+
+        /// <summary>
+        /// Switches to desired panel
+        /// </summary>
+        /// <param name="panelToShow">panel to dispaly to user</param>
         private void SwitchPanel(Panel panelToShow)
         {
-
             foreach (Control control in Controls)
             {
                 if (control is Panel panel)
@@ -67,7 +98,12 @@ namespace QuoridorClient
             panelToShow.Visible = true;
         }
 
-        private void startServer_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Starts the server
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void StartServerClick(object sender, EventArgs e)
         {
             port = (int)serverPortNumeric.Value;
 
@@ -87,8 +123,12 @@ namespace QuoridorClient
 
         }
 
-
-        private void joinGame_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Joins the server
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void JoinServerClick(object sender, EventArgs e)
         {
             port = (int)clientPortNumeric.Value;
             if (port < 1024 || port > 65535)
@@ -105,6 +145,12 @@ namespace QuoridorClient
             InitializeGameClient(name, port);
         }
 
+        /// <summary>
+        /// Attempts to client to a server on address and port with the name provided
+        /// </summary>
+        /// <param name="name">Name of the client</param>
+        /// <param name="port">server port</param>
+        /// <param name="admin">server address</param>
         private void InitializeGameClient(string name, int port, bool admin = false)
         {
             Client client;
@@ -121,15 +167,25 @@ namespace QuoridorClient
             this.Hide();
         }
 
-        private void backButton_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Switches back to menu panel
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void BackButtonClick(object sender, EventArgs e)
         {
             SwitchPanel(MenuPanel);
         }
+
+        /// <summary>
+        /// Handles form closing
+        /// </summary>
+        /// <param name="e"></param>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             Shutdown = true;
             base.OnFormClosing(e);
         }
-
+        #endregion
     }
 }

@@ -63,7 +63,7 @@
             exitButton.TabIndex = 1;
             exitButton.Text = "Exit";
             exitButton.UseVisualStyleBackColor = true;
-            exitButton.Click += exitButton_Click_1;
+            exitButton.Click += ExitButtonClick;
             // 
             // lobbyGame
             // 
@@ -81,7 +81,7 @@
             sitWest.TabIndex = 3;
             sitWest.Text = "Sit";
             sitWest.UseVisualStyleBackColor = true;
-            sitWest.Click += sitWest_Click;
+            sitWest.Click += SitWestClick;
             // 
             // playerWest
             // 
@@ -130,7 +130,7 @@
             chatButton.TabIndex = 13;
             chatButton.Text = "Chat!";
             chatButton.UseVisualStyleBackColor = true;
-            chatButton.Click += chatButton_Click;
+            chatButton.Click += ChatButtonClick;
             // 
             // chat
             // 
@@ -152,7 +152,7 @@
             startGame.Text = "Start";
             startGame.UseVisualStyleBackColor = true;
             startGame.Visible = false;
-            startGame.Click += startGame_Click;
+            startGame.Click += StartGameClick;
             // 
             // playerSouth
             // 
@@ -190,7 +190,7 @@
             sitEast.TabIndex = 7;
             sitEast.Text = "Sit";
             sitEast.UseVisualStyleBackColor = true;
-            sitEast.Click += sitEast_Click;
+            sitEast.Click += SitEastClick;
             // 
             // sitNorth
             // 
@@ -201,7 +201,7 @@
             sitNorth.TabIndex = 6;
             sitNorth.Text = "Sit";
             sitNorth.UseVisualStyleBackColor = true;
-            sitNorth.Click += sitNorth_Click;
+            sitNorth.Click += SitNorthClick;
             // 
             // sitSouth
             // 
@@ -212,7 +212,7 @@
             sitSouth.TabIndex = 5;
             sitSouth.Text = "Sit";
             sitSouth.UseVisualStyleBackColor = true;
-            sitSouth.Click += sitSouth_Click;
+            sitSouth.Click += SitSouthClick;
             // 
             // gamePanelWrapper
             // 

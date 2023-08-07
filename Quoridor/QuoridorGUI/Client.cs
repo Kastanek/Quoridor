@@ -21,6 +21,7 @@ namespace QuoridorClient
     /// </summary>
     public partial class Client : Form
     {
+        #region Fields
         /// <summary>
         /// TcpClient used foŕ communication with the server
         /// </summary>
@@ -65,6 +66,9 @@ namespace QuoridorClient
         /// </summary>
         private Dictionary<Player, TextBox> wallsLeft = new();
 
+        #endregion
+
+        #region Constructor
         public Client(string name, int port, bool admin = false)
         {
             InitializeComponent();
@@ -134,39 +138,10 @@ namespace QuoridorClient
             }
 
         }
+        #endregion
 
 
-        /// <summary>
-        /// Resets Lobby game state
-        /// </summary>
-        private void ResetLobbyGameState()
-        {
-            foreach (var square in lobbySquares)
-            {
-                square.ClearPawn();
-            }
-            foreach (var wall in lobbyWalls)
-            {
-                wall.RemoveWall();
-            }
-        }
-        /// <summary>
-        /// Switches the panel to the desired one
-        /// </summary>
-        /// <param name="panelToShow">panel to be switched to and showe</param>
-        private void SwitchPanel(Panel panelToShow)
-        {
-
-            foreach (Control control in Controls)
-            {
-                if (control is Panel panel)
-                    panel.Visible = false;
-            }
-            if (panelToShow.Name == "gamePanelWrapper")
-                gamePanel.Visible = true;
-            panelToShow.Visible = true;
-        }
-
+        #region Communication with Server Methods
         /// <summary>
         /// Connects the client to server
         /// </summary>
@@ -185,6 +160,8 @@ namespace QuoridorClient
             serverListenThread.Start();
 
         }
+
+
 
 
         private byte[] CreateMessageBytes<T>(TransferType type, T data = default(T))
@@ -264,6 +241,46 @@ namespace QuoridorClient
             }
             return totalRead;
         }
+
+        #endregion
+        /// <summary>
+        /// Resets Lobby game state
+        /// </summary>
+        private void ResetLobbyGameState()
+        {
+            foreach (var square in lobbySquares)
+            {
+                square.RemovePawn();
+            }
+            foreach (var wall in lobbyWalls)
+            {
+                wall.RemoveWall();
+            }
+        }
+        /// <summary>
+        /// Switches the panel to the desired one
+        /// </summary>
+        /// <param name="panelToShow">panel to be switched to and showe</param>
+        private void SwitchPanel(Panel panelToShow)
+        {
+
+            foreach (Control control in Controls)
+            {
+                if (control is Panel panel)
+                    panel.Visible = false;
+            }
+            if (panelToShow.Name == "gamePanelWrapper")
+                gamePanel.Visible = true;
+            panelToShow.Visible = true;
+        }
+
+
+
+        #region Client Loop
+        /// <summary>
+        /// Listens from updates from the server
+        /// ClientLoop
+        /// </summary>
         private void ListenForServerUpdates()
         {
             byte[] bytesLength = new byte[4];  //int is 4 bytes
@@ -415,17 +432,22 @@ namespace QuoridorClient
                                 onTurnText.BackColor = onTurnText.BackColor;
                             });
                             break;
-
                     }
                 }
 
             }
         }
+        #endregion
+
+        /// <summary>
+        /// Shows moves help
+        /// </summary>
+        /// <param name="points">Points to show</param>
+        /// <param name="squares">PawnSquares to map the points to</param>
         private void ShowHelp(List<NullablePoint> points, PawnButton[,] squares)
         {
             if (!isHelpShown)
             {
-
                 if (points.Count > 0)
                 {
                     var destination = points[0];
@@ -436,7 +458,6 @@ namespace QuoridorClient
                         {
                             squares[i, (int)(destination.Y / 2)].Highlight();
                         }
-
                     }
                     if (destination.Y == null)
                     {
@@ -445,8 +466,6 @@ namespace QuoridorClient
                             squares[(int)(destination.X / 2), i].Highlight();
                         }
                     }
-
-
                     foreach (var point in points)
                     {
                         squares[(int)(point.X / 2), (int)(point.Y / 2)].PlacePawn(Color.PapayaWhip);
@@ -476,30 +495,34 @@ namespace QuoridorClient
                             squares[(int)(destination.X / 2), i].RemoveHighlight();
                         }
                     }
-
-
                     foreach (var point in points)
                     {
-                        squares[(int)(point.X / 2), (int)(point.Y / 2)].ClearPawn();
+                        squares[(int)(point.X / 2), (int)(point.Y / 2)].RemovePawn();
                     }
-
                 }
                 isHelpShown = false;
             }
-
         }
+
+        /// <summary>
+        /// Updates the walls left text box for a player
+        /// </summary>
+        /// <param name="player">Player whose tehxtBox should be updated</param>
         private void UpdateWallsLeft(Player player)
         {
-
             wallsLeft[player].Text = $"{player.Name} has {player.WallsLeft} walls left";
             wallsLeft[player].ForeColor = Color.FromArgb(player.color);
-
 
             // This is a hack to trigger an update of the ForeColor property
             // Microsoft Magic
             wallsLeft[player].BackColor = wallsLeft[player].BackColor;
-
         }
+
+        /// <summary>
+        /// Assigns the textBox to the player based on lobby position
+        /// </summary>
+        /// <param name="player">Player to assign the text box to</param>
+        /// <param name="box">TextBox to assign</param>
         private void AssignPotentialWallsLeftTextBox(Player player, TextBox box)
         {
             if (player == null)
@@ -510,6 +533,14 @@ namespace QuoridorClient
             box.Visible = true;
             wallsLeft[player] = box;
         }
+
+        /// <summary>
+        /// Updates the lobby
+        /// </summary>
+        /// <param name="tb">TextBox on the position</param>
+        /// <param name="sitButton">Button on the position</param>
+        /// <param name="startButton">Starting pawn button</param>
+        /// <param name="player">Player on the position</param>
         private void UpdateLobby(TextBox tb, Button sitButton, PawnButton startButton, Player player)
         {
             if (player == null)
@@ -518,7 +549,7 @@ namespace QuoridorClient
                 sitButton.Text = "Sit";
                 sitButton.Enabled = true;
                 sitButton.BackColor = Control.DefaultBackColor;
-                startButton.ClearPawn();
+                startButton.RemovePawn();
                 return;
             }
             tb.Text = player.Name;
@@ -555,8 +586,6 @@ namespace QuoridorClient
 
                         btn.PlaceWall();
                         DisableUnavailabvleWalls(btn);
-
-
                     }
                     else if (board[i, j] is Player)
                     {
@@ -565,25 +594,22 @@ namespace QuoridorClient
                         button.RemoveHighlight();
                         button.PlacePawn(Color.FromArgb(player.color));
                         UpdateWallsLeft(player);
-
-
-
                     }
                     else if (board[i, j] is EmptySquare)
                     {
                         var button = squares[i / 2, j / 2];
                         button.RemoveHighlight();
-                        button.ClearPawn();
+                        button.RemovePawn();
                     }
-
                 }
             }
 
             isHelpShown = false;
-
-
         }
-
+        /// <summary>
+        /// Disables All buttonns in provided Control
+        /// </summary>
+        /// <param name="parent">Control to disable all buttons in</param>
         private void DisableButtons(Control parent)
         {
             foreach (Control control in parent.Controls)
@@ -599,7 +625,12 @@ namespace QuoridorClient
             }
         }
 
-        private void exitButton_Click_1(object sender, EventArgs e)
+        /// <summary>
+        /// Exits the App and closes all resources
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void ExitButtonClick(object sender, EventArgs e)
         {
             var result = MessageBox.Show("Are you sure to exit the game?", "Exit", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
@@ -615,41 +646,73 @@ namespace QuoridorClient
             }
         }
 
-
-        private void sitEast_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Send data about attemtping to sit on position
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void SitEastClick(object sender, EventArgs e)
         {
             SendDataToServer(TransferType.SITTING_EAST, clientId);
         }
 
-        private void sitNorth_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Send data about attemtping to sit on position
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void SitNorthClick(object sender, EventArgs e)
         {
             SendDataToServer(TransferType.SITTING_NORTH, clientId);
         }
 
-        private void sitWest_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Send data about attemtping to sit on position
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void SitWestClick(object sender, EventArgs e)
         {
             SendDataToServer(TransferType.SITTING_WEST, clientId);
         }
 
-        private void sitSouth_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Send data about attemtping to sit on position
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void SitSouthClick(object sender, EventArgs e)
         {
             SendDataToServer(TransferType.SITTING_SOUTH, clientId);
         }
 
-        private void startGame_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Sends START event to server
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void StartGameClick(object sender, EventArgs e)
         {
             SendDataToServer<object>(TransferType.START);
         }
 
-        private void chatButton_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Sends CHAT event with message to server
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void ChatButtonClick(object sender, EventArgs e)
         {
             SendDataToServer(TransferType.CHAT, $"{name}: {chatText.Text}");
         }
 
+        /// <summary>
+        /// Handlse form closing
+        /// </summary>
+        /// <param name="e"></param>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             Environment.Exit(0);
-
         }
 
     }

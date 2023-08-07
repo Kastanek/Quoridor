@@ -63,7 +63,7 @@
             StartButton.TabIndex = 0;
             StartButton.Text = "Start Game";
             StartButton.UseVisualStyleBackColor = true;
-            StartButton.Click += StartButton_Click;
+            StartButton.Click += StartButtonClick;
             // 
             // JoinButton
             // 
@@ -75,7 +75,7 @@
             JoinButton.TabIndex = 1;
             JoinButton.Text = "Join Game";
             JoinButton.UseVisualStyleBackColor = true;
-            JoinButton.Click += JoinButton_Click;
+            JoinButton.Click += JoinButtonClick;
             // 
             // MenuPanel
             // 
@@ -155,7 +155,7 @@
             startServer.TabIndex = 3;
             startServer.Text = "Start Server";
             startServer.UseVisualStyleBackColor = true;
-            startServer.Click += startServer_Click;
+            startServer.Click += StartServerClick;
             // 
             // serverPortNumeric
             // 
@@ -231,7 +231,7 @@
             joinGame.TabIndex = 1;
             joinGame.Text = "Join";
             joinGame.UseVisualStyleBackColor = true;
-            joinGame.Click += joinGame_Click;
+            joinGame.Click += JoinServerClick;
             // 
             // ExitButton
             // 
@@ -245,7 +245,7 @@
             ExitButton.TabIndex = 3;
             ExitButton.Text = "Exit";
             ExitButton.UseVisualStyleBackColor = true;
-            ExitButton.Click += ExitButton_Click;
+            ExitButton.Click += ExitButtonClick;
             // 
             // backButton
             // 
@@ -259,7 +259,7 @@
             backButton.TabIndex = 5;
             backButton.Text = "Back";
             backButton.UseVisualStyleBackColor = true;
-            backButton.Click += backButton_Click;
+            backButton.Click += BackButtonClick;
             // 
             // MenuForm
             // 
