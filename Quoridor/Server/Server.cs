@@ -181,8 +181,8 @@
             {
                 return;
             }
-
-            var player = JsonConvert.DeserializeObject<Player>(serverMessage, JsonSerialization.Settings);
+            var message = JsonConvert.DeserializeObject<TransferMessage>(serverMessage);
+            var player = JsonConvert.DeserializeObject<Player>(message.Data, JsonSerialization.Settings);
             var clientId = player.Id;
             connectedClients[clientId] = tcpClient;
             Console.WriteLine($"Client {player.Id} connected.");
@@ -219,7 +219,7 @@
                         {
                             Move move = JsonConvert.DeserializeObject<Move>(json.Data);
                             HandleMove(move, player);
-                            BroadcastOnTurn(game.playerOnTurn);
+                            BroadcastPlayerOnTurn();
                         }
                         break;
 
@@ -233,11 +233,11 @@
                         {
                             if (!game.Start())
                             {
-                                BroadcastMessage(TransferType.START_FAILED, "Not enough players to start the game.");
+                                CreateMessageBytes(TransferType.START_FAILED, "Not enough players to start the game.");
                                 break;
                             }
-                            BroadcastGameState(game.board);
-                            BroadcastOnTurn(game.playerOnTurn);
+                            BroadcastGameState();
+                            BroadcastPlayerOnTurn();
                         }
                         break;
 
@@ -246,21 +246,22 @@
                         game.Reset();
                         game.Start();
                         game.Print();
-                        BroadcastGameState(game.board);
-                        BroadcastOnTurn(game.playerOnTurn);
+                        BroadcastGameState();
+                        BroadcastPlayerOnTurn();
                         break;
 
                     //Handle restart of the game
                     case TransferType.RESTORE:
                         game.Restore();
-                        BroadcastGameState(game.board);
+                        BroadcastGameState();
                         break;
 
                     //Handle client sittings for all positions, critical sections
                     case TransferType.SITTING_SOUTH:
                         lock (sitSouthLocker)
                         {
-                            game.SitSouth(players[Guid.Parse(json.Data)]);
+                            Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                            game.SitSouth(players[id]);
                             BroadcastLobby();
 
                         }
@@ -268,7 +269,8 @@
                     case TransferType.SITTING_NORTH:
                         lock (sitNorthLocker)
                         {
-                            game.SitNorth(players[Guid.Parse(json.Data)]);
+                            Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                            game.SitNorth(players[id]);
                             BroadcastLobby();
 
                         }
@@ -276,7 +278,8 @@
                     case TransferType.SITTING_EAST:
                         lock (sitEastLocker)
                         {
-                            game.SitEast(players[Guid.Parse(json.Data)]);
+                            Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                            game.SitEast(players[id]);
                             BroadcastLobby();
 
                         }
@@ -284,14 +287,15 @@
                     case TransferType.SITTING_WEST:
                         lock (sitWestLocker)
                         {
-                            game.SitWest(players[Guid.Parse(json.Data)]);
+                            Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                            game.SitWest(players[id]);
                             BroadcastLobby();
 
                         }
                         break;
                     //Handle new chat messge
                     case TransferType.CHAT:
-                        BroadcastMessage(TransferType.CHAT, json.Data);
+                      BroadcastMessage(TransferType.CHAT, json.Data);
 
                         break;
 
@@ -314,7 +318,7 @@
                     return;
                 }
                 Console.WriteLine("Wall succesfully placed");
-                BroadcastGameState(game.board);
+                BroadcastGameState();
                 game.Print();
             }
             else
@@ -323,7 +327,7 @@
                 switch (type)
                 {
                     case Game.MoveType.VALID:
-                        BroadcastGameState(game.board);
+                        BroadcastGameState();
                         game.Print();
 
                         //If the game is over, broadcast the winner
@@ -398,42 +402,28 @@
         /// Broadcasts the board to all clients to update their UI
         /// </summary>
         /// <param name="board"></param>
-        private void BroadcastGameState(Board board)
+        private void BroadcastGameState()
         {
-            var message = new TransferMessage
-            {
-                Type = TransferType.GAMESTATE,
-                Data = JsonConvert.SerializeObject(board.board, JsonSerialization.Settings)
-            };
-            var json = JsonConvert.SerializeObject(message);
-            byte[] bytes = Encoding.ASCII.GetBytes(json);
+            var bytes = CreateMessageBytes(TransferType.GAMESTATE, game.board.board);
 
             BroadcastToAllClients(bytes);
         }
-        private void BroadcastOnTurn(Player player)
+        private void BroadcastPlayerOnTurn()
         {
-            var message = new TransferMessage
-            {
-                Type = TransferType.ONMOVE,
-                Data = JsonConvert.SerializeObject(player, JsonSerialization.Settings)
-            };
-            var json = JsonConvert.SerializeObject(message);
-            byte[] bytes = Encoding.ASCII.GetBytes(json);
-
+            var bytes = CreateMessageBytes(TransferType.ONMOVE, game.playerOnTurn);
             BroadcastToAllClients(bytes);
         }
 
-        private void BroadcastMessage(TransferType type, string data)
+        private byte[] CreateMessageBytes<T>(TransferType type, T data = default(T))
         {
             var message = new TransferMessage
             {
                 Type = type,
-                Data = data
+                Data = data != null ? JsonConvert.SerializeObject(data, JsonSerialization.Settings) : null
             };
             var json = JsonConvert.SerializeObject(message);
-            byte[] bytes = Encoding.ASCII.GetBytes(json);
+            return Encoding.ASCII.GetBytes(json);
 
-            BroadcastToAllClients(bytes);
         }
 
         /// <summary>
@@ -441,30 +431,15 @@
         /// </summary>
         private void BroadcastLobby()
         {
-            var message = new TransferMessage
-            {
-                Type = TransferType.LOBBY,
-                Data = JsonConvert.SerializeObject(game.players, JsonSerialization.Settings)
-            };
-            var json = JsonConvert.SerializeObject(message);
-            byte[] bytes = Encoding.ASCII.GetBytes(json);
-
+            var bytes = CreateMessageBytes(TransferType.LOBBY, game.players);
             BroadcastToAllClients(bytes);
         }
 
 
         private void BroadcastHelp(Player player, List<NullablePoint> moves)
         {
-            var message = new TransferMessage
-            {
-                Type = TransferType.HELP,
-                Data = JsonConvert.SerializeObject(moves, JsonSerialization.Settings)
-            };
-            var json = JsonConvert.SerializeObject(message);
-            byte[] bytes = Encoding.ASCII.GetBytes(json);
-
+            var bytes = CreateMessageBytes(TransferType.HELP, moves);
             var client = connectedClients[player.Id];
-
             BroadcastToClient(client, bytes);
 
         }
@@ -474,13 +449,13 @@
         /// <param name="type"></param>
         private void BroadcastEvent(TransferType type)
         {
-            var message = new TransferMessage
-            {
-                Type = type,
-            };
-            var json = JsonConvert.SerializeObject(message);
-            byte[] bytes = Encoding.ASCII.GetBytes(json);
+            var bytes = CreateMessageBytes<object>(type);
+            BroadcastToAllClients(bytes);
+        }
 
+        private void BroadcastMessage<T>(TransferType type,T data)
+        {
+            var bytes = CreateMessageBytes(type, data);
             BroadcastToAllClients(bytes);
         }
 

@@ -21,6 +21,7 @@ namespace Common
         WINNER,
         RESTORE,
         CHAT,
+        PLAYER_INFO,
         SITTING_NORTH,
         SITTING_SOUTH,
         SITTING_EAST,

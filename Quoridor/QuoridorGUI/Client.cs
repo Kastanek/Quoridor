@@ -21,34 +21,57 @@ namespace QuoridorClient
     /// </summary>
     public partial class Client : Form
     {
-
+        /// <summary>
+        /// TcpClient used foŕ communication with the server
+        /// </summary>
         private TcpClient client;
+
+        /// <summary>
+        /// Client data stream to transfer the data through
+        /// </summary>
         private NetworkStream stream;
+
+        /// <summary>
+        /// Client ID
+        /// </summary>
         private Guid clientId;
+
+        /// <summary>
+        /// Client Id
+        /// </summary>
         private string name;
+
+        /// <summary>
+        /// Whether the game has started
+        /// </summary>
         private bool gameStart;
+
+        /// <summary>
+        /// Whether the client is admin
+        /// </summary>
         private bool admin;
+        /// <summary>
+        /// Whether the moves help is currently shown on board
+        /// </summary>
         private bool isHelpShown;
 
+        /// <summary>
+        /// Buttons to sit players on their positions
+        /// </summary>
         private Button[] sittingButtons;
+
+        /// <summary>
+        /// Dictionary of player to textBox that tells player's remaining number of walls for the gamme
+        /// </summary>
         private Dictionary<Player, TextBox> wallsLeft = new();
-        private bool inProgress = false;
-        private Panel gp;
-
-
 
         public Client(string name, int port, bool admin = false)
         {
             InitializeComponent();
-
-            //WindowState = FormWindowState.Maximized;
             this.name = name;
             this.admin = admin;
             clientId = Guid.NewGuid();
 
-            // Set the client size to match the working area of the screen
-            //Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
-            //ClientSize = new Size(workingArea.Width, workingArea.Height);
             //making sure the panel is perfect squaare, do not really understand what happens in the bacground as setting the same size in the designer results in completely different values
             gamePanel.Height += 30;
             gamePanel.Width = gamePanel.Height;
@@ -91,7 +114,7 @@ namespace QuoridorClient
             catch (Exception ex)
             {
                 MessageBox.Show("Fatal error");
-                Application.Exit();
+                Environment.Exit(0);
             }
 
             SwitchPanel(lobby);
@@ -107,15 +130,15 @@ namespace QuoridorClient
             DisableButtons(lobbyGame);
             if (admin)
             {
-
                 startGame.Visible = true;
-
             }
 
         }
 
 
-
+        /// <summary>
+        /// Resets Lobby game state
+        /// </summary>
         private void ResetLobbyGameState()
         {
             foreach (var square in lobbySquares)
@@ -145,105 +168,88 @@ namespace QuoridorClient
         }
 
         /// <summary>
-        /// Connects to the server
+        /// Connects the client to server
         /// </summary>
-        /// <param name="port">the port to connect </param>
-        private void ConnectToServer(int port)
+        /// <param name="address">server address</param>
+        /// <param name="port">server port<server/param>
+        private void ConnectToServer(int port = 1234, string address = "localhost")
         {
 
-            client = new TcpClient("localhost", port);
+            client = new TcpClient(address, port);
             stream = client.GetStream();
-
-            SendPlayerInfoToServer(new Player(clientId, name));
-
+            SendDataToServer(TransferType.PLAYER_INFO, new Player(clientId, name));
             Console.WriteLine("Connected to server.");
 
-
-
+            //Start listening for server updates
             Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
             serverListenThread.Start();
 
         }
 
+
+        private byte[] CreateMessageBytes<T>(TransferType type, T data = default(T))
+        {
+            var message = new TransferMessage
+            {
+                Type = type,
+                Data = data != null ? JsonConvert.SerializeObject(data, JsonSerialization.Settings) : null
+            };
+            var json = JsonConvert.SerializeObject(message);
+            return Encoding.ASCII.GetBytes(json);
+
+        }
+
         /// <summary>
-        /// Sends the move to the server
+        /// Sends data to server
+        /// Sends the length of the data first and then the data itself
         /// </summary>
-        /// <param name="move"></param>
-        /// 
+        /// <param name="dataBytes">bytes to send</param>
         private void SendDataToServer(byte[] dataBytes)
         {
-            byte[] lengthBytes = BitConverter.GetBytes(dataBytes.Length);
-            stream.Write(lengthBytes, 0, lengthBytes.Length);
-            stream.Write(dataBytes, 0, dataBytes.Length);
+            if (client != null)
+            {
+                if (client.Connected)
+                {
+                    byte[] lengthBytes = BitConverter.GetBytes(dataBytes.Length);
+                    stream.Write(lengthBytes, 0, lengthBytes.Length);
+                    stream.Write(dataBytes, 0, dataBytes.Length);
+                }
+            }
         }
+
+
+        /// <summary>
+        /// Sends Move to Server
+        /// </summary>
+        /// <param name="move">Move to send</param>
         private void SendMoveToServer(Move move)
         {
-            if (client != null)
-            {
-                if (client.Connected)
-                {
-                    var message = new TransferMessage
-                    {
-                        Type = TransferType.MOVE,
-                        Data = JsonConvert.SerializeObject(move, JsonSerialization.Settings)
-                    };
 
-                    string jsonMove = JsonConvert.SerializeObject(message);
-                    byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
-                    SendDataToServer(buffer);
-                }
-            }
+            var bytes = CreateMessageBytes(TransferType.MOVE, move);
+            SendDataToServer(bytes);
+
+
         }
-
-        private void SendDataToServer(TransferType type, string data)
+        /// <summary>
+        /// Sends any data to server
+        /// </summary>
+        /// <param name="type">type of a transfer</param>
+        /// <param name="data">data to send</param>
+        private void SendDataToServer<T>(TransferType type, T data = default(T))
         {
-            if (client != null)
-            {
-                if (client.Connected)
-                {
-                    var message = new TransferMessage
-                    {
-                        Type = type,
-                        Data = data
-                    };
-
-                    string jsonMove = JsonConvert.SerializeObject(message);
-                    byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
-                    SendDataToServer(buffer);
-                }
-            }
+            var bytes = CreateMessageBytes(type, data);
+            SendDataToServer(bytes);
         }
-        private void SendEventToServer(TransferType type)
-        {
-            if (client != null)
-            {
-                if (client.Connected)
-                {
-                    var message = new TransferMessage
-                    {
-                        Type = type,
 
-                    };
-
-                    string jsonMove = JsonConvert.SerializeObject(message);
-                    byte[] buffer = Encoding.ASCII.GetBytes(jsonMove);
-                    SendDataToServer(buffer);
-                }
-            }
-        }
-        private void SendPlayerInfoToServer(Player player)
-        {
-            if (client != null)
-            {
-                if (client.Connected)
-                {
-                    string playerJson = JsonConvert.SerializeObject(player);
-                    byte[] buffer = Encoding.ASCII.GetBytes(playerJson);
-                    SendDataToServer(buffer);
-                    Console.WriteLine("Sent player Detail to server: " + player);
-                }
-            }
-        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="stream"></param>
+        /// <param name="buffer"></param>
+        /// <param name="offset"></param>
+        /// <param name="size"></param>
+        /// <returns></returns>
+        /// <exception cref="IOException"></exception>
         private int ReadFully(NetworkStream stream, byte[] buffer, int offset, int size)
         {
             int totalRead = 0;
@@ -365,18 +371,19 @@ namespace QuoridorClient
 
                                 if (dialogResult == DialogResult.Yes)
                                 {
-                                    SendEventToServer(TransferType.RESTORE);
+                                    SendDataToServer<object>(TransferType.RESTORE);
                                 }
                                 else if (dialogResult == DialogResult.No)
                                 {
-                                    SendEventToServer(TransferType.START_NEW);
+                                    SendDataToServer<object>(TransferType.START_NEW);
                                 }
                             }
                             break;
                         case TransferType.CHAT:
                             this.Invoke((MethodInvoker)delegate
                             {
-                                chat.AppendText(TransferMessage.Data);
+                                var chatMessage = JsonConvert.DeserializeObject<string>(TransferMessage.Data, JsonSerialization.Settings);
+                                chat.AppendText(chatMessage);
                                 chat.AppendText(Environment.NewLine);
                                 chatText.Text = string.Empty;
 
@@ -611,27 +618,27 @@ namespace QuoridorClient
 
         private void sitEast_Click(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_EAST, clientId.ToString());
+            SendDataToServer(TransferType.SITTING_EAST, clientId);
         }
 
         private void sitNorth_Click(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_NORTH, clientId.ToString());
+            SendDataToServer(TransferType.SITTING_NORTH, clientId);
         }
 
         private void sitWest_Click(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_WEST, clientId.ToString());
+            SendDataToServer(TransferType.SITTING_WEST, clientId);
         }
 
         private void sitSouth_Click(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_SOUTH, clientId.ToString());
+            SendDataToServer(TransferType.SITTING_SOUTH, clientId);
         }
 
         private void startGame_Click(object sender, EventArgs e)
         {
-            SendEventToServer(TransferType.START);
+            SendDataToServer<object>(TransferType.START);
         }
 
         private void chatButton_Click(object sender, EventArgs e)
@@ -642,7 +649,7 @@ namespace QuoridorClient
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             Environment.Exit(0);
-           
+
         }
 
     }
