@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Quoridor
+namespace Common
 {
     /// <summary>
     /// Represents the board of the game.

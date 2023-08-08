@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Numerics;
 
-namespace Quoridor
+namespace Common
 {
     /// <summary>
     /// Game class represents the game itself.

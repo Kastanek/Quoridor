@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Quoridor
+namespace Common
 {
     /// <summary>
     /// Wall is a GameEntity that represents a wall on the board that is Placed

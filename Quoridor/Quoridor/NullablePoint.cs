@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Quoridor
+namespace Common
 {
     /// <summary>
     /// Point whose X and Y values can be null

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Quoridor
+namespace Common
 {
     /// <summary>
     /// Game Entity representing Empty square, meaning no player occupies the square

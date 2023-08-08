@@ -6,7 +6,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Quoridor
+namespace Common
 {
     /// <summary>
     /// Represents a move on the board.

@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using System.Drawing;
 using System.Diagnostics;
 using System.IO;
-using Quoridor;
+using Common;
 using System.Text.Json;
 
 namespace QuoridorClient
@@ -20,17 +20,17 @@ namespace QuoridorClient
         /// <summary>
         /// Port of server
         /// </summary>
-        public static int port { get; private set; }
+        public static int Port { get; private set; }
 
         /// <summary>
         /// Address of server
         /// </summary>
-        public static string? address { get; private set; }
+        public static string? Address { get; private set; }
 
         /// <summary>
         /// Whether user wants to start server
         /// </summary>
-        public static bool started { get; set; }
+        public static bool Started { get; set; }
 
         /// <summary>
         /// Whether the App shut be killed
@@ -105,10 +105,13 @@ namespace QuoridorClient
         /// <param name="e"></param>
         private void StartServerClick(object sender, EventArgs e)
         {
-            port = (int)serverPortNumeric.Value;
+            Port = (int)serverPortNumeric.Value;
+
+            //constant for now
+            Address = "127.0.0.1"; ;
 
             var name = adminName.Text;
-            if (port < 1024 || port > 65535)
+            if (Port < 1024 || Port > 65535)
             {
                 MessageBox.Show("Port must be between 1024 and 65535");
                 return;
@@ -118,8 +121,8 @@ namespace QuoridorClient
                 MessageBox.Show("Name must have at least 1 character");
                 return;
             }
-            started = true;
-            InitializeGameClient(name, port, true);
+            Started = true;
+            InitializeGameClient(name, Port, true);
 
         }
 
@@ -130,8 +133,8 @@ namespace QuoridorClient
         /// <param name="e"></param>
         private void JoinServerClick(object sender, EventArgs e)
         {
-            port = (int)clientPortNumeric.Value;
-            if (port < 1024 || port > 65535)
+            Port = (int)clientPortNumeric.Value;
+            if (Port < 1024 || Port > 65535)
             {
                 MessageBox.Show("Port must be between 1024 and 65535");
                 return;
@@ -142,15 +145,15 @@ namespace QuoridorClient
                 MessageBox.Show("Name must have at least 1 character");
                 return;
             }
-            InitializeGameClient(name, port);
+            InitializeGameClient(name, Port);
         }
 
         /// <summary>
-        /// Attempts to client to a server on address and port with the name provided
+        /// Attempts to client to a server on Address and Port with the name provided
         /// </summary>
         /// <param name="name">Name of the client</param>
-        /// <param name="port">server port</param>
-        /// <param name="admin">server address</param>
+        /// <param name="port">server Port</param>
+        /// <param name="admin">server Address</param>
         private void InitializeGameClient(string name, int port, bool admin = false)
         {
             Client client;

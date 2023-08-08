@@ -6,7 +6,7 @@
     using System.Net.Sockets;
     using System.Net;
     using System.Text;
-    using Quoridor;
+    using Common;
     using System.IO;
     using Newtonsoft.Json;
     using Common;
@@ -447,10 +447,16 @@
         /// <param name="player">Player that moved</param>
         private void HandleMove(Move move, Player player)
         {
+            //Mapping from UI to game indeces
+            int x, y;
+            WallOrientation orientation;
+            MoveMapper.MapFromUIToGame(move, out x, out y, out orientation);
+
+            //process the move
 
             if (move.IsWall)
             {
-                if (!game.PlaceWall(player, move.X * 2 + 1, move.Y * 2 + 1, move.Horizontal ? WallOrientation.HORIZONTAL : WallOrientation.VERTICAL))
+                if (!game.PlaceWall(player, x, y, orientation))
                 {
                     Console.WriteLine("Wall cannot be placed");
                     return;
@@ -461,7 +467,7 @@
             }
             else
             {
-                var type = game.MovePlayer(player, move.X * 2, move.Y * 2);
+                var type = game.MovePlayer(player, x, y);
                 switch (type)
                 {
                     case Game.MoveType.VALID:
@@ -471,7 +477,6 @@
                         //If the game is over, broadcast the winner
                         if (game.winner != null)
                         {
-
                             BroadcastMessage(TransferType.WINNER, player.Name);
                             game.Reset();
                         }

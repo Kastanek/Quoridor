@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using System.Drawing;
 using System.Diagnostics;
 using System.IO;
-using Quoridor;
+using Common;
 using Newtonsoft.Json;
 using System.Numerics;
 using System.Security.Policy;
@@ -43,7 +43,7 @@ namespace QuoridorClient
         private string name;
 
         /// <summary>
-        /// Whether the game has started
+        /// Whether the game has Started
         /// </summary>
         private bool gameStart;
 
@@ -91,14 +91,14 @@ namespace QuoridorClient
             }
             catch (ArgumentOutOfRangeException e)
             {
-                throw new ClientConnectionException("Could not connect to server: selected port is out of range");
+                throw new ClientConnectionException("Could not connect to server: selected Port is out of range");
             }
             catch (SocketException e)
             {
-                throw new ClientConnectionException("Could not connect to server: there is no server available on selected port");
+                throw new ClientConnectionException("Could not connect to server: there is no server available on selected Port");
             }
             catch (IOException ex)
-            {            
+            {
                 throw new ClientConnectionException("Unexpected Client error: ");
 
             }
@@ -131,8 +131,8 @@ namespace QuoridorClient
         /// <summary>
         /// Connects the client to server
         /// </summary>
-        /// <param name="address">server address</param>
-        /// <param name="port">server port<server/param>
+        /// <param name="address">server Address</param>
+        /// <param name="port">server Port<server/param>
         private void ConnectToServer(int port = 1234, string address = "localhost")
         {
 
@@ -278,7 +278,7 @@ namespace QuoridorClient
 
                 try
                 {
-                    //try for socket exception
+
                     bytesRead = ReadFully(stream, bytesLength, 0, 4);
                     int messageLength = BitConverter.ToInt32(bytesLength, 0);
                     byte[] messageBytes = new byte[messageLength];
@@ -567,8 +567,12 @@ namespace QuoridorClient
                     if (board[i, j] is Wall)
                     {
                         var wall = board[i, j] as Wall;
-                        //TODO MAPPER
-                        var btn = walls[(wall.Middle.X - 1) / 2, (wall.Middle.Y - 1) / 2, wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1];
+
+                        //Map from Game to UI
+                        int x, y, orientation;
+                        MoveMapper.MapWallFromGameToUI(wall, out x, out y, out orientation);
+
+                        var btn = walls[x, y, orientation];
 
                         btn.PlaceWall();
                         DisableUnavailabvleWalls(btn);
@@ -576,14 +580,21 @@ namespace QuoridorClient
                     else if (board[i, j] is Player)
                     {
                         var player = board[i, j] as Player;
-                        var button = squares[i / 2, j / 2];
+
+                        //Map from Game to UI
+                        MoveMapper.MapSquareFromGameToUI(i, j, out int x, out int y);
+
+                        var button = squares[x, y];
                         button.RemoveHighlight();
                         button.PlacePawn(Color.FromArgb(player.color));
                         UpdateWallsLeft(player);
                     }
                     else if (board[i, j] is EmptySquare)
                     {
-                        var button = squares[i / 2, j / 2];
+                        //Map from Game to UI
+                        MoveMapper.MapSquareFromGameToUI(i, j, out int x, out int y);
+
+                        var button = squares[x, y];
                         button.RemoveHighlight();
                         button.RemovePawn();
                     }

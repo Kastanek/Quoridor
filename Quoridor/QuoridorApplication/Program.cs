@@ -1,4 +1,4 @@
-﻿using Quoridor;
+﻿using Common;
 using QuoridorClient;
 using System.Windows.Forms;
 using QuoridorServer;
@@ -31,10 +31,11 @@ namespace QuoridorApplication
         {
             while (!MenuForm.Shutdown)
             {
-                while (MenuForm.started)
+                while (MenuForm.Started)
                 {
-                    var port = MenuForm.port;
-                    var ip= MenuForm.address;
+                    var port = MenuForm.Port;
+                    var ip= MenuForm.Address;
+                   
                     if (MenuForm.Shutdown)
                     {
                         return;
