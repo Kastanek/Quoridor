@@ -137,7 +137,7 @@ namespace QuoridorClient
 
         }
 
-        private byte[] CreateMessageBytes<T>(TransferType type, T data = default(T))
+        private byte[] CreateMessageBytes<T>(TransferType type, T data = default)
         {
             var message = new TransferMessage
             {

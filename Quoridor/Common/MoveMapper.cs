@@ -10,8 +10,8 @@ namespace Common
     {
         public static void MapWallFromGameToUI(Wall wall, out int x, out int y, out int orientation)
         {
-            x = wall.Middle.X / 2 - 1;
-            y = wall.Middle.Y / 2 - 1;
+            x = (wall.Middle.X - 1) / 2;
+            y = (wall.Middle.Y - 1) / 2;
             orientation = wall.Orientation == WallOrientation.HORIZONTAL ? 0 : 1;
         }
         public static void MapSquareFromGameToUI(int a, int b, out int x, out int y)
