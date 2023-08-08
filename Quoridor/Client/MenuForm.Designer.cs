@@ -87,7 +87,7 @@
             MenuPanel.Controls.Add(quoridorLabel);
             MenuPanel.Controls.Add(StartButton);
             MenuPanel.Controls.Add(JoinButton);
-            MenuPanel.Location = new Point(74, 30);
+            MenuPanel.Location = new Point(100, 30);
             MenuPanel.Margin = new Padding(3, 4, 3, 4);
             MenuPanel.Name = "MenuPanel";
             MenuPanel.Size = new Size(1280, 720);
@@ -114,7 +114,7 @@
             startPanel.Controls.Add(adminName);
             startPanel.Controls.Add(startServer);
             startPanel.Controls.Add(serverPortNumeric);
-            startPanel.Location = new Point(74, 26);
+            startPanel.Location = new Point(100, 26);
             startPanel.Margin = new Padding(3, 4, 3, 4);
             startPanel.Name = "startPanel";
             startPanel.Size = new Size(1280, 720);
@@ -204,7 +204,7 @@
             join.Controls.Add(nameLabel);
             join.Controls.Add(nameText);
             join.Controls.Add(joinGame);
-            join.Location = new Point(74, 26);
+            join.Location = new Point(100, 26);
             join.Name = "join";
             join.Size = new Size(1280, 720);
             join.TabIndex = 4;
@@ -313,7 +313,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1420, 875);
+            ClientSize = new Size(1472, 875);
             Controls.Add(backButton);
             Controls.Add(startPanel);
             Controls.Add(MenuPanel);

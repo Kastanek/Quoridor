@@ -1,6 +1,7 @@
 ﻿namespace QuoridorServer
 {
     using System;
+    using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Linq;
     using System.Net.Sockets;
@@ -9,7 +10,6 @@
     using Common;
     using System.IO;
     using Newtonsoft.Json;
-    using Common;
 
     /// <summary>
     /// Server that hosts the game
@@ -31,7 +31,7 @@
         /// <summary>
         /// Dictionary of connected clients to the server
         /// </summary>
-        private Dictionary<Guid, TcpClient> connectedClients = new Dictionary<Guid, TcpClient>();
+        private ConcurrentDictionary<Guid, TcpClient> connectedClients = new ConcurrentDictionary<Guid, TcpClient>();
 
         /// <summary>
         /// Game object that holds the game state
@@ -41,7 +41,7 @@
         /// <summary>
         /// Players
         /// </summary>
-        private Dictionary<Guid, Player> players = new Dictionary<Guid, Player>();
+        private ConcurrentDictionary<Guid, Player> players = new ConcurrentDictionary<Guid, Player>();
 
         /// <summary>
         /// Thread for listening for incoming connections
@@ -157,7 +157,7 @@
                 var clientId = player.Id;
                 connectedClients[clientId] = tcpClient;
                 Console.WriteLine($"Client {player.Id} connected.");
-                players.Add(clientId, player);
+                players[clientId]= player;
 
                 //Broadacst current lobby state to the new client
                 BroadcastLobby();
@@ -333,7 +333,7 @@
         /// <param name="type">TransferType of the message</param>
         /// <param name="data">Data itself</param>
         /// <returns></returns>
-        private byte[] CreateMessageBytes<T>(TransferType type, T data = default)
+        private byte[] CreateMessageBytes<T>(TransferType type, T? data = default)
         {
             var message = new TransferMessage
             {
@@ -505,10 +505,10 @@
 
             // Remove the client from the list of connected clients
             Guid clientId = connectedClients.First(kvp => kvp.Value == client).Key;
-            connectedClients.Remove(clientId);
+            connectedClients.TryRemove(clientId, out TcpClient removed);
             game.RemovePlayer(players[clientId]);
             BroadcastMessage(TransferType.DISCONNECT, players[clientId].Name);
-            players.Remove(clientId);
+            players.Remove(clientId,out Player player);
 
             Console.WriteLine($"Client {clientId} disconnected.");
             BroadcastLobby();

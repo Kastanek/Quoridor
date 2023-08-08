@@ -25,7 +25,7 @@ namespace QuoridorClient
         /// <summary>
         /// Address of server
         /// </summary>
-        public static string? Address { get; private set; }
+        public static string Address { get; private set; }
 
         /// <summary>
         /// Whether user wants to start server
@@ -170,7 +170,7 @@ namespace QuoridorClient
             Client client;
             try
             {
-                client = new Client(name, address, port, admin);
+                client = new Client(name, address, port,this, admin);
             }
             catch (ClientConnectionException ex)
             {

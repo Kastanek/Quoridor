@@ -177,7 +177,7 @@ namespace QuoridorClient
 
                 if (button.X - 1 >= 0)
                 {
-                    gameWalls[button.Y - 1, button.Y, 1].Hide();
+                    gameWalls[button.X - 1, button.Y, 1].Hide();
                 }
 
                 if (button.Y < gameWalls.GetLength(1))

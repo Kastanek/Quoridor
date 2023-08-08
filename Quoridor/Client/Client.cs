@@ -1,5 +1,6 @@
 ﻿using System.Net.Sockets;
 using System.Text;
+using System.Text.Json.Serialization;
 using Common;
 using Newtonsoft.Json;
 
@@ -57,46 +58,22 @@ namespace QuoridorClient
         /// </summary>
         private Dictionary<Player, TextBox> wallsLeft = new();
 
+        private MenuForm menuForm;
+
         #endregion
 
         #region Constructor
-        public Client(string name, string address, int port, bool admin = false)
+        public Client(string name, string address, int port, MenuForm menu, bool admin = false)
         {
             InitializeComponent();
             this.name = name;
             this.admin = admin;
+            this.menuForm = menu;
             clientId = Guid.NewGuid();
 
             //making sure the panel is perfect squaare, do not really understand what happens in the bacground as setting the same size in the designer results in completely different values
             gamePanel.Height += 30;
             gamePanel.Width = gamePanel.Height;
-
-            try
-            {
-                ConnectToServer(address, port);
-            }
-            catch (ArgumentNullException e)
-            {
-                throw new ClientConnectionException("Could not connect to server");
-
-            }
-            catch (ArgumentOutOfRangeException e)
-            {
-                throw new ClientConnectionException("Could not connect to server: selected Port is out of range");
-            }
-            catch (SocketException e)
-            {
-                throw new ClientConnectionException("Could not connect to server: there is no server available on selected Address and Port");
-            }
-            catch (IOException ex)
-            {
-                throw new ClientConnectionException("Unexpected Client error: ");
-
-            }
-            catch (ObjectDisposedException e)
-            {
-                throw new ClientConnectionException("Unexpected Client error: client disconnected");
-            }
 
             SwitchPanel(lobby);
             sittingButtons = new Button[] { sitNorth, sitSouth, sitWest, sitEast };
@@ -113,6 +90,34 @@ namespace QuoridorClient
             {
                 startGame.Visible = true;
             }
+            try
+            {
+                ConnectToServer(address, port);
+            }
+            catch (ArgumentNullException)
+            {
+                throw new ClientConnectionException("Could not connect to server");
+
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                throw new ClientConnectionException("Could not connect to server: selected Port is out of range");
+            }
+            catch (SocketException)
+            {
+                throw new ClientConnectionException("Could not connect to server: there is no server available on selected Address and Port");
+            }
+            catch (IOException)
+            {
+                throw new ClientConnectionException("Unexpected Client error: ");
+
+            }
+            catch (ObjectDisposedException)
+            {
+                throw new ClientConnectionException("Unexpected Client error: client disconnected");
+            }
+
+           
 
         }
         #endregion
@@ -123,7 +128,7 @@ namespace QuoridorClient
         /// </summary>
         /// <param name="address">server Address</param>
         /// <param name="port">server Port<server/param>
-        private void ConnectToServer(string address, int port = 1234)
+        public void ConnectToServer(string address, int port = 1234)
         {
 
             client = new TcpClient(address, port);
@@ -132,12 +137,15 @@ namespace QuoridorClient
             Console.WriteLine("Connected to server.");
 
             //Start listening for server updates
+
+
             Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
             serverListenThread.Start();
 
+
         }
 
-        private byte[] CreateMessageBytes<T>(TransferType type, T data = default)
+        private byte[] CreateMessageBytes<T>(TransferType type, T? data = default)
         {
             var message = new TransferMessage
             {
@@ -185,7 +193,7 @@ namespace QuoridorClient
         /// </summary>
         /// <param name="type">type of a transfer</param>
         /// <param name="data">data to send</param>
-        private void SendMessageToServer<T>(TransferType type, T data = default)
+        private void SendMessageToServer<T>(TransferType type, T? data = default)
         {
             var bytes = CreateMessageBytes(type, data);
             SendDataToServer(bytes);
@@ -224,9 +232,6 @@ namespace QuoridorClient
         /// </summary>
         private void ListenForServerUpdates()
         {
-            byte[] bytesLength = new byte[4];  //int is 4 bytes
-            int bytesRead;
-
             while (true)
             {
                 try
@@ -236,7 +241,13 @@ namespace QuoridorClient
                 }
                 catch (Exception ex)
                 {
-                    Environment.Exit(0);
+                    this.Invoke((MethodInvoker)delegate
+                    {
+                        menuForm.Show();
+                        this.Dispose();
+                    });
+                    MessageBox.Show("Disconnected From Server!\n" + ex.Message);
+                    return;
                 }
             }
         }
@@ -249,7 +260,7 @@ namespace QuoridorClient
         /// <returns>message retrieved from stream</returns>
         private string ReadMessageFromStream(NetworkStream stream)
         {
-            byte[] bytesLength = new byte[4];
+            byte[] bytesLength = new byte[4]; //int is 4 bytes
             int bytesRead = ReadFully(stream, bytesLength, 0, 4);
             int messageLength = BitConverter.ToInt32(bytesLength, 0);
             byte[] messageBytes = new byte[messageLength];
@@ -265,11 +276,13 @@ namespace QuoridorClient
             if (!string.IsNullOrEmpty(message))
             {
                 var json = JsonConvert.DeserializeObject<TransferMessage>(message);
-
+                if (json == null)
+                    return;
                 switch (json.Type)
                 {
                     case TransferType.GAMESTATE:
-                        var board = JsonConvert.DeserializeObject<GameEntity[,]>(json.Data, JsonSerialization.Settings);
+                        var boardData = json.Data ?? throw new Exception();
+                        var board = JsonConvert.DeserializeObject<GameEntity[,]>(boardData, JsonSerialization.Settings) ?? throw new Exception("");
                         this.Invoke((MethodInvoker)delegate
                         {
                             if (!gameStart)
@@ -305,7 +318,8 @@ namespace QuoridorClient
 
 
                     case TransferType.LOBBY:
-                        var players = JsonConvert.DeserializeObject<Player[]>(json.Data, JsonSerialization.Settings);
+                        var lobbyData = json.Data ?? throw new Exception();
+                        var players = JsonConvert.DeserializeObject<Player[]>(lobbyData, JsonSerialization.Settings) ?? throw new Exception();
                         this.Invoke((MethodInvoker)delegate
                         {
                             ResetLobbyGameState();
@@ -356,7 +370,8 @@ namespace QuoridorClient
                     case TransferType.CHAT:
                         this.Invoke((MethodInvoker)delegate
                         {
-                            var chatMessage = JsonConvert.DeserializeObject<string>(json.Data, JsonSerialization.Settings);
+                            var chatData = json.Data ?? throw new Exception();
+                            var chatMessage = JsonConvert.DeserializeObject<string>(chatData, JsonSerialization.Settings) ?? throw new Exception();
                             chat.AppendText(chatMessage);
                             chat.AppendText(Environment.NewLine);
                             chatText.Text = string.Empty;
@@ -371,7 +386,8 @@ namespace QuoridorClient
 
                         break;
                     case TransferType.HELP:
-                        var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(json.Data, JsonSerialization.Settings);
+                        var movesData = json.Data ?? throw new Exception();
+                        var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(movesData, JsonSerialization.Settings) ?? throw new Exception();
                         foreach (var move in moves)
                             Console.WriteLine(move);
                         this.Invoke((MethodInvoker)delegate
@@ -381,7 +397,8 @@ namespace QuoridorClient
 
                         break;
                     case TransferType.ONMOVE:
-                        var player = JsonConvert.DeserializeObject<Player>(json.Data, JsonSerialization.Settings);
+                        var data = json.Data ?? throw new Exception();
+                        var player = JsonConvert.DeserializeObject<Player>(data, JsonSerialization.Settings) ?? throw new Exception();
                         this.Invoke((MethodInvoker)delegate
                         {
                             onTurnText.Text = player.Name;
@@ -586,7 +603,7 @@ namespace QuoridorClient
                 {
                     if (board[i, j] is Wall)
                     {
-                        var wall = board[i, j] as Wall;
+                        var wall = (Wall)board[i, j];
 
                         //Map from Game to UI
                         MoveMapper.MapWallFromGameToUI(wall, out int x, out int y, out int orientation);
@@ -598,7 +615,7 @@ namespace QuoridorClient
                     }
                     else if (board[i, j] is Player)
                     {
-                        var player = board[i, j] as Player;
+                        var player = (Player)board[i, j];
 
                         //Map from Game to UI
                         MoveMapper.MapSquareFromGameToUI(i, j, out int x, out int y);
@@ -651,14 +668,29 @@ namespace QuoridorClient
             var result = MessageBox.Show("Are you sure to exit the game?", "Exit", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
-                // Close the connection
-                if (client != null && client.Connected)
+
+                if (admin)
                 {
-                    stream.Close();
-                    client.Close();
+                    this.Invoke((MethodInvoker)delegate
+                    {
+                        SwitchPanel(lobby);
+                    });
                 }
-                MenuForm.Shutdown = true;
-                Application.Exit();
+
+                else
+                {
+                    this.Invoke((MethodInvoker)delegate
+                    {
+                        if (client != null && client.Connected)
+                        {
+                            stream.Close();
+                            client.Close();
+                        }
+                        menuForm.Show();
+                        this.Hide();
+                        
+                    });
+                }
             }
         }
 
