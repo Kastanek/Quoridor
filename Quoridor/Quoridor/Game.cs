@@ -77,6 +77,11 @@ namespace Common
         /// </summary>
         private bool inProgressFourPlayers;
 
+        /// <summary>
+        /// Whether there is a gme in progress for three players
+        /// </summary>
+        private bool inProgressThreePlayers;
+
         #endregion
 
         #region Constructor
@@ -112,6 +117,7 @@ namespace Common
             switch (nonNullCount)
             {
                 case 2: StartTwoPlayers(); return true;
+                case 3: StartThreePlayers(); return true;
                 case 4: StartFourPlayers(); return true;
                 default: return false;
             }
@@ -181,7 +187,8 @@ namespace Common
             {
                 case 2:
                     return inProgressTwoPlayers;
-
+                case 3:
+                    return inProgressThreePlayers;
                 case 4:
                     return inProgressFourPlayers;
 
@@ -249,11 +256,11 @@ namespace Common
             }
 
             //Create the wall
-            Wall wall = new Wall(new Point(x, y),orientation);
-         
+            Wall wall = new Wall(new Point(x, y), orientation);
+
             //Chgeck if the wall can be placed on that position
             if (!CanPlaceWall(wall)) return false;
-            
+
             player.WallsLeft--;
             Console.WriteLine($"Player \"{player.Name}\" has {player.WallsLeft} walls left");
             NextPlayer();
@@ -523,10 +530,10 @@ namespace Common
 
             return true;
         }
-       /// <summary>
-       /// Removes the wall from the board
-       /// </summary>
-       /// <param name="wall">Wall to remove from the board</param>
+        /// <summary>
+        /// Removes the wall from the board
+        /// </summary>
+        /// <param name="wall">Wall to remove from the board</param>
         private void RemoveWall(Wall wall)
         {
             int x = wall.Middle.X;
@@ -711,10 +718,21 @@ namespace Common
             InitPlayersForGame();
             inProgressTwoPlayers = true;
         }
+        /// <summary>
+        /// Starts the game with four players
+        /// </summary>
         private void StartFourPlayers()
         {
             InitPlayersForGame();
             inProgressFourPlayers = true;
+        }
+        /// <summary>
+        /// Starts the game with three players
+        /// </summary>
+        private void StartThreePlayers()
+        {
+            InitPlayersForGame();
+            inProgressThreePlayers = true;
         }
         /// <summary>
         /// Inits the players' propertries at game start
