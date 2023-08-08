@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.33424.131
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Client", "QuoridorGUI\Client.csproj", "{54459749-2A79-41F2-8B0F-335B864A553E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Client", "Client\Client.csproj", "{54459749-2A79-41F2-8B0F-335B864A553E}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quoridor", "Quoridor\Quoridor.csproj", "{E202D9D1-B950-4C73-8E99-4EA7826E501D}"
 EndProject

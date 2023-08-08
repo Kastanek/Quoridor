@@ -74,7 +74,10 @@
         /// </summary>
         private readonly object sitWestLocker = new object();
 
-        //public bool accepting { get; private set; }
+        /// <summary>
+        /// Whether the server is accepting incoming connections
+        /// </summary>
+        public bool accepting { get; private set; }
 
         #endregion
 
@@ -95,7 +98,7 @@
             {
                 listenThread = new Thread(new ThreadStart(ListenForClients));
                 listenThread.Start();
-                //accepting = true;
+                accepting = true;
                 Console.WriteLine("QuoridorServer started.");
             }
             catch (SocketException)
@@ -272,7 +275,7 @@
                         break;
                     //Handle new chat messge
                     case TransferType.CHAT:
-                      BroadcastMessage(TransferType.CHAT, json.Data);
+                        BroadcastMessage(TransferType.CHAT, json.Data);
 
                         break;
 
@@ -419,7 +422,7 @@
         /// <typeparam name="T">any type</typeparam>
         /// <param name="type">TransferType of the message</param>
         /// <param name="data">Data itself</param>
-        private void BroadcastMessage<T>(TransferType type,T data)
+        private void BroadcastMessage<T>(TransferType type, T data)
         {
             var bytes = CreateMessageBytes(type, data);
             BroadcastToAllClients(bytes);
