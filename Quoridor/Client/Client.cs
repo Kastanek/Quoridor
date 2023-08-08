@@ -423,6 +423,9 @@ namespace QuoridorClient
 
             }
         }
+        #region Client Loop helper functions
+
+        #endregion
         #endregion
 
         /// <summary>
@@ -442,21 +445,29 @@ namespace QuoridorClient
                     {
                         for (var i = 0; i < squares.GetLength(1); i++)
                         {
-                            squares[i, (int)(destination.Y / 2)].Highlight();
+                            //Map from Game to UI
+                            MoveMapper.MapSquareFromGameToUI(i, (int)destination.Y, out int x, out int y);
+
+                            squares[i, y].Highlight();
                         }
                     }
                     if (destination.Y == null)
                     {
                         for (var i = 0; i < squares.GetLength(0); i++)
                         {
-                            squares[(int)(destination.X / 2), i].Highlight();
+                            //Map from Game to UI
+                            MoveMapper.MapSquareFromGameToUI((int)destination.X, i, out int x, out int y);
+
+                            squares[x, i].Highlight();
                         }
                     }
                     foreach (var point in points)
                     {
-                        squares[(int)(point.X / 2), (int)(point.Y / 2)].PlacePawn(Color.PapayaWhip);
-                    }
+                        //Map from Game to UI
+                        MoveMapper.MapSquareFromGameToUI((int)point.X, (int)point.Y, out int x, out int y);
 
+                        squares[x, y].PlacePawn(Color.PapayaWhip);
+                    }
                 }
                 isHelpShown = true;
             }
@@ -470,7 +481,10 @@ namespace QuoridorClient
                     {
                         for (var i = 0; i < squares.GetLength(1); i++)
                         {
-                            squares[i, (int)(destination.Y / 2)].RemoveHighlight();
+                            //Map from Game to UI
+                            MoveMapper.MapSquareFromGameToUI(i, (int)destination.Y, out int x, out int y);
+
+                            squares[i, y].RemoveHighlight();
                         }
 
                     }
@@ -478,12 +492,18 @@ namespace QuoridorClient
                     {
                         for (var i = 0; i < squares.GetLength(0); i++)
                         {
-                            squares[(int)(destination.X / 2), i].RemoveHighlight();
+                            //Map from Game to UI
+                            MoveMapper.MapSquareFromGameToUI((int)destination.X, i, out int x, out int y);
+
+                            squares[x, i].RemoveHighlight();
                         }
                     }
                     foreach (var point in points)
                     {
-                        squares[(int)(point.X / 2), (int)(point.Y / 2)].RemovePawn();
+                        //Map from Game to UI
+                        MoveMapper.MapSquareFromGameToUI((int)point.X, (int)point.Y, out int x, out int y);
+
+                        squares[x, y].RemovePawn();
                     }
                 }
                 isHelpShown = false;
@@ -569,8 +589,7 @@ namespace QuoridorClient
                         var wall = board[i, j] as Wall;
 
                         //Map from Game to UI
-                        int x, y, orientation;
-                        MoveMapper.MapWallFromGameToUI(wall, out x, out y, out orientation);
+                        MoveMapper.MapWallFromGameToUI(wall, out int x, out int y, out int orientation);
 
                         var btn = walls[x, y, orientation];
 
