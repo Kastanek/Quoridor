@@ -126,7 +126,6 @@ namespace QuoridorClient
         }
         #endregion
 
-
         #region Communication with Server Methods
         /// <summary>
         /// Connects the client to server
@@ -229,6 +228,186 @@ namespace QuoridorClient
         }
 
         #endregion
+
+        #region Client Loop
+        /// <summary>
+        /// Listens from updates from the server
+        /// ClientLoop
+        /// </summary>
+        private void ListenForServerUpdates()
+        {
+            byte[] bytesLength = new byte[4];  //int is 4 bytes
+            int bytesRead;
+
+            while (true)
+            {
+                try
+                {
+                    var message = ReadMessageFromStream(stream);
+                    ProcessMessage(message);
+                }
+                catch (Exception ex)
+                {
+                    Environment.Exit(0);
+                }
+            }
+        }
+        #region Client Loop helper functions
+
+        /// <summary>
+        /// Reads Message From Sream
+        /// </summary>
+        /// <param name="stream">stream to read from</param>
+        /// <returns>message retrieved from stream</returns>
+        private string ReadMessageFromStream(NetworkStream stream)
+        {
+            byte[] bytesLength = new byte[4];
+            int bytesRead = ReadFully(stream, bytesLength, 0, 4);
+            int messageLength = BitConverter.ToInt32(bytesLength, 0);
+            byte[] messageBytes = new byte[messageLength];
+            ReadFully(stream, messageBytes, 0, messageLength);
+            return Encoding.ASCII.GetString(messageBytes);
+        }
+        /// <summary>
+        /// Processes message
+        /// </summary>
+        /// <param name="message">Message to process</param>
+        private void ProcessMessage(string message)
+        {
+            if (!string.IsNullOrEmpty(message))
+            {
+                var json = JsonConvert.DeserializeObject<TransferMessage>(message);
+
+                switch (json.Type)
+                {
+                    case TransferType.GAMESTATE:
+                        var board = JsonConvert.DeserializeObject<GameEntity[,]>(json.Data, JsonSerialization.Settings);
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            if (!gameStart)
+                            {
+
+                                gamePanel.Controls.Clear();
+                                CreateGameBoard(9, gamePanel, gameSquares, gameWalls);
+                                gamePanelWrapper.Controls.Add(gamePanel);
+                                SwitchPanel(gamePanelWrapper);
+                                gameStart = true;
+
+                            }
+
+
+                            UpdateGameState(board, gameSquares, gameWalls);
+                            UpdateGameState(board, lobbySquares, lobbyWalls);
+
+                        });
+
+                        break;
+
+                    case TransferType.DISCONNECT:
+                        gameStart = false;
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            SwitchPanel(lobby);
+
+                            chat.AppendText($"Player {json.Data} has disconnected!");
+                            chat.AppendText(Environment.NewLine);
+                        });
+                        break;
+
+
+
+                    case TransferType.LOBBY:
+                        var players = JsonConvert.DeserializeObject<Player[]>(json.Data, JsonSerialization.Settings);
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            ResetLobbyGameState();
+                            UpdateLobby(playerNorth, sitNorth, lobbySquares[0, 4], players[0]);
+                            UpdateLobby(playerSouth, sitSouth, lobbySquares[8, 4], players[2]);
+                            UpdateLobby(playerWest, sitWest, lobbySquares[4, 0], players[3]);
+                            UpdateLobby(playerEast, sitEast, lobbySquares[4, 8], players[1]);
+
+                            AssignPotentialWallsLeftTextBox(players[1], player4);
+                            AssignPotentialWallsLeftTextBox(players[3], player2);
+                            AssignPotentialWallsLeftTextBox(players[0], player3);
+                            AssignPotentialWallsLeftTextBox(players[2], player1);
+
+
+                        });
+
+                        break;
+                    case TransferType.WINNER:
+                        Console.WriteLine($"Winner {json.Data}");
+                        gameStart = false;
+
+                        this.Invoke((MethodInvoker)delegate
+                        {
+
+                            SwitchPanel(lobby);
+                            chat.AppendText($"Player {json.Data} has won!");
+                            chat.AppendText(Environment.NewLine);
+
+                        });
+                        break;
+
+                    case TransferType.RESTORE:
+                        if (admin)
+                        {
+                            DialogResult dialogResult = MessageBox.Show("There is a stored game state on a server. If you want to recover it, select Yes. If you want to start a new game, select No.",
+                                                      "Recover Game", MessageBoxButtons.YesNo);
+
+                            if (dialogResult == DialogResult.Yes)
+                            {
+                                SendDataToServer<object>(TransferType.RESTORE);
+                            }
+                            else if (dialogResult == DialogResult.No)
+                            {
+                                SendDataToServer<object>(TransferType.START_NEW);
+                            }
+                        }
+                        break;
+                    case TransferType.CHAT:
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            var chatMessage = JsonConvert.DeserializeObject<string>(json.Data, JsonSerialization.Settings);
+                            chat.AppendText(chatMessage);
+                            chat.AppendText(Environment.NewLine);
+                            chatText.Text = string.Empty;
+
+                        });
+                        break;
+                    case TransferType.START_FAILED:
+                        if (admin)
+                        {
+                            MessageBox.Show(json.Data);
+                        }
+
+                        break;
+                    case TransferType.HELP:
+                        var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(json.Data, JsonSerialization.Settings);
+                        foreach (var move in moves)
+                            Console.WriteLine(move);
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            ShowHelp(moves, gameSquares);
+                        });
+
+                        break;
+                    case TransferType.ONMOVE:
+                        var player = JsonConvert.DeserializeObject<Player>(json.Data, JsonSerialization.Settings);
+                        this.Invoke((MethodInvoker)delegate
+                        {
+                            onTurnText.Text = player.Name;
+                            onTurnText.ForeColor = Color.FromArgb(player.color);
+                            onTurnText.BackColor = onTurnText.BackColor;
+                        });
+                        break;
+                }
+            }
+        }
+        #endregion
+        #endregion
+
+        #region UI interaction methods
         /// <summary>
         /// Resets Lobby game state
         /// </summary>
@@ -243,6 +422,7 @@ namespace QuoridorClient
                 wall.RemoveWall();
             }
         }
+
         /// <summary>
         /// Switches the panel to the desired one
         /// </summary>
@@ -259,174 +439,6 @@ namespace QuoridorClient
                 gamePanel.Visible = true;
             panelToShow.Visible = true;
         }
-
-
-
-        #region Client Loop
-        /// <summary>
-        /// Listens from updates from the server
-        /// ClientLoop
-        /// </summary>
-        private void ListenForServerUpdates()
-        {
-            byte[] bytesLength = new byte[4];  //int is 4 bytes
-            int bytesRead;
-
-            while (true)
-            {
-                string json = "";
-
-                try
-                {
-
-                    bytesRead = ReadFully(stream, bytesLength, 0, 4);
-                    int messageLength = BitConverter.ToInt32(bytesLength, 0);
-                    byte[] messageBytes = new byte[messageLength];
-                    ReadFully(stream, messageBytes, 0, messageLength);
-                    json = Encoding.ASCII.GetString(messageBytes);
-
-                }
-                catch (Exception ex)
-                {
-                    Application.Exit();
-                }
-
-                if (!string.IsNullOrEmpty(json))
-                {
-                    var TransferMessage = JsonConvert.DeserializeObject<TransferMessage>(json);
-
-                    switch (TransferMessage.Type)
-                    {
-                        case TransferType.GAMESTATE:
-                            var board = JsonConvert.DeserializeObject<GameEntity[,]>(TransferMessage.Data, JsonSerialization.Settings);
-                            this.Invoke((MethodInvoker)delegate
-                            {
-                                if (!gameStart)
-                                {
-
-                                    gamePanel.Controls.Clear();
-                                    CreateGameBoard(9, gamePanel, gameSquares, gameWalls);
-                                    gamePanelWrapper.Controls.Add(gamePanel);
-                                    SwitchPanel(gamePanelWrapper);
-                                    gameStart = true;
-
-                                }
-
-
-                                UpdateGameState(board, gameSquares, gameWalls);
-                                UpdateGameState(board, lobbySquares, lobbyWalls);
-
-                            });
-
-                            break;
-
-                        case TransferType.DISCONNECT:
-                            gameStart = false;
-                            this.Invoke((MethodInvoker)delegate
-                            {
-                                SwitchPanel(lobby);
-
-                                chat.AppendText($"Player {TransferMessage.Data} has disconnected!");
-                                chat.AppendText(Environment.NewLine);
-                            });
-                            break;
-
-
-
-                        case TransferType.LOBBY:
-                            var players = JsonConvert.DeserializeObject<Player[]>(TransferMessage.Data, JsonSerialization.Settings);
-                            this.Invoke((MethodInvoker)delegate
-                            {
-                                ResetLobbyGameState();
-                                UpdateLobby(playerNorth, sitNorth, lobbySquares[0, 4], players[0]);
-                                UpdateLobby(playerSouth, sitSouth, lobbySquares[8, 4], players[2]);
-                                UpdateLobby(playerWest, sitWest, lobbySquares[4, 0], players[3]);
-                                UpdateLobby(playerEast, sitEast, lobbySquares[4, 8], players[1]);
-
-                                AssignPotentialWallsLeftTextBox(players[1], player4);
-                                AssignPotentialWallsLeftTextBox(players[3], player2);
-                                AssignPotentialWallsLeftTextBox(players[0], player3);
-                                AssignPotentialWallsLeftTextBox(players[2], player1);
-
-
-                            });
-
-                            break;
-                        case TransferType.WINNER:
-                            Console.WriteLine($"Winner {TransferMessage.Data}");
-                            gameStart = false;
-
-                            this.Invoke((MethodInvoker)delegate
-                            {
-
-                                SwitchPanel(lobby);
-                                chat.AppendText($"Player {TransferMessage.Data} has won!");
-                                chat.AppendText(Environment.NewLine);
-
-                            });
-                            break;
-
-                        case TransferType.RESTORE:
-                            if (admin)
-                            {
-                                DialogResult dialogResult = MessageBox.Show("There is a stored game state on a server. If you want to recover it, select Yes. If you want to start a new game, select No.",
-                                                          "Recover Game", MessageBoxButtons.YesNo);
-
-                                if (dialogResult == DialogResult.Yes)
-                                {
-                                    SendDataToServer<object>(TransferType.RESTORE);
-                                }
-                                else if (dialogResult == DialogResult.No)
-                                {
-                                    SendDataToServer<object>(TransferType.START_NEW);
-                                }
-                            }
-                            break;
-                        case TransferType.CHAT:
-                            this.Invoke((MethodInvoker)delegate
-                            {
-                                var chatMessage = JsonConvert.DeserializeObject<string>(TransferMessage.Data, JsonSerialization.Settings);
-                                chat.AppendText(chatMessage);
-                                chat.AppendText(Environment.NewLine);
-                                chatText.Text = string.Empty;
-
-                            });
-                            break;
-                        case TransferType.START_FAILED:
-                            if (admin)
-                            {
-                                MessageBox.Show(TransferMessage.Data);
-                            }
-
-                            break;
-                        case TransferType.HELP:
-                            var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(TransferMessage.Data, JsonSerialization.Settings);
-                            foreach (var move in moves)
-                                Console.WriteLine(move);
-                            this.Invoke((MethodInvoker)delegate
-                            {
-                                ShowHelp(moves, gameSquares);
-                            });
-
-                            break;
-                        case TransferType.ONMOVE:
-                            var player = JsonConvert.DeserializeObject<Player>(TransferMessage.Data, JsonSerialization.Settings);
-                            this.Invoke((MethodInvoker)delegate
-                            {
-                                onTurnText.Text = player.Name;
-                                onTurnText.ForeColor = Color.FromArgb(player.color);
-                                onTurnText.BackColor = onTurnText.BackColor;
-                            });
-                            break;
-                    }
-                }
-
-            }
-        }
-        #region Client Loop helper functions
-
-        #endregion
-        #endregion
 
         /// <summary>
         /// Shows moves help
@@ -735,7 +747,7 @@ namespace QuoridorClient
             }
             Environment.Exit(0);
         }
-
+        #endregion
     }
 }
 
