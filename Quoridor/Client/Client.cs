@@ -60,7 +60,7 @@ namespace QuoridorClient
         #endregion
 
         #region Constructor
-        public Client(string name, int port, bool admin = false)
+        public Client(string name, string address, int port, bool admin = false)
         {
             InitializeComponent();
             this.name = name;
@@ -73,7 +73,7 @@ namespace QuoridorClient
 
             try
             {
-                ConnectToServer(port);
+                ConnectToServer(address, port);
             }
             catch (ArgumentNullException e)
             {
@@ -86,7 +86,7 @@ namespace QuoridorClient
             }
             catch (SocketException e)
             {
-                throw new ClientConnectionException("Could not connect to server: there is no server available on selected Port");
+                throw new ClientConnectionException("Could not connect to server: there is no server available on selected Address and Port");
             }
             catch (IOException ex)
             {
@@ -123,7 +123,7 @@ namespace QuoridorClient
         /// </summary>
         /// <param name="address">server Address</param>
         /// <param name="port">server Port<server/param>
-        private void ConnectToServer(int port = 1234, string address = "localhost")
+        private void ConnectToServer(string address, int port = 1234)
         {
 
             client = new TcpClient(address, port);

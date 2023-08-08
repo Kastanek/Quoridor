@@ -89,7 +89,7 @@
         /// <param name="ipAddress">server IP Address, default localhost</param>
         /// <param name="port">server port, default 1234</param>
         /// <exception cref="Exception"></exception>
-        public Server(string ipAddress = "127.0.0.1", int port = 1234)
+        public Server(string ipAddress, int port = 1234)
         {
             game = new Game(9);
             tcpServer = new TcpListener(IPAddress.Parse(ipAddress), port);

@@ -33,12 +33,16 @@
             MenuPanel = new Panel();
             quoridorLabel = new Label();
             startPanel = new Panel();
+            serverAddressTextBox = new TextBox();
+            clientAddress = new Label();
             nameLabelStart = new Label();
             portLabelStart = new Label();
             adminName = new TextBox();
             startServer = new Button();
             serverPortNumeric = new NumericUpDown();
             join = new Panel();
+            addressTextBox = new TextBox();
+            addressLabel = new Label();
             portLabel = new Label();
             clientPortNumeric = new NumericUpDown();
             nameLabel = new Label();
@@ -103,6 +107,8 @@
             // startPanel
             // 
             startPanel.Anchor = AnchorStyles.None;
+            startPanel.Controls.Add(serverAddressTextBox);
+            startPanel.Controls.Add(clientAddress);
             startPanel.Controls.Add(nameLabelStart);
             startPanel.Controls.Add(portLabelStart);
             startPanel.Controls.Add(adminName);
@@ -115,11 +121,31 @@
             startPanel.TabIndex = 3;
             startPanel.Visible = false;
             // 
+            // serverAddressTextBox
+            // 
+            serverAddressTextBox.BorderStyle = BorderStyle.FixedSingle;
+            serverAddressTextBox.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            serverAddressTextBox.Location = new Point(605, 188);
+            serverAddressTextBox.MaxLength = 32;
+            serverAddressTextBox.Name = "serverAddressTextBox";
+            serverAddressTextBox.Size = new Size(304, 63);
+            serverAddressTextBox.TabIndex = 8;
+            // 
+            // clientAddress
+            // 
+            clientAddress.AutoSize = true;
+            clientAddress.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            clientAddress.Location = new Point(375, 194);
+            clientAddress.Name = "clientAddress";
+            clientAddress.Size = new Size(184, 57);
+            clientAddress.TabIndex = 7;
+            clientAddress.Text = "Address:";
+            // 
             // nameLabelStart
             // 
             nameLabelStart.AutoSize = true;
             nameLabelStart.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
-            nameLabelStart.Location = new Point(415, 335);
+            nameLabelStart.Location = new Point(415, 401);
             nameLabelStart.Name = "nameLabelStart";
             nameLabelStart.Size = new Size(144, 57);
             nameLabelStart.TabIndex = 6;
@@ -129,7 +155,7 @@
             // 
             portLabelStart.AutoSize = true;
             portLabelStart.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
-            portLabelStart.Location = new Point(449, 232);
+            portLabelStart.Location = new Point(449, 294);
             portLabelStart.Name = "portLabelStart";
             portLabelStart.Size = new Size(110, 57);
             portLabelStart.TabIndex = 6;
@@ -139,16 +165,16 @@
             // 
             adminName.BorderStyle = BorderStyle.FixedSingle;
             adminName.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
-            adminName.Location = new Point(605, 329);
+            adminName.Location = new Point(605, 395);
             adminName.MaxLength = 8;
             adminName.Name = "adminName";
-            adminName.Size = new Size(193, 63);
+            adminName.Size = new Size(288, 63);
             adminName.TabIndex = 5;
             // 
             // startServer
             // 
             startServer.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
-            startServer.Location = new Point(486, 462);
+            startServer.Location = new Point(483, 513);
             startServer.Margin = new Padding(3, 4, 3, 4);
             startServer.Name = "startServer";
             startServer.Size = new Size(273, 69);
@@ -160,32 +186,54 @@
             // serverPortNumeric
             // 
             serverPortNumeric.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
-            serverPortNumeric.Location = new Point(605, 226);
+            serverPortNumeric.Location = new Point(605, 288);
             serverPortNumeric.Margin = new Padding(3, 4, 3, 4);
             serverPortNumeric.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
             serverPortNumeric.Name = "serverPortNumeric";
-            serverPortNumeric.Size = new Size(193, 63);
+            serverPortNumeric.Size = new Size(288, 63);
             serverPortNumeric.TabIndex = 2;
             serverPortNumeric.Value = new decimal(new int[] { 1234, 0, 0, 0 });
             // 
             // join
             // 
             join.Anchor = AnchorStyles.None;
+            join.Controls.Add(addressTextBox);
+            join.Controls.Add(addressLabel);
             join.Controls.Add(portLabel);
             join.Controls.Add(clientPortNumeric);
             join.Controls.Add(nameLabel);
             join.Controls.Add(nameText);
             join.Controls.Add(joinGame);
-            join.Location = new Point(77, 23);
+            join.Location = new Point(74, 26);
             join.Name = "join";
             join.Size = new Size(1280, 720);
             join.TabIndex = 4;
+            // 
+            // addressTextBox
+            // 
+            addressTextBox.BorderStyle = BorderStyle.FixedSingle;
+            addressTextBox.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            addressTextBox.Location = new Point(618, 135);
+            addressTextBox.MaxLength = 32;
+            addressTextBox.Name = "addressTextBox";
+            addressTextBox.Size = new Size(304, 63);
+            addressTextBox.TabIndex = 7;
+            // 
+            // addressLabel
+            // 
+            addressLabel.AutoSize = true;
+            addressLabel.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
+            addressLabel.Location = new Point(387, 143);
+            addressLabel.Name = "addressLabel";
+            addressLabel.Size = new Size(184, 57);
+            addressLabel.TabIndex = 6;
+            addressLabel.Text = "Address:";
             // 
             // portLabel
             // 
             portLabel.AutoSize = true;
             portLabel.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
-            portLabel.Location = new Point(483, 235);
+            portLabel.Location = new Point(461, 231);
             portLabel.Name = "portLabel";
             portLabel.Size = new Size(110, 57);
             portLabel.TabIndex = 5;
@@ -198,7 +246,7 @@
             clientPortNumeric.Margin = new Padding(3, 4, 3, 4);
             clientPortNumeric.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
             clientPortNumeric.Name = "clientPortNumeric";
-            clientPortNumeric.Size = new Size(193, 63);
+            clientPortNumeric.Size = new Size(304, 63);
             clientPortNumeric.TabIndex = 4;
             clientPortNumeric.Value = new decimal(new int[] { 1234, 0, 0, 0 });
             // 
@@ -206,7 +254,7 @@
             // 
             nameLabel.AutoSize = true;
             nameLabel.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
-            nameLabel.Location = new Point(467, 332);
+            nameLabel.Location = new Point(427, 328);
             nameLabel.Name = "nameLabel";
             nameLabel.Size = new Size(144, 57);
             nameLabel.TabIndex = 3;
@@ -219,13 +267,13 @@
             nameText.Location = new Point(618, 326);
             nameText.MaxLength = 8;
             nameText.Name = "nameText";
-            nameText.Size = new Size(193, 63);
+            nameText.Size = new Size(304, 63);
             nameText.TabIndex = 2;
             // 
             // joinGame
             // 
             joinGame.Font = new Font("Segoe UI", 25F, FontStyle.Regular, GraphicsUnit.Point);
-            joinGame.Location = new Point(472, 480);
+            joinGame.Location = new Point(483, 478);
             joinGame.Name = "joinGame";
             joinGame.Size = new Size(339, 76);
             joinGame.TabIndex = 1;
@@ -267,9 +315,9 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1420, 875);
             Controls.Add(backButton);
-            Controls.Add(join);
             Controls.Add(startPanel);
             Controls.Add(MenuPanel);
+            Controls.Add(join);
             Controls.Add(ExitButton);
             Margin = new Padding(3, 4, 3, 4);
             Name = "MenuForm";
@@ -305,5 +353,9 @@
         private Label quoridorLabel;
         private Label nameLabelStart;
         private Label portLabelStart;
+        private TextBox addressTextBox;
+        private Label addressLabel;
+        private TextBox serverAddressTextBox;
+        private Label clientAddress;
     }
 }

@@ -22,7 +22,7 @@ namespace QuoridorApplication
             Application.EnableVisualStyles();
             Application.Run(form);
             Console.WriteLine(MenuForm.Shutdown);
-          
+
         }
         /// <summary>
         /// Checks whether player wants to start the server and starts it
@@ -34,8 +34,8 @@ namespace QuoridorApplication
                 while (MenuForm.Started)
                 {
                     var port = MenuForm.Port;
-                    var ip= MenuForm.Address;
-                   
+                    var ip = MenuForm.Address;
+
                     if (MenuForm.Shutdown)
                     {
                         return;

@@ -107,8 +107,13 @@ namespace QuoridorClient
         {
             Port = (int)serverPortNumeric.Value;
 
-            //constant for now
-            Address = "127.0.0.1"; ;
+            Address = serverAddressTextBox.Text;
+
+            if (!IPAddress.TryParse(Address, out IPAddress ipAddress))
+            {
+                MessageBox.Show("Address must be a valid IP Address");
+                return;
+            }
 
             var name = adminName.Text;
             if (Port < 1024 || Port > 65535)
@@ -122,7 +127,7 @@ namespace QuoridorClient
                 return;
             }
             Started = true;
-            InitializeGameClient(name, Port, true);
+            InitializeGameClient(name, Address, Port, true);
 
         }
 
@@ -134,6 +139,12 @@ namespace QuoridorClient
         private void JoinServerClick(object sender, EventArgs e)
         {
             Port = (int)clientPortNumeric.Value;
+            Address = addressTextBox.Text;
+            if (!IPAddress.TryParse(Address, out IPAddress ipAddress))
+            {
+                MessageBox.Show("Address must be a valid IP Address");
+                return;
+            }
             if (Port < 1024 || Port > 65535)
             {
                 MessageBox.Show("Port must be between 1024 and 65535");
@@ -145,7 +156,7 @@ namespace QuoridorClient
                 MessageBox.Show("Name must have at least 1 character");
                 return;
             }
-            InitializeGameClient(name, Port);
+            InitializeGameClient(name, Address, Port);
         }
 
         /// <summary>
@@ -154,12 +165,12 @@ namespace QuoridorClient
         /// <param name="name">Name of the client</param>
         /// <param name="port">server Port</param>
         /// <param name="admin">server Address</param>
-        private void InitializeGameClient(string name, int port, bool admin = false)
+        private void InitializeGameClient(string name, string address, int port, bool admin = false)
         {
             Client client;
             try
             {
-                client = new Client(name, port, admin);
+                client = new Client(name, address, port, admin);
             }
             catch (ClientConnectionException ex)
             {
