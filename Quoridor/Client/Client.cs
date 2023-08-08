@@ -1,16 +1,7 @@
 ﻿using System.Net.Sockets;
-using System.Net;
 using System.Text;
-using System.Windows.Forms;
-using System.Drawing;
-using System.Diagnostics;
-using System.IO;
 using Common;
 using Newtonsoft.Json;
-using System.Numerics;
-using System.Security.Policy;
-using Common;
-using System.Text.Json.Nodes;
 
 
 namespace QuoridorClient
@@ -137,7 +128,7 @@ namespace QuoridorClient
 
             client = new TcpClient(address, port);
             stream = client.GetStream();
-            SendDataToServer(TransferType.PLAYER_INFO, new Player(clientId, name));
+            SendMessageToServer(TransferType.PLAYER_INFO, new Player(clientId, name));
             Console.WriteLine("Connected to server.");
 
             //Start listening for server updates
@@ -145,9 +136,6 @@ namespace QuoridorClient
             serverListenThread.Start();
 
         }
-
-
-
 
         private byte[] CreateMessageBytes<T>(TransferType type, T data = default(T))
         {
@@ -193,11 +181,11 @@ namespace QuoridorClient
 
         }
         /// <summary>
-        /// Sends any data to server
+        /// Sends any message to server
         /// </summary>
         /// <param name="type">type of a transfer</param>
         /// <param name="data">data to send</param>
-        private void SendDataToServer<T>(TransferType type, T data = default)
+        private void SendMessageToServer<T>(TransferType type, T data = default)
         {
             var bytes = CreateMessageBytes(type, data);
             SendDataToServer(bytes);
@@ -357,11 +345,11 @@ namespace QuoridorClient
 
                             if (dialogResult == DialogResult.Yes)
                             {
-                                SendDataToServer<object>(TransferType.RESTORE);
+                                SendMessageToServer<object>(TransferType.RESTORE);
                             }
                             else if (dialogResult == DialogResult.No)
                             {
-                                SendDataToServer<object>(TransferType.START_NEW);
+                                SendMessageToServer<object>(TransferType.START_NEW);
                             }
                         }
                         break;
@@ -681,7 +669,7 @@ namespace QuoridorClient
         /// <param name="e"></param>
         private void SitEastClick(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_EAST, clientId);
+            SendMessageToServer(TransferType.SITTING_EAST, clientId);
         }
 
         /// <summary>
@@ -691,7 +679,7 @@ namespace QuoridorClient
         /// <param name="e"></param>
         private void SitNorthClick(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_NORTH, clientId);
+            SendMessageToServer(TransferType.SITTING_NORTH, clientId);
         }
 
         /// <summary>
@@ -701,7 +689,7 @@ namespace QuoridorClient
         /// <param name="e"></param>
         private void SitWestClick(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_WEST, clientId);
+            SendMessageToServer(TransferType.SITTING_WEST, clientId);
         }
 
         /// <summary>
@@ -711,7 +699,7 @@ namespace QuoridorClient
         /// <param name="e"></param>
         private void SitSouthClick(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.SITTING_SOUTH, clientId);
+            SendMessageToServer(TransferType.SITTING_SOUTH, clientId);
         }
 
         /// <summary>
@@ -721,7 +709,7 @@ namespace QuoridorClient
         /// <param name="e"></param>
         private void StartGameClick(object sender, EventArgs e)
         {
-            SendDataToServer<object>(TransferType.START);
+            SendMessageToServer<object>(TransferType.START);
         }
 
         /// <summary>
@@ -731,7 +719,7 @@ namespace QuoridorClient
         /// <param name="e"></param>
         private void ChatButtonClick(object sender, EventArgs e)
         {
-            SendDataToServer(TransferType.CHAT, $"{name}: {chatText.Text}");
+            SendMessageToServer(TransferType.CHAT, $"{name}: {chatText.Text}");
         }
 
         /// <summary>

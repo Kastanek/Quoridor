@@ -229,7 +229,7 @@
                     {
                         if (!game.Start())
                         {
-                            CreateMessageBytes(TransferType.START_FAILED, "Not enough players to start the game.");
+                            BroadcastMessage(TransferType.START_FAILED, "Not enough players to start the game.");
                             break;
                         }
                         BroadcastGameState();
@@ -288,7 +288,8 @@
                     break;
                 //Handle new chat messge
                 case TransferType.CHAT:
-                    BroadcastMessage(TransferType.CHAT, json.Data);
+                    var chat = JsonConvert.DeserializeObject<string>(json.Data);
+                    BroadcastMessage(TransferType.CHAT, chat);
                     break;
             }
         }
