@@ -82,43 +82,29 @@ namespace QuoridorClient
 
             try
             {
-
                 ConnectToServer(port);
             }
             catch (ArgumentNullException e)
             {
                 throw new ClientConnectionException("Could not connect to server");
 
-
             }
             catch (ArgumentOutOfRangeException e)
             {
                 throw new ClientConnectionException("Could not connect to server: selected port is out of range");
-
-
             }
             catch (SocketException e)
             {
                 throw new ClientConnectionException("Could not connect to server: there is no server available on selected port");
-
-
             }
             catch (IOException ex)
-            {
-                MessageBox.Show("Fatal error");
-                Application.Exit();
-                // throw new ClientConnectionException("Unexpected Client error: ");
+            {            
+                throw new ClientConnectionException("Unexpected Client error: ");
 
             }
             catch (ObjectDisposedException e)
             {
                 throw new ClientConnectionException("Unexpected Client error: client disconnected");
-
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Fatal error");
-                Environment.Exit(0);
             }
 
             SwitchPanel(lobby);
@@ -212,7 +198,7 @@ namespace QuoridorClient
         /// </summary>
         /// <param name="type">type of a transfer</param>
         /// <param name="data">data to send</param>
-        private void SendDataToServer<T>(TransferType type, T data = default(T))
+        private void SendDataToServer<T>(TransferType type, T data = default)
         {
             var bytes = CreateMessageBytes(type, data);
             SendDataToServer(bytes);
@@ -712,6 +698,11 @@ namespace QuoridorClient
         /// <param name="e"></param>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            if (client != null && client.Connected)
+            {
+                stream.Close();
+                client.Close();
+            }
             Environment.Exit(0);
         }
 

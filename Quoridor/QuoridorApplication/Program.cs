@@ -9,6 +9,11 @@ namespace QuoridorApplication
     {
         private static Form? form;
         [STAThread]
+        /// <summary>
+        /// Main Entry point to the Application
+        /// Runs winform inside Console app to be able to use Console
+        /// </summary>
+        /// <param name="args"></param>
         static void Main(string[] args)
         {
             var startSertverThread = new Thread(StartServer);
@@ -19,6 +24,9 @@ namespace QuoridorApplication
             Console.WriteLine(MenuForm.Shutdown);
           
         }
+        /// <summary>
+        /// Checks whether player wants to start the server and starts it
+        /// </summary>
         public static void StartServer()
         {
             while (!MenuForm.Shutdown)
@@ -26,8 +34,7 @@ namespace QuoridorApplication
                 while (MenuForm.started)
                 {
                     var port = MenuForm.port;
-
-                    var ip = "127.0.0.1";
+                    var ip= MenuForm.address;
                     if (MenuForm.Shutdown)
                     {
                         return;
