@@ -25,7 +25,7 @@ namespace QuoridorClient
         /// <summary>
         /// Address of server
         /// </summary>
-        public static string address { get; private set; }
+        public static string? address { get; private set; }
 
         /// <summary>
         /// Whether user wants to start server

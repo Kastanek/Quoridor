@@ -7,7 +7,7 @@ namespace QuoridorApplication
 {
     internal class Program
     {
-        private static Form form;
+        private static Form? form;
         [STAThread]
         static void Main(string[] args)
         {
@@ -36,12 +36,12 @@ namespace QuoridorApplication
                     {
                         Server server = new Server(ip, port);
                         Console.WriteLine("acceptiong");
-                        while (server.accepting)
+                        while (server.Accepting)
                         {
                             Thread.Sleep(5000);
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
                         return;
                     }

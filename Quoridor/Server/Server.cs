@@ -10,6 +10,7 @@
     using System.IO;
     using Newtonsoft.Json;
     using Common;
+    using System.Numerics;
 
     /// <summary>
     /// Server that hosts the game
@@ -75,9 +76,9 @@
         private readonly object sitWestLocker = new object();
 
         /// <summary>
-        /// Whether the server is accepting incoming connections
+        /// Whether the server is Accepting incoming connections
         /// </summary>
-        public bool accepting { get; private set; }
+        public bool Accepting { get; private set; }
 
         #endregion
 
@@ -98,7 +99,7 @@
             {
                 listenThread = new Thread(new ThreadStart(ListenForClients));
                 listenThread.Start();
-                accepting = true;
+                Accepting = true;
                 Console.WriteLine("QuoridorServer started.");
             }
             catch (SocketException)
@@ -115,7 +116,7 @@
         private void ListenForClients()
         {
             tcpServer.Start();
-            while (true)
+            while (Accepting)
 
             {
                 if (connectedClients.Count <= MAX_CLIENTS)
@@ -123,7 +124,7 @@
                     TcpClient client = tcpServer.AcceptTcpClient();
                     Console.WriteLine("Accepted new client.");
 
-                    Thread clientThread = new Thread(new ParameterizedThreadStart(HandleClientComm));
+                    Thread clientThread = new Thread(new ParameterizedThreadStart(HandleClientCommunication));
                     clientThread.Start(client);
 
                 }
@@ -136,161 +137,171 @@
         }
         /// <summary>
         /// Handles clients communivation
+        /// Main Server Loop
         /// </summary>
         /// <param name="client"></param>
-        /// <exception cref="ArgumentException"></exception>
-        private void HandleClientComm(object client)
+        private void HandleClientCommunication(object? client)
         {
+            if (client == null)
+                return;
             TcpClient tcpClient = (TcpClient)client;
             NetworkStream clientStream = tcpClient.GetStream();
 
-            byte[] bytesLength = new byte[4];
-            int bytesRead;
-            string serverMessage = "";
             try
             {
+                // after connection, process client info
 
+                var serverMessage = ReadMessageFromStream(clientStream);
+                var message = JsonConvert.DeserializeObject<TransferMessage>(serverMessage);
+                if ((message == null) || message.Type != TransferType.PLAYER_INFO) return;
+                var player = JsonConvert.DeserializeObject<Player>(message.Data, JsonSerialization.Settings);
+                var clientId = player.Id;
+                connectedClients[clientId] = tcpClient;
+                Console.WriteLine($"Client {player.Id} connected.");
+                players.Add(clientId, player);
 
-                bytesRead = ReadFully(clientStream, bytesLength, 0, 4);
-                int messageLength = BitConverter.ToInt32(bytesLength, 0);
-                byte[] messageBytes = new byte[messageLength];
-                ReadFully(clientStream, messageBytes, 0, messageLength);
-                serverMessage = Encoding.ASCII.GetString(messageBytes);
+                //Broadacst current lobby state to the new client
+                BroadcastLobby();
+                BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
+
+                // Handle any incoming messages
+                while (true)
+                {
+                    var clientUpdate = ReadMessageFromStream(clientStream);
+                    ProcessMessage(clientUpdate, player);
+                }
             }
             catch (Exception ex)
             {
-                return;
+                Console.WriteLine($"Error handling client communication: {ex.Message}");
+                HandleClientDisconnection(tcpClient);
             }
-            var message = JsonConvert.DeserializeObject<TransferMessage>(serverMessage);
-            var player = JsonConvert.DeserializeObject<Player>(message.Data, JsonSerialization.Settings);
-            var clientId = player.Id;
-            connectedClients[clientId] = tcpClient;
-            Console.WriteLine($"Client {player.Id} connected.");
-            players.Add(clientId, player);
-
-            BroadcastLobby();
-
-            BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
-            while (true)
-            {
-
-                try
-                {
-                    bytesRead = ReadFully(clientStream, bytesLength, 0, 4);
-                    int messageLength = BitConverter.ToInt32(bytesLength, 0);
-                    byte[] messageBytes = new byte[messageLength];
-                    ReadFully(clientStream, messageBytes, 0, messageLength);
-                    serverMessage = Encoding.ASCII.GetString(messageBytes);
-                }
-                catch (Exception ex)
-                {
-                    break;
-                }
-                var json = JsonConvert.DeserializeObject<TransferMessage>(serverMessage);
-
-                ///Action determined by TransferType is performed
-                switch (json.Type)
-                {
-                    //Handle incoming move from client
-                    case TransferType.MOVE:
-
-                        //Move critical section
-                        lock (moveLocker)
-                        {
-                            Move move = JsonConvert.DeserializeObject<Move>(json.Data);
-                            HandleMove(move, player);
-                            BroadcastPlayerOnTurn();
-                        }
-                        break;
-
-                    //Handle start of the game
-                    case TransferType.START:
-                        if (game.InProgress())
-                        {
-                            BroadcastEvent(TransferType.RESTORE);
-                        }
-                        else
-                        {
-                            if (!game.Start())
-                            {
-                                CreateMessageBytes(TransferType.START_FAILED, "Not enough players to start the game.");
-                                break;
-                            }
-                            BroadcastGameState();
-                            BroadcastPlayerOnTurn();
-                        }
-                        break;
-
-                    //Handle start of the game
-                    case TransferType.START_NEW:
-                        game.Reset();
-                        game.Start();
-                        game.Print();
-                        BroadcastGameState();
-                        BroadcastPlayerOnTurn();
-                        break;
-
-                    //Handle restart of the game
-                    case TransferType.RESTORE:
-                        game.Restore();
-                        BroadcastGameState();
-                        break;
-
-                    //Handle client sittings for all positions, critical sections
-                    case TransferType.SITTING_SOUTH:
-                        lock (sitSouthLocker)
-                        {
-                            Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
-                            game.SitSouth(players[id]);
-                            BroadcastLobby();
-
-                        }
-                        break;
-                    case TransferType.SITTING_NORTH:
-                        lock (sitNorthLocker)
-                        {
-                            Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
-                            game.SitNorth(players[id]);
-                            BroadcastLobby();
-
-                        }
-                        break;
-                    case TransferType.SITTING_EAST:
-                        lock (sitEastLocker)
-                        {
-                            Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
-                            game.SitEast(players[id]);
-                            BroadcastLobby();
-
-                        }
-                        break;
-                    case TransferType.SITTING_WEST:
-                        lock (sitWestLocker)
-                        {
-                            Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
-                            game.SitWest(players[id]);
-                            BroadcastLobby();
-
-                        }
-                        break;
-                    //Handle new chat messge
-                    case TransferType.CHAT:
-                        BroadcastMessage(TransferType.CHAT, json.Data);
-
-                        break;
-
-                    default:
-                        throw new ArgumentException();
-                }
-            }
-
-            HandleClientDisconnection(tcpClient);
         }
         #endregion
+        #region Server Loop helper methods
 
+        /// <summary>
+        /// Reads Message From Sream
+        /// </summary>
+        /// <param name="stream">stream to read from</param>
+        /// <returns>message retrieved from stream</returns>
+        private string ReadMessageFromStream(NetworkStream stream)
+        {
+            byte[] bytesLength = new byte[4];
+            int bytesRead = ReadFully(stream, bytesLength, 0, 4);
+            int messageLength = BitConverter.ToInt32(bytesLength, 0);
+            byte[] messageBytes = new byte[messageLength];
+            ReadFully(stream, messageBytes, 0, messageLength);
+            return Encoding.ASCII.GetString(messageBytes);
+        }
+
+        /// <summary>
+        /// Processes incoming messages
+        /// </summary>
+        /// <param name="serverMessage">Incoming message</param>
+        /// <param name="player">Player that has sent the message</param>
+        private void ProcessMessage(string serverMessage, Player player)
+        {
+            var json = JsonConvert.DeserializeObject<TransferMessage>(serverMessage);
+            if (json == null) return;
+
+            ///Action determined by TransferType is performed
+            switch (json.Type)
+            {
+                //Handle incoming move from client
+                case TransferType.MOVE:
+
+                    //Move critical section
+                    lock (moveLocker)
+                    {
+                        Move move = JsonConvert.DeserializeObject<Move>(json.Data);
+                        HandleMove(move, player);
+                        BroadcastPlayerOnTurn();
+                    }
+                    break;
+
+                //Handle start of the game
+                case TransferType.START:
+                    if (game.InProgress())
+                    {
+                        BroadcastEvent(TransferType.RESTORE);
+                    }
+                    else
+                    {
+                        if (!game.Start())
+                        {
+                            CreateMessageBytes(TransferType.START_FAILED, "Not enough players to start the game.");
+                            break;
+                        }
+                        BroadcastGameState();
+                        BroadcastPlayerOnTurn();
+                    }
+                    break;
+
+                //Handle start of the game
+                case TransferType.START_NEW:
+                    game.Reset();
+                    game.Start();
+                    game.Print();
+                    BroadcastGameState();
+                    BroadcastPlayerOnTurn();
+                    break;
+
+                //Handle restart of the game
+                case TransferType.RESTORE:
+                    game.Restore();
+                    BroadcastGameState();
+                    break;
+
+                //Handle client sittings for all positions, critical sections
+                case TransferType.SITTING_SOUTH:
+                    lock (sitSouthLocker)
+                    {
+                        Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                        game.SitSouth(players[id]);
+                        BroadcastLobby();
+                    }
+                    break;
+                case TransferType.SITTING_NORTH:
+                    lock (sitNorthLocker)
+                    {
+                        Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                        game.SitNorth(players[id]);
+                        BroadcastLobby();
+                    }
+                    break;
+                case TransferType.SITTING_EAST:
+                    lock (sitEastLocker)
+                    {
+                        Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                        game.SitEast(players[id]);
+                        BroadcastLobby();
+                    }
+                    break;
+                case TransferType.SITTING_WEST:
+                    lock (sitWestLocker)
+                    {
+                        Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                        game.SitWest(players[id]);
+                        BroadcastLobby();
+
+                    }
+                    break;
+                //Handle new chat messge
+                case TransferType.CHAT:
+                    BroadcastMessage(TransferType.CHAT, json.Data);
+                    break;
+            }
+        }
+
+        #endregion
         #region Communication Methods
 
         #region Helper Communication Methods
+
+
+
+
         /// <summary>
         /// Reads the stream until the buffer is full
         /// </summary>
@@ -322,7 +333,7 @@
         /// <param name="type">TransferType of the message</param>
         /// <param name="data">Data itself</param>
         /// <returns></returns>
-        private byte[] CreateMessageBytes<T>(TransferType type, T data = default(T))
+        private byte[] CreateMessageBytes<T>(TransferType type, T data = default)
         {
             var message = new TransferMessage
             {
