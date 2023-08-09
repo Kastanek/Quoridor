@@ -224,9 +224,7 @@
         /// <param name="player">Player that has sent the message</param>
         private void ProcessMessage(string serverMessage, Player player)
         {
-            var json = JsonConvert.DeserializeObject<TransferMessage>(serverMessage);
-            if (json == null) return;
-
+            var json = JsonConvert.DeserializeObject<TransferMessage>(serverMessage) ?? throw new Exception();
             ///Action determined by TransferType is performed
             switch (json.Type)
             {
@@ -548,16 +546,16 @@
             if (client == null) return;
             // Remove the client from the list of connected clients
             client.Close();
-            Guid clientId = connectedClients.FirstOrDefault(kvp => kvp.Value == client).Key;
+            Guid? clientId = connectedClients.FirstOrDefault(kvp => kvp.Value == client).Key;
 
             if (clientId == null) return;
 
-            connectedClients.TryRemove(clientId, out _);
-            players.TryRemove(clientId, out Player player);
-            game.RemovePlayer(player);
+            connectedClients.TryRemove((Guid)clientId, out _);
+            players.TryRemove((Guid)clientId, out Player? player);
 
-            Console.WriteLine($"Client {clientId} disconnected.");
             if (player == null) return;
+            game.RemovePlayer(player);
+            Console.WriteLine($"Client {clientId} disconnected.");
             BroadcastMessage(TransferType.DISCONNECT, player.Name);
             BroadcastLobby();
         }

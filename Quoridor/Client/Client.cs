@@ -138,7 +138,7 @@ namespace QuoridorClient
             {
                 SendMessageToServer(TransferType.ADMIN, clientId);
             }
-           
+
             Console.WriteLine("Connected to server.");
 
             //Start listening for server updates
@@ -180,7 +180,7 @@ namespace QuoridorClient
             }
         }
 
-       
+
 
         /// <summary>
         /// Sends Move to Server
@@ -283,12 +283,12 @@ namespace QuoridorClient
             {
                 var json = JsonConvert.DeserializeObject<TransferMessage>(message);
                 if (json == null)
-                    return;
+                    throw new ClientConnectionException("Data Transfer from server failed");
                 switch (json.Type)
                 {
                     case TransferType.GAMESTATE:
-                        var boardData = json.Data ?? throw new Exception();
-                        var board = JsonConvert.DeserializeObject<GameEntity[,]>(boardData, JsonSerialization.Settings) ?? throw new Exception("");
+                        var boardData = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
+                        var board = JsonConvert.DeserializeObject<GameEntity[,]>(boardData, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving GameState from server");
                         this.Invoke((MethodInvoker)delegate
                         {
                             if (!gameStart)
@@ -324,8 +324,8 @@ namespace QuoridorClient
 
 
                     case TransferType.LOBBY:
-                        var lobbyData = json.Data ?? throw new Exception();
-                        var players = JsonConvert.DeserializeObject<Player[]>(lobbyData, JsonSerialization.Settings) ?? throw new Exception();
+                        var lobbyData = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
+                        var players = JsonConvert.DeserializeObject<Player[]>(lobbyData, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving Lobby state from server");
                         this.Invoke((MethodInvoker)delegate
                         {
                             ResetLobbyGameState();
@@ -376,8 +376,8 @@ namespace QuoridorClient
                     case TransferType.CHAT:
                         this.Invoke((MethodInvoker)delegate
                         {
-                            var chatData = json.Data ?? throw new Exception();
-                            var chatMessage = JsonConvert.DeserializeObject<ChatMessage>(chatData, JsonSerialization.Settings) ?? throw new Exception();
+                            var chatData = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
+                            var chatMessage = JsonConvert.DeserializeObject<ChatMessage>(chatData, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving Chat message from server");
                             AppendColoredText(chat, $"{chatMessage.Player.Name}: {chatMessage.Message}{Environment.NewLine}", Color.FromArgb(chatMessage.Player.color));
                             chatText.Text = string.Empty;
 
@@ -391,8 +391,8 @@ namespace QuoridorClient
 
                         break;
                     case TransferType.HELP:
-                        var movesData = json.Data ?? throw new Exception();
-                        var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(movesData, JsonSerialization.Settings) ?? throw new Exception();
+                        var movesData = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
+                        var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(movesData, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving moves help from server");
                         foreach (var move in moves)
                             Console.WriteLine(move);
                         this.Invoke((MethodInvoker)delegate
@@ -402,8 +402,8 @@ namespace QuoridorClient
 
                         break;
                     case TransferType.ONMOVE:
-                        var data = json.Data ?? throw new Exception();
-                        var player = JsonConvert.DeserializeObject<Player>(data, JsonSerialization.Settings) ?? throw new Exception();
+                        var data = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
+                        var player = JsonConvert.DeserializeObject<Player>(data, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving player on turn from server");
                         this.Invoke((MethodInvoker)delegate
                         {
                             onTurnText.Text = player.Name;
@@ -463,7 +463,7 @@ namespace QuoridorClient
                 {
                     var destination = points[0];
                     points.RemoveAt(0);
-                    if (destination.X == null)
+                    if (destination.X == null && destination.Y != null)
                     {
                         for (var i = 0; i < squares.GetLength(1); i++)
                         {
@@ -473,7 +473,7 @@ namespace QuoridorClient
                             squares[i, y].Highlight();
                         }
                     }
-                    if (destination.Y == null)
+                    if (destination.Y == null && destination.X != null)
                     {
                         for (var i = 0; i < squares.GetLength(0); i++)
                         {
@@ -483,13 +483,18 @@ namespace QuoridorClient
                             squares[x, i].Highlight();
                         }
                     }
+
                     foreach (var point in points)
                     {
-                        //Map from Game to UI
-                        MoveMapper.MapSquareFromGameToUI((int)point.X, (int)point.Y, out int x, out int y);
+                        if (point.X != null && point.Y != null)
+                        {
+                            //Map from Game to UI
+                            MoveMapper.MapSquareFromGameToUI((int)point.X, (int)point.Y, out int x, out int y);
 
-                        squares[x, y].PlacePawn(Color.PapayaWhip);
+                            squares[x, y].PlacePawn(Color.PapayaWhip);
+                        }
                     }
+
                 }
                 isHelpShown = true;
             }
@@ -499,7 +504,7 @@ namespace QuoridorClient
                 {
                     var destination = points[0];
                     points.RemoveAt(0);
-                    if (destination.X == null)
+                    if (destination.X == null && destination.Y != null)
                     {
                         for (var i = 0; i < squares.GetLength(1); i++)
                         {
@@ -510,7 +515,7 @@ namespace QuoridorClient
                         }
 
                     }
-                    if (destination.Y == null)
+                    if (destination.Y == null && destination.X != null)
                     {
                         for (var i = 0; i < squares.GetLength(0); i++)
                         {
@@ -522,10 +527,13 @@ namespace QuoridorClient
                     }
                     foreach (var point in points)
                     {
-                        //Map from Game to UI
-                        MoveMapper.MapSquareFromGameToUI((int)point.X, (int)point.Y, out int x, out int y);
+                        if (point.X != null && point.Y != null)
+                        {
+                            //Map from Game to UI
+                            MoveMapper.MapSquareFromGameToUI((int)point.X, (int)point.Y, out int x, out int y);
 
-                        squares[x, y].RemovePawn();
+                            squares[x, y].RemovePawn();
+                        }
                     }
                 }
                 isHelpShown = false;

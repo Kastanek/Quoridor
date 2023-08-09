@@ -108,8 +108,7 @@ namespace QuoridorClient
             Port = (int)serverPortNumeric.Value;
 
             Address = serverAddressTextBox.Text;
-
-            if (!IPAddress.TryParse(Address, out IPAddress ipAddress))
+            if (!IPAddress.TryParse(Address, out _))
             {
                 MessageBox.Show("Address must be a valid IP Address");
                 return;
@@ -140,7 +139,7 @@ namespace QuoridorClient
         {
             Port = (int)clientPortNumeric.Value;
             Address = addressTextBox.Text;
-            if (!IPAddress.TryParse(Address, out IPAddress ipAddress))
+            if (!IPAddress.TryParse(Address, out _))
             {
                 MessageBox.Show("Address must be a valid IP Address");
                 return;
