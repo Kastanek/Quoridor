@@ -117,7 +117,7 @@ namespace QuoridorClient
                 throw new ClientConnectionException("Unexpected Client error: client disconnected");
             }
 
-           
+
 
         }
         #endregion
@@ -134,6 +134,11 @@ namespace QuoridorClient
             client = new TcpClient(address, port);
             stream = client.GetStream();
             SendMessageToServer(TransferType.PLAYER_INFO, new Player(clientId, name));
+            if (admin)
+            {
+                SendMessageToServer(TransferType.ADMIN, clientId);
+            }
+           
             Console.WriteLine("Connected to server.");
 
             //Start listening for server updates
@@ -175,6 +180,7 @@ namespace QuoridorClient
             }
         }
 
+       
 
         /// <summary>
         /// Sends Move to Server
@@ -371,9 +377,8 @@ namespace QuoridorClient
                         this.Invoke((MethodInvoker)delegate
                         {
                             var chatData = json.Data ?? throw new Exception();
-                            var chatMessage = JsonConvert.DeserializeObject<string>(chatData, JsonSerialization.Settings) ?? throw new Exception();
-                            chat.AppendText(chatMessage);
-                            chat.AppendText(Environment.NewLine);
+                            var chatMessage = JsonConvert.DeserializeObject<ChatMessage>(chatData, JsonSerialization.Settings) ?? throw new Exception();
+                            AppendColoredText(chat, $"{chatMessage.Player.Name}: {chatMessage.Message}{Environment.NewLine}", Color.FromArgb(chatMessage.Player.color));
                             chatText.Text = string.Empty;
 
                         });
@@ -658,6 +663,16 @@ namespace QuoridorClient
             }
         }
 
+        private void AppendColoredText(RichTextBox rtb, string text, Color color)
+        {
+            rtb.SelectionStart = rtb.TextLength;
+            rtb.SelectionLength = 0;
+
+            rtb.SelectionColor = color;
+            rtb.AppendText(text);
+            rtb.SelectionColor = rtb.ForeColor;  // Reset to default color
+        }
+
         /// <summary>
         /// Exits the App and closes all resources
         /// </summary>
@@ -688,7 +703,7 @@ namespace QuoridorClient
                         }
                         menuForm.Show();
                         this.Hide();
-                        
+
                     });
                 }
             }
@@ -751,7 +766,19 @@ namespace QuoridorClient
         /// <param name="e"></param>
         private void ChatButtonClick(object sender, EventArgs e)
         {
-            SendMessageToServer(TransferType.CHAT, $"{name}: {chatText.Text}");
+            SendMessageToServer(TransferType.CHAT, chatText.Text);
+        }
+
+        private void RichTextBox1LinkClicked(object sender, LinkClickedEventArgs e)
+        {
+            string link = e.LinkText;
+
+            if (!link.StartsWith("http://") && !link.StartsWith("https://"))
+            {
+                link = "http://" + link;
+            }
+
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd", $"/c start {link}") { CreateNoWindow = true });
         }
 
         /// <summary>

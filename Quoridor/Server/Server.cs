@@ -10,9 +10,15 @@
     using Common;
     using System.IO;
     using Newtonsoft.Json;
+    using System.Data;
+    using System.Collections;
+    using static QuoridorServer.Server;
+    using System.Xml.Linq;
+    using System.ComponentModel.Design;
+
 
     /// <summary>
-    /// Server that hosts the game
+    /// QuoridorServer that hosts the game
     /// Uses TCP protocol via .NET.Sockets's TcpListener and TcpClient
     /// </summary>
     public class Server
@@ -79,6 +85,11 @@
         /// </summary>
         public bool Accepting { get; private set; }
 
+        private Guid admin;
+
+        //public PlayersInfo info { get; private set; }
+
+        private IReadOnlyDictionary<string, ChatCommand> commands;
         #endregion
 
         #region Constructor
@@ -89,8 +100,19 @@
         /// <param name="ipAddress">server IP Address, default localhost</param>
         /// <param name="port">server port, default 1234</param>
         /// <exception cref="Exception"></exception>
-        public Server(string ipAddress, int port = 1234)
+        public Server(string ipAddress, int port)
         {
+            //this.info = new PlayersInfo(this);
+            commands = new Dictionary<string, ChatCommand>()
+                {
+            {"help",new Help() },
+            {"rules",new Rules() },
+            {"wiki" ,new Rules() },
+
+            {"players",new PlayersInfo(this) },
+                {"kick",new Kick(this) }
+
+            };
             game = new Game(9);
             tcpServer = new TcpListener(IPAddress.Parse(ipAddress), port);
             Console.WriteLine($"Starting server {ipAddress} on port {port}");
@@ -136,7 +158,7 @@
         }
         /// <summary>
         /// Handles clients communivation
-        /// Main Server Loop
+        /// Main QuoridorServer Loop
         /// </summary>
         /// <param name="client"></param>
         private void HandleClientCommunication(object? client)
@@ -157,11 +179,12 @@
                 var clientId = player.Id;
                 connectedClients[clientId] = tcpClient;
                 Console.WriteLine($"Client {player.Id} connected.");
-                players[clientId]= player;
+                players[clientId] = player;
 
                 //Broadacst current lobby state to the new client
                 BroadcastLobby();
-                BroadcastMessage(TransferType.CHAT, $"{player.Name} has joined the game.");
+                BroadcastChatMessage(player, $"{player.Name} has joined the game.");
+
 
                 // Handle any incoming messages
                 while (true)
@@ -289,9 +312,23 @@
                 //Handle new chat messge
                 case TransferType.CHAT:
                     var chat = JsonConvert.DeserializeObject<string>(json.Data);
-                    BroadcastMessage(TransferType.CHAT, chat);
+                    if (chat.StartsWith('!'))
+                        chat = HandleCommand(player.Id, chat.Substring(1).Split(" ", StringSplitOptions.RemoveEmptyEntries));
+                    BroadcastChatMessage(player, chat);
                     break;
+                case TransferType.ADMIN:
+                    admin = JsonConvert.DeserializeObject<Guid>(json.Data);
+                    BroadcastChatMessage(player, $"Player {players[admin].Name} is Admin");
+                    break;
+
+
+
             }
+        }
+
+        private string HandleCommand(Guid author, params string[] command)
+        {
+            return commands.GetValueOrDefault(command[0], commands["help"]).Execute(author, command);
         }
 
         #endregion
@@ -405,6 +442,12 @@
             BroadcastToAllClients(bytes);
         }
 
+        private void BroadcastChatMessage(Player player, string message)
+        {
+            var chatMessage = new ChatMessage(player, message);
+            var bytes = CreateMessageBytes(TransferType.CHAT, chatMessage);
+            BroadcastToAllClients(bytes);
+        }
         /// <summary>
         /// Broadcasts moves Help to specified client
         /// </summary>
@@ -501,18 +544,78 @@
         /// <param name="client"></param>
         private void HandleClientDisconnection(TcpClient client)
         {
-            client.Close();
 
+            if (client == null) return;
             // Remove the client from the list of connected clients
-            Guid clientId = connectedClients.First(kvp => kvp.Value == client).Key;
-            connectedClients.TryRemove(clientId, out TcpClient removed);
-            game.RemovePlayer(players[clientId]);
-            BroadcastMessage(TransferType.DISCONNECT, players[clientId].Name);
-            players.Remove(clientId,out Player player);
+            client.Close();
+            Guid clientId = connectedClients.FirstOrDefault(kvp => kvp.Value == client).Key;
+
+            if (clientId == null) return;
+
+            connectedClients.TryRemove(clientId, out _);
+            players.TryRemove(clientId, out Player player);
+            game.RemovePlayer(player);
 
             Console.WriteLine($"Client {clientId} disconnected.");
+            if (player == null) return;
+            BroadcastMessage(TransferType.DISCONNECT, player.Name);
             BroadcastLobby();
         }
+
         #endregion
+
+        public interface ChatCommand
+        {
+            string Execute(Guid author, params string[] args);
+        }
+
+
+        public class Rules : ChatCommand
+        {
+            public string Execute(Guid author, params string[] args)
+            {
+                return "https://www.ultraboardgames.com/quoridor/game-rules.php";
+            }
+        }
+        public class Help : ChatCommand
+        {
+            public string Execute(Guid author, params string[] args)
+            {
+                return "help";
+            }
+        }
+        public class PlayersInfo : ChatCommand
+        {
+            private Server server;
+            public PlayersInfo(Server server)
+            {
+                this.server = server;
+            }
+            public string Execute(Guid author, params string[] args)
+            {
+                return string.Join("\n ", server.players.Select(kvp => $"{kvp.Key} - {kvp.Value.Name}"));
+            }
+        }
+        public class Kick : ChatCommand
+        {
+            private Server server;
+            public Kick(Server server)
+            {
+                this.server = server;
+            }
+
+            public string Execute(Guid author, params string[] args)
+            {
+                if (author != server.admin) return "Unauthorized command";
+                if (args.Length != 2) return "Command Failed";
+                if (!Guid.TryParse(args[1], out var guid)) return "Command Failed";
+                if (!server.players.TryGetValue(guid, out var player)) return "Command failed";
+                if (guid == server.admin) return "Admin his kicking himself!";
+                server.HandleClientDisconnection(server.connectedClients[guid]);
+                return $"Ouch!{player.Name} got kicked out by admin!";
+            }
+        }
+
+
     }
 }

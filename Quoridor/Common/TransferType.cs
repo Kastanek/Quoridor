@@ -27,6 +27,7 @@ namespace Common
         SITTING_EAST,
         SITTING_WEST,
         START_FAILED,
-        ONMOVE
+        ONMOVE,
+        ADMIN
     }
 }

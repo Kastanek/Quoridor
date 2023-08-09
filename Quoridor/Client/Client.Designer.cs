@@ -1,4 +1,6 @@
-﻿namespace QuoridorClient
+﻿using System.Windows.Forms;
+
+namespace QuoridorClient
 {
     partial class Client
     {
@@ -35,7 +37,6 @@
             lobby = new Panel();
             chatText = new TextBox();
             chatButton = new Button();
-            chat = new TextBox();
             startGame = new Button();
             playerSouth = new TextBox();
             playerEast = new TextBox();
@@ -51,6 +52,7 @@
             player3 = new TextBox();
             player4 = new TextBox();
             gamePanel = new Panel();
+            chat = new RichTextBox();
             lobby.SuspendLayout();
             gamePanelWrapper.SuspendLayout();
             SuspendLayout();
@@ -94,9 +96,9 @@
             // 
             // lobby
             // 
+            lobby.Controls.Add(chat);
             lobby.Controls.Add(chatText);
             lobby.Controls.Add(chatButton);
-            lobby.Controls.Add(chat);
             lobby.Controls.Add(startGame);
             lobby.Controls.Add(playerSouth);
             lobby.Controls.Add(playerEast);
@@ -131,16 +133,6 @@
             chatButton.Text = "Chat!";
             chatButton.UseVisualStyleBackColor = true;
             chatButton.Click += ChatButtonClick;
-            // 
-            // chat
-            // 
-            chat.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            chat.Location = new Point(1068, 56);
-            chat.Multiline = true;
-            chat.Name = "chat";
-            chat.ReadOnly = true;
-            chat.Size = new Size(474, 697);
-            chat.TabIndex = 12;
             // 
             // startGame
             // 
@@ -225,7 +217,7 @@
             gamePanelWrapper.Controls.Add(player4);
             gamePanelWrapper.Controls.Add(gamePanel);
             gamePanelWrapper.Cursor = Cursors.IBeam;
-            gamePanelWrapper.Location = new Point(45, 26);
+            gamePanelWrapper.Location = new Point(45, 12);
             gamePanelWrapper.Name = "gamePanelWrapper";
             gamePanelWrapper.Size = new Size(1583, 955);
             gamePanelWrapper.TabIndex = 6;
@@ -303,13 +295,24 @@
             gamePanel.Size = new Size(750, 750);
             gamePanel.TabIndex = 1;
             // 
+            // chat
+            // 
+            chat.Location = new Point(1068, 37);
+            chat.Name = "chat";
+            chat.ReadOnly = true;
+            chat.Size = new Size(474, 716);
+            chat.TabIndex = 15;
+            chat.Text = "";
+            chat.LinkClicked += RichTextBox1LinkClicked;
+
+            // 
             // Client
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1640, 1003);
-            Controls.Add(gamePanelWrapper);
             Controls.Add(lobby);
+            Controls.Add(gamePanelWrapper);
             Name = "Client";
             Text = "QuoridorClient";
             lobby.ResumeLayout(false);
@@ -338,10 +341,10 @@
         private TextBox player2;
         private TextBox player3;
         private TextBox player4;
-        private TextBox chat;
         private TextBox chatText;
         private Button chatButton;
         private TextBox onTurnText;
         private Label onTurnLabel;
+        private RichTextBox chat;
     }
 }

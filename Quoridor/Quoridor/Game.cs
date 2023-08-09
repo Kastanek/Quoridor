@@ -696,11 +696,10 @@ namespace Common
         /// <param name="player"></param>
         public void RemovePlayer(Player player)
         {
-            if (players.Contains(player))
-            {
 
-                players[Array.IndexOf(players, player)] = null;
-            }
+            int index = Array.FindIndex(players, i => i == player);
+            if (index != -1)
+                players[index] = null;
         }
         /// <summary>
         /// Prints text representation of the board
