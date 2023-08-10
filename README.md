@@ -311,3 +311,9 @@ public bool SitNorth(Player player) // Variants exist for South, East, and West
 Assigns a player to a specific cardinal direction in the game setup.
 
 ### Diagram
+![](docsimg/diagram.svg)
+## Possible extensions
+- Login system --> Player and Games Database
+- Limited time for Game --> Chess clock like mechanism
+- AI for single-player
+- More chat commands
