@@ -150,8 +150,6 @@ namespace QuoridorClient
             }
         }
 
-
-
         /// <summary>
         /// Sends Move to Server
         /// </summary>

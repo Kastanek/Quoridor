@@ -95,7 +95,7 @@
         #region Constructor
         /// <summary>
         /// Constructor for the server
-        /// Initializes the server and Game state and starts listening for incoming connections
+        /// Initializes the server, Game state, commands and the listenThread
         /// </summary>
         /// <param name="ipAddress">server IP Address, default localhost</param>
         /// <param name="port">server port, default 1234</param>
@@ -113,11 +113,21 @@
             };
             game = new Game(9);
             tcpServer = new TcpListener(IPAddress.Parse(ipAddress), port);
+            listenThread = new Thread(new ThreadStart(ListenForClients));
             Console.WriteLine($"Starting server on {ipAddress} port {port}");
+        }
+        #endregion
+
+        #region ServerLoops
+        /// <summary>
+        /// Starts the server and starts listening for incoming connections
+        /// </summary>
+        /// <exception cref="Exception"></exception>
+        public void Start()
+        {         
             try
             {
                 tcpServer.Start();
-                listenThread = new Thread(new ThreadStart(ListenForClients));
                 listenThread.Start();
                 Accepting = true;
                 Console.WriteLine("QuoridorServer started.");
@@ -127,9 +137,6 @@
                 throw new Exception("Couldn't start server");
             }
         }
-        #endregion
-
-        #region ServerLoops
         /// <summary>
         /// Listens for incoming connections and starts a new thread for each client
         /// </summary>

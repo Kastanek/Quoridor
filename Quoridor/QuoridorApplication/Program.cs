@@ -43,6 +43,7 @@ namespace QuoridorApplication
                     try
                     {
                         Server server = new Server(ip, port);
+                        server.Start();
                         while (server.Accepting)
                         {
                             Thread.Sleep(5000);
@@ -54,7 +55,6 @@ namespace QuoridorApplication
                         return;
                     }
                 }
-
             }
         }
     }
