@@ -64,7 +64,7 @@ namespace QuoridorClient
         #endregion
 
         #region Constructor
-        public Client(string name, string address, int port, MenuForm menu, bool admin = false)
+        public Client(string name, MenuForm menu, bool admin = false)
         {
             InitializeComponent();
             this.name = name;
@@ -91,33 +91,6 @@ namespace QuoridorClient
             {
                 startGame.Visible = true;
             }
-            try
-            {
-                ConnectToServer(address, port);
-            }
-            catch (ArgumentNullException)
-            {
-                throw new ClientConnectionException("Could not connect to server");
-            }
-            catch (ArgumentOutOfRangeException)
-            {
-                throw new ClientConnectionException("Could not connect to server: selected Port is out of range");
-            }
-            catch (SocketException)
-            {
-                throw new ClientConnectionException("Could not connect to server: there is no server available on selected Address and Port");
-            }
-            catch (IOException)
-            {
-                throw new ClientConnectionException("Unexpected Client error: ");
-
-            }
-            catch (ObjectDisposedException)
-            {
-                throw new ClientConnectionException("Unexpected Client error: client disconnected");
-            }
-
-
 
         }
         #endregion
@@ -145,8 +118,6 @@ namespace QuoridorClient
 
             Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
             serverListenThread.Start();
-
-
         }
 
         private byte[] CreateMessageBytes<T>(TransferType type, T? data = default)
@@ -246,11 +217,8 @@ namespace QuoridorClient
                 }
                 catch (Exception ex)
                 {
-                   // this.Invoke((MethodInvoker)delegate
-                    //{
-                        menuForm.Show();
-                        this.Hide();
-                    //});
+                    menuForm.Show();
+                    this.Hide();
                     MessageBox.Show("Disconnected From Server!\n" + ex.Message);
                     Console.WriteLine("Disconnected From Server!\n" + ex.Message);
                     return;
@@ -603,7 +571,6 @@ namespace QuoridorClient
             else
             {
                 sitButton.Enabled = false;
-                sitButton.Cursor = Cursors.No;
                 sitButton.BackColor = Color.Gray;
             }
         }

@@ -166,18 +166,19 @@ namespace QuoridorClient
         /// <param name="admin">server Address</param>
         private void InitializeGameClient(string name, string address, int port, bool admin = false)
         {
-            Client client;
+            Client client = new Client(name, this, admin);
             try
             {
-                client = new Client(name, address, port, this, admin);
+                client.ConnectToServer(address,port);
+                client.Show();
+                this.Hide();
             }
             catch (ClientConnectionException ex)
             {
                 MessageBox.Show(ex.Message);
                 return;
             }
-            client.Show();
-            this.Hide();
+           
         }
 
         /// <summary>

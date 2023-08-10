@@ -116,6 +116,7 @@
             Console.WriteLine($"Starting server on {ipAddress} port {port}");
             try
             {
+                tcpServer.Start();
                 listenThread = new Thread(new ThreadStart(ListenForClients));
                 listenThread.Start();
                 Accepting = true;
@@ -134,7 +135,6 @@
         /// </summary>
         private void ListenForClients()
         {
-            tcpServer.Start();
             Console.WriteLine("Server is accepting incoming client connections...");
             while (Accepting)
 
