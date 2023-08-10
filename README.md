@@ -149,12 +149,12 @@ Here's a brief rundown of some core methods:
 ### Exchange format
 
 ```cs
- public class TransferMessage
-    {
-        public TransferType Type { get; init; }
+public class TransferMessage
+{
+    public TransferType Type { get; init; }
         
-        public string? Data { get; init; }
-    }
+    public string? Data { get; init; }
+}
 ```
 
 Both Client and Server communicate using JSON serialized objects of the TransferMessage class,
@@ -163,17 +163,17 @@ which encapsulates the type of transfer and its associated data.
 ### Writing to stream
 
 ```cs
- private byte[] CreateMessageBytes<T>(TransferType type, T? data = default)
-        {
-            var message = new TransferMessage
-            {
-                Type = type,
-                Data = data != null ? JsonConvert.SerializeObject(data, JsonSerialization.Settings) : null
-            };
-            var json = JsonConvert.SerializeObject(message);
-            return Encoding.ASCII.GetBytes(json);
+private byte[] CreateMessageBytes<T>(TransferType type, T? data = default)
+{
+    var message = new TransferMessage
+    {
+        Type = type,
+        Data = data != null ? JsonConvert.SerializeObject(data, JsonSerialization.Settings) : null
+    };
+    var json = JsonConvert.SerializeObject(message);
+    return Encoding.ASCII.GetBytes(json);
 
-        }
+ }
 ```
 
 This method serializes an object into a byte array ready for transmission.
@@ -181,30 +181,30 @@ First, it determines the length of the message to ensure that it's read in its e
 promoting safer communication.
 
 ```cs
- private void BroadcastToAllClients(byte[] messageBytes)
-        {
-            byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
-            foreach (var client in connectedClients.Values)
-            {
-                NetworkStream clientStream = client.GetStream();
-                clientStream.Write(lengthBytes, 0, lengthBytes.Length);
-                clientStream.Write(messageBytes, 0, messageBytes.Length);
-            }
-        }
+private void BroadcastToAllClients(byte[] messageBytes)
+{
+    byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
+    foreach (var client in connectedClients.Values)
+    {
+        NetworkStream clientStream = client.GetStream();
+        clientStream.Write(lengthBytes, 0, lengthBytes.Length);
+        clientStream.Write(messageBytes, 0, messageBytes.Length);
+    }
+}
 ```
 
 This method takes the created bytes and writes them to the stream
 
 ```cs
-  private string ReadMessageFromStream(NetworkStream stream)
-        {
-            byte[] bytesLength = new byte[4];
-            int bytesRead = ReadFully(stream, bytesLength, 0, 4);
-            int messageLength = BitConverter.ToInt32(bytesLength, 0);
-            byte[] messageBytes = new byte[messageLength];
-            ReadFully(stream, messageBytes, 0, messageLength);
-            return Encoding.ASCII.GetString(messageBytes);
-        }
+private string ReadMessageFromStream(NetworkStream stream)
+{
+    byte[] bytesLength = new byte[4];
+    int bytesRead = ReadFully(stream, bytesLength, 0, 4);
+    int messageLength = BitConverter.ToInt32(bytesLength, 0);
+    byte[] messageBytes = new byte[messageLength];
+    ReadFully(stream, messageBytes, 0, messageLength);
+    return Encoding.ASCII.GetString(messageBytes);
+}
 ```
 
 This method retrieves messages from the given stream, ensuring data completeness by first determining the message length.
@@ -242,9 +242,9 @@ This is a Windows Forms project that consists of 2 forms:
 You can often see this code fragment that allows to update the main UI thread from other threads
 ```cs
 this.Invoke((MethodInvoker)delegate
-     {
+{
      
-     );}
+});
 ```
 ### Common
 
@@ -286,27 +286,26 @@ The board employs the FlyWeight design pattern, with EmptySquare and EmptyWall c
 The game provides several public methods to interact with the game state, here are the most important ones:
 
 ```cs
- public bool Start()
+public bool Start()
 ```
 
 Initiates the game, returning true if player count and positions allow the game to start.
 
-cs
 
 ```cs
-  public MoveType MovePlayer(Player player, int x, int y)
+public MoveType MovePlayer(Player player, int x, int y)
 ```
 
 Relocates a player to a new square, provided the move is valid.
 
 ```cs
-  public bool PlaceWall(Player player, int x, int y, WallOrientation orientation)
+public bool PlaceWall(Player player, int x, int y, WallOrientation orientation)
 ```
 
 Positions a wall on the board, given valid coordinates.
 
 ```cs
-ublic bool SitNorth(Player player) // Variants exist for South, East, and West
+public bool SitNorth(Player player) // Variants exist for South, East, and West
 ```
 
 Assigns a player to a specific cardinal direction in the game setup.
