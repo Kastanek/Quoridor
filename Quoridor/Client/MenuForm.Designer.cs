@@ -321,7 +321,6 @@
             Controls.Add(ExitButton);
             Margin = new Padding(3, 4, 3, 4);
             Name = "MenuForm";
-            Text = "Common";
             MenuPanel.ResumeLayout(false);
             MenuPanel.PerformLayout();
             startPanel.ResumeLayout(false);

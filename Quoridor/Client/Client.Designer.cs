@@ -35,6 +35,7 @@ namespace QuoridorClient
             sitWest = new Button();
             playerWest = new TextBox();
             lobby = new Panel();
+            chat = new RichTextBox();
             chatText = new TextBox();
             chatButton = new Button();
             startGame = new Button();
@@ -52,7 +53,6 @@ namespace QuoridorClient
             player3 = new TextBox();
             player4 = new TextBox();
             gamePanel = new Panel();
-            chat = new RichTextBox();
             lobby.SuspendLayout();
             gamePanelWrapper.SuspendLayout();
             SuspendLayout();
@@ -113,6 +113,16 @@ namespace QuoridorClient
             lobby.Name = "lobby";
             lobby.Size = new Size(1566, 969);
             lobby.TabIndex = 5;
+            // 
+            // chat
+            // 
+            chat.Location = new Point(1068, 37);
+            chat.Name = "chat";
+            chat.ReadOnly = true;
+            chat.Size = new Size(474, 716);
+            chat.TabIndex = 15;
+            chat.Text = "";
+            chat.LinkClicked += RichTextBox1LinkClicked;
             // 
             // chatText
             // 
@@ -295,17 +305,6 @@ namespace QuoridorClient
             gamePanel.Size = new Size(750, 750);
             gamePanel.TabIndex = 1;
             // 
-            // chat
-            // 
-            chat.Location = new Point(1068, 37);
-            chat.Name = "chat";
-            chat.ReadOnly = true;
-            chat.Size = new Size(474, 716);
-            chat.TabIndex = 15;
-            chat.Text = "";
-            chat.LinkClicked += RichTextBox1LinkClicked;
-
-            // 
             // Client
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -314,7 +313,6 @@ namespace QuoridorClient
             Controls.Add(lobby);
             Controls.Add(gamePanelWrapper);
             Name = "Client";
-            Text = "QuoridorClient";
             lobby.ResumeLayout(false);
             lobby.PerformLayout();
             gamePanelWrapper.ResumeLayout(false);

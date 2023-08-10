@@ -177,10 +177,10 @@ namespace Common
             }
         }
         /// <summary>
-        /// Checks whether there is a game in progress running
+        /// Checks whether there is a game in progress running for the current number of players
         /// </summary>
         /// <returns>true if game is in progress</returns>
-        public bool InProgress()
+        public bool InProgressForThisPlayers()
         {
             int playerCounts = players.Where(item => item != null).Count();
             switch (playerCounts)
@@ -195,6 +195,14 @@ namespace Common
                 default: return false;
 
             }
+        }
+        /// <summary>
+        /// Checks whether there is any game in progress
+        /// </summary>
+        /// <returns>true ig game for any number of players is in progress</returns>
+        public bool InProgress()
+        {
+            return inProgressTwoPlayers|| inProgressThreePlayers || inProgressFourPlayers;
         }
         /// <summary>
         /// Determines possible moves for player and his final destination
@@ -396,6 +404,8 @@ namespace Common
             {
 
                 inProgressTwoPlayers = false;
+                inProgressFourPlayers = false;
+                inProgressThreePlayers = false;
                 winner = player;
                 Console.WriteLine($"Player \"{player.Name}\" won");
             }
@@ -666,8 +676,9 @@ namespace Common
         /// <returns></returns>
         private bool SitPosition(Player player, int position)
         {
-            if (position > 3)
-                return false;
+            //cannot sit on any position when game is running
+                if (position > 3)
+                    return false;
 
             if (players[position] == player)
             {
@@ -716,6 +727,8 @@ namespace Common
         {
             InitPlayersForGame();
             inProgressTwoPlayers = true;
+            inProgressFourPlayers = false;
+            inProgressThreePlayers = false;
         }
         /// <summary>
         /// Starts the game with four players
@@ -724,6 +737,8 @@ namespace Common
         {
             InitPlayersForGame();
             inProgressFourPlayers = true;
+            inProgressThreePlayers = false;
+            inProgressTwoPlayers = false;
         }
         /// <summary>
         /// Starts the game with three players
@@ -732,6 +747,8 @@ namespace Common
         {
             InitPlayersForGame();
             inProgressThreePlayers = true;
+            inProgressFourPlayers = false;
+            inProgressTwoPlayers = false;
         }
         /// <summary>
         /// Inits the players' propertries at game start

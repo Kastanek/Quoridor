@@ -16,7 +16,7 @@ namespace QuoridorApplication
         /// <param name="args"></param>
         static void Main(string[] args)
         {
-            var startSertverThread = new Thread(StartServer);
+            var startSertverThread = new Thread(Start);
             startSertverThread.Start();
             form = new MenuForm();
             Application.EnableVisualStyles();
@@ -27,7 +27,7 @@ namespace QuoridorApplication
         /// <summary>
         /// Checks whether player wants to start the server and starts it
         /// </summary>
-        public static void StartServer()
+        public static void Start()
         {
             while (!MenuForm.Shutdown)
             {

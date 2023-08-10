@@ -169,7 +169,7 @@ namespace QuoridorClient
             Client client;
             try
             {
-                client = new Client(name, address, port,this, admin);
+                client = new Client(name, address, port, this, admin);
             }
             catch (ClientConnectionException ex)
             {

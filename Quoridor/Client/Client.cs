@@ -326,8 +326,12 @@ namespace QuoridorClient
                     case TransferType.LOBBY:
                         var lobbyData = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
                         var players = JsonConvert.DeserializeObject<Player[]>(lobbyData, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving Lobby state from server");
+                        gameStart = false;
                         this.Invoke((MethodInvoker)delegate
                         {
+
+                            SwitchPanel(lobby);
+
                             ResetLobbyGameState();
                             UpdateLobby(playerNorth, sitNorth, lobbySquares[0, 4], players[0]);
                             UpdateLobby(playerSouth, sitSouth, lobbySquares[8, 4], players[2]);
@@ -341,7 +345,6 @@ namespace QuoridorClient
 
 
                         });
-
                         break;
                     case TransferType.WINNER:
                         Console.WriteLine($"Winner {json.Data}");
@@ -360,6 +363,7 @@ namespace QuoridorClient
                     case TransferType.RESTORE:
                         if (admin)
                         {
+                            gameStart = false;
                             DialogResult dialogResult = MessageBox.Show("There is a stored game state on a server. If you want to recover it, select Yes. If you want to start a new game, select No.",
                                                       "Recover Game", MessageBoxButtons.YesNo);
 
@@ -439,7 +443,8 @@ namespace QuoridorClient
         /// <param name="panelToShow">panel to be switched to and showe</param>
         private void SwitchPanel(Panel panelToShow)
         {
-
+            if (panelToShow.Visible)
+                return;
             foreach (Control control in Controls)
             {
                 if (control is Panel panel)
@@ -694,10 +699,8 @@ namespace QuoridorClient
 
                 if (admin)
                 {
-                    this.Invoke((MethodInvoker)delegate
-                    {
-                        SwitchPanel(lobby);
-                    });
+                    SendMessageToServer<object>(TransferType.LOBBY);
+
                 }
 
                 else

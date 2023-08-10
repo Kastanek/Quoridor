@@ -11,10 +11,6 @@
     using System.IO;
     using Newtonsoft.Json;
     using System.Data;
-    using System.Collections;
-    using static QuoridorServer.Server;
-    using System.Xml.Linq;
-    using System.ComponentModel.Design;
 
 
     /// <summary>
@@ -85,10 +81,14 @@
         /// </summary>
         public bool Accepting { get; private set; }
 
+        /// <summary>
+        /// Admin Id
+        /// </summary>
         private Guid admin;
 
-        //public PlayersInfo info { get; private set; }
-
+        /// <summary>
+        /// Available commands in chat
+        /// </summary>
         private IReadOnlyDictionary<string, ChatCommand> commands;
         #endregion
 
@@ -110,7 +110,8 @@
             {"wiki" ,new Rules() },
 
             {"players",new PlayersInfo(this) },
-                {"kick",new Kick(this) }
+                {"kick",new Kick(this)},
+                {"rickroll",new RickRoll() }
 
             };
             game = new Game(9);
@@ -181,8 +182,9 @@
                 Console.WriteLine($"Client {player.Id} connected.");
                 players[clientId] = player;
 
-                //Broadacst current lobby state to the new client
                 BroadcastLobby();
+                if (game.InProgress())
+                    BroadcastGameState();
                 BroadcastChatMessage(player, $"{player.Name} has joined the game.");
 
 
@@ -209,7 +211,7 @@
         /// <returns>message retrieved from stream</returns>
         private string ReadMessageFromStream(NetworkStream stream)
         {
-            byte[] bytesLength = new byte[4];
+            byte[] bytesLength = new byte[4]; //int is 4 bytes
             int bytesRead = ReadFully(stream, bytesLength, 0, 4);
             int messageLength = BitConverter.ToInt32(bytesLength, 0);
             byte[] messageBytes = new byte[messageLength];
@@ -242,7 +244,7 @@
 
                 //Handle start of the game
                 case TransferType.START:
-                    if (game.InProgress())
+                    if (game.InProgressForThisPlayers())
                     {
                         BroadcastEvent(TransferType.RESTORE);
                     }
@@ -253,6 +255,8 @@
                             BroadcastMessage(TransferType.START_FAILED, "Not enough players to start the game.");
                             break;
                         }
+                        game.Reset();
+                        game.Start();
                         BroadcastGameState();
                         BroadcastPlayerOnTurn();
                     }
@@ -319,11 +323,23 @@
                     BroadcastChatMessage(player, $"Player {players[admin].Name} is Admin");
                     break;
 
+                case TransferType.LOBBY:
+                    if (player.Id != admin)
+                        break;
+                    BroadcastLobby();
+                    BroadcastChatMessage(player, "Admin stopped the game!");
+                    break;
 
 
             }
         }
 
+        /// <summary>
+        /// Handle chat Command
+        /// </summary>
+        /// <param name="author">Command author</param>
+        /// <param name="command">Command itself</param>
+        /// <returns>string that should update the chat</returns>
         private string HandleCommand(Guid author, params string[] command)
         {
             return commands.GetValueOrDefault(command[0], commands["help"]).Execute(author, command);
@@ -440,6 +456,11 @@
             BroadcastToAllClients(bytes);
         }
 
+        /// <summary>
+        /// Broadcasts chat message
+        /// </summary>
+        /// <param name="player">Player that chats</param>
+        /// <param name="message">Chat mnessage</param>
         private void BroadcastChatMessage(Player player, string message)
         {
             var chatMessage = new ChatMessage(player, message);
@@ -562,19 +583,36 @@
 
         #endregion
 
+        #region  Chat Commands
+
+        /// <summary>
+        /// Command Design Pattern -> interface
+        /// </summary>
         public interface ChatCommand
         {
             string Execute(Guid author, params string[] args);
         }
 
-
+        /// <summary>
+        /// Command that returns link to game rueles
+        /// </summary>
         public class Rules : ChatCommand
         {
+            /// <summary>
+            /// Executes the command
+            /// </summary>
+            /// <param name="author">Command author</param>
+            /// <param name="args">command args</param>
+            /// <returns></returns>
             public string Execute(Guid author, params string[] args)
             {
                 return "https://www.ultraboardgames.com/quoridor/game-rules.php";
             }
         }
+
+        /// <summary>
+        /// Command that returns help for available commands
+        /// </summary>
         public class Help : ChatCommand
         {
             public string Execute(Guid author, params string[] args)
@@ -582,6 +620,10 @@
                 return "help";
             }
         }
+
+        /// <summary>
+        /// Commands that returns info about all players
+        /// </summary>
         public class PlayersInfo : ChatCommand
         {
             private Server server;
@@ -591,9 +633,13 @@
             }
             public string Execute(Guid author, params string[] args)
             {
+                if (author != server.admin) return "Unauthorized command";
                 return string.Join("\n ", server.players.Select(kvp => $"{kvp.Key} - {kvp.Value.Name}"));
             }
         }
+        /// <summary>
+        /// Command taht kicks out specified player
+        /// </summary>
         public class Kick : ChatCommand
         {
             private Server server;
@@ -613,6 +659,17 @@
                 return $"Ouch!{player.Name} got kicked out by admin!";
             }
         }
+        /// <summary>
+        /// Self explanatory
+        /// </summary>
+        public class RickRoll : ChatCommand
+        {
+            public string Execute(Guid author, params string[] args)
+            {
+                return $"Watch this https://www.youtube.com/watch?v=dQw4w9WgXcQ!";
+            }
+        }
+        #endregion
 
 
     }

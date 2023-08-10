@@ -8,11 +8,11 @@
         /// <summary>
         /// Type of the message
         /// </summary>
-        public TransferType Type { get; set; }
+        public TransferType Type { get; init; }
 
         /// <summary>
         /// Message data
         /// </summary>
-        public string? Data { get; set; }
+        public string? Data { get; init; }
     }
 }
