@@ -177,6 +177,27 @@ namespace Common
             }
         }
         /// <summary>
+        /// Checks whether there is a game in progress running for specified number of players
+        /// </summary>
+        /// <param name="playersCount">number of players</param>
+        /// <returns>true if there is a game in progress</returns>
+        public bool InProgressForThisPlayers(int playersCount)
+        {
+            switch (playersCount)
+            {
+                case 2:
+                    return inProgressTwoPlayers;
+                case 3:
+                    return inProgressThreePlayers;
+                case 4:
+                    return inProgressFourPlayers;
+
+                default: return false;
+
+            }
+        }
+
+        /// <summary>
         /// Checks whether there is a game in progress running for the current number of players
         /// </summary>
         /// <returns>true if game is in progress</returns>
@@ -196,13 +217,14 @@ namespace Common
 
             }
         }
+
         /// <summary>
         /// Checks whether there is any game in progress
         /// </summary>
         /// <returns>true ig game for any number of players is in progress</returns>
         public bool InProgress()
         {
-            return inProgressTwoPlayers|| inProgressThreePlayers || inProgressFourPlayers;
+            return inProgressTwoPlayers || inProgressThreePlayers || inProgressFourPlayers;
         }
         /// <summary>
         /// Determines possible moves for player and his final destination
@@ -677,8 +699,8 @@ namespace Common
         private bool SitPosition(Player player, int position)
         {
             //cannot sit on any position when game is running
-                if (position > 3)
-                    return false;
+            if (position > 3)
+                return false;
 
             if (players[position] == player)
             {

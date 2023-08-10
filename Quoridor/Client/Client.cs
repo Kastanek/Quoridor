@@ -244,8 +244,11 @@ namespace QuoridorClient
                 }
                 catch (Exception ex)
                 {
-                    menuForm.Show();
-                    this.Hide();
+                    this.Invoke((MethodInvoker)delegate
+                    {
+                        menuForm.Show();
+                        this.Hide();
+                    });
                     MessageBox.Show("Disconnected From Server!\n" + ex.Message);
                     Console.WriteLine("Disconnected From Server!\n" + ex.Message);
                     return;

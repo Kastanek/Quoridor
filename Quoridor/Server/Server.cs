@@ -124,7 +124,7 @@
         /// </summary>
         /// <exception cref="Exception"></exception>
         public void Start()
-        {         
+        {
             try
             {
                 tcpServer.Start();
@@ -190,7 +190,7 @@
                 players[clientId] = player;
 
                 BroadcastLobby();
-                if (game.InProgress())
+                if (game.InProgressForThisPlayers())
                     BroadcastGameState();
                 BroadcastChatMessage(player, $"has joined the game.");
 
@@ -339,7 +339,7 @@
                     BroadcastChatMessage(player, chat);
                     break;
                 case TransferType.ADMIN:
-                    var adminData=json.Data ?? throw new JsonException("Error deserializing JSON Data");
+                    var adminData = json.Data ?? throw new JsonException("Error deserializing JSON Data");
 
                     admin = JsonConvert.DeserializeObject<Guid>(adminData);
                     BroadcastChatMessage(player, $"Player {players[admin].Name} is Admin");
