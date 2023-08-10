@@ -10,6 +10,7 @@ namespace QuoridorClient
 
     /// <summary>
     /// Cllent class is the main class of the client application
+    /// Handles the communication with the server and displays the game state to the user
     /// </summary>
     public partial class Client : Form
     {
@@ -97,7 +98,6 @@ namespace QuoridorClient
             catch (ArgumentNullException)
             {
                 throw new ClientConnectionException("Could not connect to server");
-
             }
             catch (ArgumentOutOfRangeException)
             {
@@ -283,12 +283,12 @@ namespace QuoridorClient
             {
                 var json = JsonConvert.DeserializeObject<TransferMessage>(message);
                 if (json == null)
-                    throw new ClientConnectionException("Data Transfer from server failed");
+                    throw new JsonException("Data Transfer from server failed");
                 switch (json.Type)
                 {
                     case TransferType.GAMESTATE:
-                        var boardData = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
-                        var board = JsonConvert.DeserializeObject<GameEntity[,]>(boardData, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving GameState from server");
+                        var boardData = json.Data ?? throw new JsonException("Data Transfer from server failed");
+                        var board = JsonConvert.DeserializeObject<GameEntity[,]>(boardData, JsonSerialization.Settings) ?? throw new JsonException("Error retrieving GameState from server");
                         this.Invoke((MethodInvoker)delegate
                         {
                             if (!gameStart)
@@ -324,8 +324,8 @@ namespace QuoridorClient
 
 
                     case TransferType.LOBBY:
-                        var lobbyData = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
-                        var players = JsonConvert.DeserializeObject<Player[]>(lobbyData, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving Lobby state from server");
+                        var lobbyData = json.Data ?? throw new JsonException("Data Transfer from server failed");
+                        var players = JsonConvert.DeserializeObject<Player[]>(lobbyData, JsonSerialization.Settings) ?? throw new JsonException("Error retrieving Lobby state from server");
                         gameStart = false;
                         this.Invoke((MethodInvoker)delegate
                         {
@@ -380,8 +380,8 @@ namespace QuoridorClient
                     case TransferType.CHAT:
                         this.Invoke((MethodInvoker)delegate
                         {
-                            var chatData = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
-                            var chatMessage = JsonConvert.DeserializeObject<ChatMessage>(chatData, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving Chat message from server");
+                            var chatData = json.Data ?? throw new JsonException("Data Transfer from server failed");
+                            var chatMessage = JsonConvert.DeserializeObject<ChatMessage>(chatData, JsonSerialization.Settings) ?? throw new JsonException("Error retrieving Chat message from server");
                             AppendColoredText(chat, $"{chatMessage.Player.Name}: {chatMessage.Message}{Environment.NewLine}", Color.FromArgb(chatMessage.Player.color));
                             chatText.Text = string.Empty;
 
@@ -395,8 +395,8 @@ namespace QuoridorClient
 
                         break;
                     case TransferType.HELP:
-                        var movesData = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
-                        var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(movesData, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving moves help from server");
+                        var movesData = json.Data ?? throw new JsonException("Data Transfer from server failed");
+                        var moves = JsonConvert.DeserializeObject<List<NullablePoint>>(movesData, JsonSerialization.Settings) ?? throw new JsonException("Error retrieving moves help from server");
                         foreach (var move in moves)
                             Console.WriteLine(move);
                         this.Invoke((MethodInvoker)delegate
@@ -406,8 +406,8 @@ namespace QuoridorClient
 
                         break;
                     case TransferType.ONMOVE:
-                        var data = json.Data ?? throw new ClientConnectionException("Data Transfer from server failed");
-                        var player = JsonConvert.DeserializeObject<Player>(data, JsonSerialization.Settings) ?? throw new ClientConnectionException("Error retrieving player on turn from server");
+                        var data = json.Data ?? throw new JsonException("Data Transfer from server failed");
+                        var player = JsonConvert.DeserializeObject<Player>(data, JsonSerialization.Settings) ?? throw new JsonException("Error retrieving player on turn from server");
                         this.Invoke((MethodInvoker)delegate
                         {
                             onTurnText.Text = player.Name;

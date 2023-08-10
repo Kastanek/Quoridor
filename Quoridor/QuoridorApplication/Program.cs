@@ -43,14 +43,14 @@ namespace QuoridorApplication
                     try
                     {
                         Server server = new Server(ip, port);
-                        Console.WriteLine("acceptiong");
                         while (server.Accepting)
                         {
                             Thread.Sleep(5000);
                         }
                     }
-                    catch (Exception)
+                    catch (Exception ex)
                     {
+                        Console.WriteLine(ex.Message);
                         return;
                     }
                 }

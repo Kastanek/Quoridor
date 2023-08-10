@@ -11,7 +11,7 @@
     using System.IO;
     using Newtonsoft.Json;
     using System.Data;
-
+    using System.Net.WebSockets;
 
     /// <summary>
     /// QuoridorServer that hosts the game
@@ -102,21 +102,18 @@
         /// <exception cref="Exception"></exception>
         public Server(string ipAddress, int port)
         {
-            //this.info = new PlayersInfo(this);
             commands = new Dictionary<string, ChatCommand>()
-                {
-            {"help",new Help() },
-            {"rules",new Rules() },
-            {"wiki" ,new Rules() },
-
-            {"players",new PlayersInfo(this) },
+            {
+                {"help",new Help() },
+                {"rules",new Rules() },
+                {"wiki" ,new Rules() },
+                {"players",new PlayersInfo(this) },
                 {"kick",new Kick(this)},
                 {"rickroll",new RickRoll() }
-
             };
             game = new Game(9);
             tcpServer = new TcpListener(IPAddress.Parse(ipAddress), port);
-            Console.WriteLine($"Starting server {ipAddress} on port {port}");
+            Console.WriteLine($"Starting server on {ipAddress} port {port}");
             try
             {
                 listenThread = new Thread(new ThreadStart(ListenForClients));
@@ -138,6 +135,7 @@
         private void ListenForClients()
         {
             tcpServer.Start();
+            Console.WriteLine("Server is accepting incoming client connections...");
             while (Accepting)
 
             {
@@ -175,8 +173,8 @@
 
                 var serverMessage = ReadMessageFromStream(clientStream);
                 var message = JsonConvert.DeserializeObject<TransferMessage>(serverMessage);
-                if ((message == null) || message.Type != TransferType.PLAYER_INFO) return;
-                var player = JsonConvert.DeserializeObject<Player>(message.Data, JsonSerialization.Settings);
+                if ((message == null) || (message.Data == null) || message.Type != TransferType.PLAYER_INFO) throw new JsonException("Error deserializing JSON Data");
+                var player = JsonConvert.DeserializeObject<Player>(message.Data, JsonSerialization.Settings) ?? throw new JsonException("Error deserializing JSON Data");
                 var clientId = player.Id;
                 connectedClients[clientId] = tcpClient;
                 Console.WriteLine($"Client {player.Id} connected.");
@@ -186,7 +184,6 @@
                 if (game.InProgress())
                     BroadcastGameState();
                 BroadcastChatMessage(player, $"{player.Name} has joined the game.");
-
 
                 // Handle any incoming messages
                 while (true)
@@ -226,17 +223,18 @@
         /// <param name="player">Player that has sent the message</param>
         private void ProcessMessage(string serverMessage, Player player)
         {
-            var json = JsonConvert.DeserializeObject<TransferMessage>(serverMessage) ?? throw new Exception();
+            var json = JsonConvert.DeserializeObject<TransferMessage>(serverMessage) ?? throw new JsonException("Error deserializing JSON Data");
+            Console.WriteLine($"Processing a message frm \"{player.Name}\"");
             ///Action determined by TransferType is performed
             switch (json.Type)
             {
                 //Handle incoming move from client
                 case TransferType.MOVE:
-
                     //Move critical section
                     lock (moveLocker)
                     {
-                        Move move = JsonConvert.DeserializeObject<Move>(json.Data);
+                        var moveData = json.Data ?? throw new JsonException("Error deserializing JSON Data");
+                        Move move = JsonConvert.DeserializeObject<Move>(moveData) ?? throw new JsonException("Error deserializing JSON Data");
                         HandleMove(move, player);
                         BroadcastPlayerOnTurn();
                     }
@@ -281,7 +279,8 @@
                 case TransferType.SITTING_SOUTH:
                     lock (sitSouthLocker)
                     {
-                        Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                        var south = json.Data ?? throw new JsonException("Error deserializing JSON Data");
+                        Guid id = JsonConvert.DeserializeObject<Guid>(south);
                         game.SitSouth(players[id]);
                         BroadcastLobby();
                     }
@@ -289,7 +288,8 @@
                 case TransferType.SITTING_NORTH:
                     lock (sitNorthLocker)
                     {
-                        Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                        var north = json.Data ?? throw new JsonException("Error deserializing JSON Data");
+                        Guid id = JsonConvert.DeserializeObject<Guid>(north);
                         game.SitNorth(players[id]);
                         BroadcastLobby();
                     }
@@ -297,7 +297,8 @@
                 case TransferType.SITTING_EAST:
                     lock (sitEastLocker)
                     {
-                        Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                        var east = json.Data ?? throw new JsonException("Error deserializing JSON Data");
+                        Guid id = JsonConvert.DeserializeObject<Guid>(east);
                         game.SitEast(players[id]);
                         BroadcastLobby();
                     }
@@ -305,7 +306,8 @@
                 case TransferType.SITTING_WEST:
                     lock (sitWestLocker)
                     {
-                        Guid id = JsonConvert.DeserializeObject<Guid>(json.Data);
+                        var west = json.Data ?? throw new JsonException("Error deserializing JSON Data");
+                        Guid id = JsonConvert.DeserializeObject<Guid>(west);
                         game.SitWest(players[id]);
                         BroadcastLobby();
 
@@ -313,13 +315,16 @@
                     break;
                 //Handle new chat messge
                 case TransferType.CHAT:
-                    var chat = JsonConvert.DeserializeObject<string>(json.Data);
+                    var chatData = json.Data ?? throw new JsonException("Error deserializing JSON Data");
+                    var chat = JsonConvert.DeserializeObject<string>(chatData) ?? throw new JsonException("Error deserializing JSON Data");
+
                     if (chat.StartsWith('!'))
                         chat = HandleCommand(player.Id, chat.Substring(1).Split(" ", StringSplitOptions.RemoveEmptyEntries));
                     BroadcastChatMessage(player, chat);
                     break;
                 case TransferType.ADMIN:
-                    admin = JsonConvert.DeserializeObject<Guid>(json.Data);
+                    var adminData=json.Data ?? throw new JsonException("Error deserializing JSON Data");
+                    admin = JsonConvert.DeserializeObject<Guid>(adminData);
                     BroadcastChatMessage(player, $"Player {players[admin].Name} is Admin");
                     break;
 

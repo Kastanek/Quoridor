@@ -76,6 +76,6 @@ namespace Common
         {
             return this.Id.GetHashCode();
         }
-    }
     #endregion
+    }
 }
