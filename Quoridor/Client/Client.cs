@@ -70,7 +70,7 @@ namespace QuoridorClient
             this.name = name;
             this.admin = admin;
             this.menuForm = menu;
-            clientId = Guid.NewGuid();
+            this.clientId = Guid.NewGuid();
 
             //making sure the panel is perfect squaare, do not really understand what happens in the bacground as setting the same size in the designer results in completely different values
             gamePanel.Height += 30;
@@ -142,7 +142,6 @@ namespace QuoridorClient
             Console.WriteLine("Connected to server.");
 
             //Start listening for server updates
-
 
             Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
             serverListenThread.Start();
@@ -253,6 +252,7 @@ namespace QuoridorClient
                         this.Dispose();
                     });
                     MessageBox.Show("Disconnected From Server!\n" + ex.Message);
+                    Console.WriteLine("Disconnected From Server!\n" + ex.Message);
                     return;
                 }
             }
@@ -675,7 +675,12 @@ namespace QuoridorClient
                 }
             }
         }
-
+        /// <summary>
+        /// Appends colored text to chat
+        /// </summary>
+        /// <param name="rtb">The textBox</param>
+        /// <param name="text">text to append</param>
+        /// <param name="color">color of the text</param>
         private void AppendColoredText(RichTextBox rtb, string text, Color color)
         {
             rtb.SelectionStart = rtb.TextLength;
@@ -780,6 +785,11 @@ namespace QuoridorClient
             SendMessageToServer(TransferType.CHAT, chatText.Text);
         }
 
+        /// <summary>
+        /// Handles link clicked event in chat
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void RichTextBox1LinkClicked(object sender, LinkClickedEventArgs e)
         {
             string link = e.LinkText;
