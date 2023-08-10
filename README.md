@@ -10,7 +10,7 @@ enabling players on the same LAN to compete against one another.
  - [User documentation](#user-documentation)
  - [Technical documentation](#technical-documentation)
  - Generate source documentation using `doxygen Doxyfile` command from the root of the project
-    - open `index.html` inside the generated `s./docs/html` directory
+    - open `index.html` inside the generated `./docs/html` directory
  
 
 # User Documentation
@@ -216,12 +216,12 @@ The solution consists of 5 projects.
 
 ### QuoridorApplication
 
-This console-based application serves as the project's entry point.
+This console-based application serves as the project's [entry point](Quoridor/QuoridorApplication/Program.cs).
 It initializes both the server and the client forms providing console logging and avoiding multiple separate projects runs
 
 ### Server
 
-A dedicated library housing the Server class, which:
+A dedicated library housing the [Server](Quoridor/Server/Server.cs) class, which:
 
 - Initiates a server at a specific address and port.
 - Manages player connections and data.
@@ -231,14 +231,15 @@ A dedicated library housing the Server class, which:
 
 This is a Windows Forms project that consists of 2 forms:
 
-- MenuForm
+- [MenuForm](Quoridor/Client/MenuForm.cs)
     - Showcases the Game Menu and initializes the Client Form.
     - Initializes the Client Form
-- Client
+- [Client](Quoridor/Client/Client.cs)
     - connects to the server
+    - generates the [game UI panel](Quoridor/Client/GamePanel.cs)
     - processes server updates
-    - presents the main game UI, facilitating user interactions.  
-    - 
+    - presents the main game UI, facilitating user interactions.
+  
 You can often see this code fragment that allows to update the main UI thread from other threads
 ```cs
 this.Invoke((MethodInvoker)delegate
@@ -250,11 +251,11 @@ this.Invoke((MethodInvoker)delegate
 
 Classes
 
-- TransferMessage - defines the data exchange format
-- TransferType - enumerated transfer types
-- JsonSerialization - settings for JSON serialization
-- Move - format for board moves
-- MoveMapper - mapping from UI objects to Game objects and vice-versa
+- [TransferMessage](Quoridor/Common/TransferMessage.cs) - defines the data exchange format
+- [TransferType](Quoridor/Common/TransferType.cs) - enumerated transfer types
+- [JsonSerialization](Quoridor/Common/JsonSerialization.cs) - settings for JSON serialization
+- [Move](Quoridor/Common/Move.cs) - format for board moves
+- [MoveMapper](Quoridor/Common/MoveMapper.cs) - mapping from UI objects to Game objects and vice-versa
 
 ### Quoridor
 
@@ -262,11 +263,11 @@ This library holds all game logic and public methods to interact with the game:
 
 #### Game
 
-Maintains the game state, including the board and player data.
+Maintains the [game](Quoridor/Quoridor/Game.cs) state, including the board and player data.
 
 #### Board
 
-Represents the game board, realized as a 2D array of GameEntity subclass objects:ts
+Represents the game board, realized as a 2D array of [GameEntity](Quoridor/Quoridor/GameEntity.cs) subclass objects
 
 ```c#
   public abstract class GameEntity { }
