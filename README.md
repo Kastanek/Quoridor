@@ -6,6 +6,13 @@ The application provides a multiplayer implementation of the [Quoridor](https://
 Developed in C#, it employs Windows Forms for the GUI and adopts a client-server architecture,
 enabling players on the same LAN to compete against one another.
 
+ - See [DEMO Gameplay video](https://youtu.be/B0zlw9f8q5g)
+ - [User documentation](#user-documentation)
+ - [Technical documentation](#technical-documentation)
+ - Generate source documentation using `doxygen Doxyfile` command from the root of the project
+    - open `index.html` inside the generated `s./docs/html` directory
+ 
+
 # User Documentation
 
 ## Launching the Application
@@ -230,8 +237,15 @@ This is a Windows Forms project that consists of 2 forms:
 - Client
     - connects to the server
     - processes server updates
-    - presents the main game UI, facilitating user interactions.
-
+    - presents the main game UI, facilitating user interactions.  
+    - 
+You can often see this code fragment that allows to update the main UI thread from other threads
+```cs
+this.Invoke((MethodInvoker)delegate
+     {
+     
+     );}
+```
 ### Common
 
 Classes
