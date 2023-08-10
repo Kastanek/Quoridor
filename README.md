@@ -21,7 +21,7 @@ There are currently two options to start the app:
 
 1. Compile and run from source
 
-2. Download this folder and run the QuoridorApplication.exe file
+2. Download [this folder](./game.zip) and run the QuoridorApplication.exe file
 
 ## First start
 
