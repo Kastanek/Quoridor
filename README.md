@@ -2,13 +2,13 @@
 
 # Overview
 
-Application is a multiplayer implementation of [Quoridor](https://en.wikipedia.org/wiki/Quoridor) game. It is written in
-C# and uses Windows Forms for GUI. It uses Client - Server architecture that allows players on the same LAN to play
-against each other.
+The application provides a multiplayer implementation of the [Quoridor](https://en.wikipedia.org/wiki/Quoridor) game.
+Developed in C#, it employs Windows Forms for the GUI and adopts a client-server architecture,
+enabling players on the same LAN to compete against one another.
 
 # User Documentation
 
-## Starting the app
+## Launching the Application
 
 There are currently two options to start the app:
 
@@ -24,125 +24,169 @@ After launching the app you will be presented with Game Menu
 
 ![](./docsimg/menu.JPG)
 
-There are two options, either Start the game or Join one
+Choose to either Start a new game or Join an existing one.
 
 ### Start Game
 
 ![](./docsimg/start.JPG)
 
-Using the `Start Server` button starts a Server on selected address and port. The address has to be a valid IP Address
-and the port a value in a range between 1 and 65565.
-After the Server is started, you automatically join the Server a client with administrator privileges.
+Click Start Server to initiate a server using a specified address and port.
+Ensure a valid IP address and a port value between 1 and 65535.
+Upon server initiation, you automatically join with administrative privileges.
 
-If you plan to play on one computer, the easiest is to use localhost `127.0.0.1` as an address.
-On the other hand if you want to play on multiple computers, you have to use you local IP address to start the Server
-on.
-
-You can find your local IP address using the `ipconfig` command from the Windows terminal. There you search
-for `IPv4 Address` value.
+For solo play on a single computer, use the localhost address 127.0.0.1.
+For multi-device play, launch the server using your local IP address,
+retrievable via the ipconfig command in Windows terminal. Look for the IPv4 Address value.
 
 ### Join Game
 
 ![](./docsimg/join.JPG)
 
-Using the `Join` button joins a Server on specified address and port if the Server is available.
+Click Join to connect to a specified server if available.
 
 ### Lobby
 
-When you succesfully join the game server, you are presented with a game lobby:
-
 ![](./docsimg/lobby.JPG)
-Here you have multiple options to do:
 
-1. Sit on one of the game positions
-    - you can occupy only one position at once
-    - the occupied positions determine game players when admin starts the game
-2. Chat with other players
-    - you can use chat commands also!
-3. Start the game if you are admin
+Once connected, you'll be in the game lobby, where you can:
 
-The lobby displays:
+ - choose a Game Position: Only one position per player. Chosen spots dictate participants once the game begins.
+ - chat: Engage with other players and utilize chat commands.
+ - game Initiation (Admin only): Click Start to begin.
 
-- current positions of all players
-- chat messages
-    - messages sent by players
-        - these are in color of the players if he occupies any of the four positions
-        - links work also
-    - information about connections and disconnections of players
-    - information about the winner
-- when the game ends, the lobby displays the last game state so all players can revel in the final position
+The lobby showcases player positions, chat logs, connection updates, and victory announcements. 
+Post-game, the lobby displays the final game state for players to review.
 
-### Starting a game
+### GamePlay
 
-The game is started by admin after clicking the `Start` button.
-Unlike the standard Quoridor rules, the app allows admin to start the game for 2-4 players notwithstanding
-their position. Therefore, players can experiment with a game of three players and various player positions. If there
-are any connected players that are not sat in any position when admin starts the game, they become kibitzers.
-
-### The game
-After admin successfully starts the game. Players are presented with the game board.
+On game commencement by the admin, players view the game board.
 
 ![](./docsimg/game.JPG)
 
-Here player on turn and remaining number of walls for each player are displayed. Players play until one of them wins. After one of them wins, they return to the lobby and can start a new game.
-After returning to lobby, winner is announced in chat na the lobby displays the final game state. When any player sits in or out the lobby resets back to the initial state like after joining.
+The app offers a unique twist on traditional Quoridor rules. Here, the admin has the flexibility to start a game
+involving anywhere from 2 to 4 players, irrespective of their
+specific positions on the board. This flexibility allows players to explore unconventional
+game setups, such as three-player games or varying player positions. If there are participants
+connected to the server but not occupying a designated game position when the admin starts the match,
+they assume the role of "kibitzers" or observers for that game.
+
+Displayed are the current player's turn and each player's remaining wall count. Play continues until a winner
+emerges, after which players can initiate another game in the lobby.
 
 ![](./docsimg/win.JPG)
 
 ### Making the moves
-Players can make pawn moves, place the wall or show help
-#### Pawn move
-To make a pawn move, you simply click on a square you want to move to. If the move is valid by the Quoridor rules, the pawn will be moved. If not
-nothing will happen.
+
+
+#### Pawn movement
+
+Click your desired square. If valid according to Quoridor rules, your pawn moves. Otherwise, no change occurs.
 
 #### Placing wall
-When player hovers over a wall it gets highlighted. After clicking it, it gets placed if the placement is within game rules
-#### Show move help
-As the game rules can get tricky especially when players face each other, there is an option to display available moves.
-This is simply done by clicking on player's current position (his pawn). The help displays not only available moves but also the destination player have to reach in order to win, which is highlighted with pink color.
 
-It looks like this:
+Hover over a wall to highlight it. Click to place it, provided it adheres to game rules.
+#### Move assistance
+
+Click on your pawn to display possible moves and your victory path, highlighted in pink.
+
 ![](./docsimg/help.JPG)
 
-After clicking the pawn again, the help disappears.
+Click the pawn again to hide this guidance.
 
 ### Resolving disconnections and leaving the game
 
-The game handles various types of disconnecting.
+The game handles various types of disconnections.
 
 #### Regular player disconnects during the game
-When a player selects the Exit button, they are disconnected from the server and directed back to the main menu. Here, they can either rejoin or create their own server.
-If the player chooses the X button, the app will close entirely.
-Any players remaining will be redirected to the lobby, with aan empty spot marking the position of the departed player.
-The game's state is preserved on the server, enabling the admin to reinstate the game if players rejoin.
-When the number of players of the previously abandoned game is the same, the admin will be prompted to decide whether to restore the game state or start a new one.
 
+Clicking Exit disconnects the player, returning them to the main menu for server creation or rejoining options.
+Clicking the 'X' button exits the application. Departed player spots are marked empty, but the game state remains intact.
+If the same number of players rejoin, the admin can opt to resume or restart the game.
 
 #### Admin disconnects during the game
-When admin selects the Exit button, all players are redirected to lobby, the game state is still preserved, so they may change positions or have a lovely chat and restore the game.
-When admin chooses the X button, he gets disconnected from the server, the server stops and all the remaining players are directed back to the Menu
 
-### Chat
-Players can talk to each other using the chat, the chat can:
-  - be zoomed in and out
-  - display clickable links
-  - execute commands
+Using Exit redirects all players to the lobby, preserving the game state for potential resumption. Clicking the 'X' button
+shuts down the server and redirects remaining players to the main menu.
+
+### Chat Features
+
+Use the chat function to:
+
+- zoom in/out
+- click on links
+- execute commands
+
 #### Commands
+
 Command is a chat message that starts with `!`
-Currently, following commands are supported
-  - regular player commands
-    - `!rules` - returns a link to the game rules
-    - `!help` - shows currently supported commands
-  - additional admin commands
-    - `!players` - returns all connected players IDs and names
-    - `!kick <playerID>` - kicks player with <playerID> from server
+Currently supported commands include
+
+- general
+    - `!rules` - links to game rules
+    - `!help` - lists commands
+- admin exclusive
+    - `!players` - displays player IDs and names
+    - `!kick <playerID>` -  Removes specified player from the server.
 
 # Technical documentation
 
 ## Client - Server communication
-The app uses `System.Net.Sockets`'s `TcpListener`(Server) and `TcpClient` (Clients) classes to communicate over TCP protocol
-Server uses writing to and reading from client's `NetworkStream` to communicate with all connected Clients.
-Here is a short overview of the most important methods:
+
+The application uses System.Net.Sockets for communication, utilizing the TcpListener (for the Server)
+and TcpClient (for the Clients) classes over the TCP protocol. Serialization and deserialization are handled
+by the Newtonsoft.Json library, converting data to and from JSON format.
+Communication between the server and connected clients is established via reading from and writing
+to the NetworkStream.
+
+Here's a brief rundown of some core methods:
+### Exchange format
+
+```cs
+ public class TransferMessage
+    {
+        public TransferType Type { get; init; }
+        
+        public string? Data { get; init; }
+    }
+```
+
+Both Client and Server communicate using JSON serialized objects of the TransferMessage class,
+which encapsulates the type of transfer and its associated data.
+
+### Writing to stream
+
+```cs
+ private byte[] CreateMessageBytes<T>(TransferType type, T? data = default)
+        {
+            var message = new TransferMessage
+            {
+                Type = type,
+                Data = data != null ? JsonConvert.SerializeObject(data, JsonSerialization.Settings) : null
+            };
+            var json = JsonConvert.SerializeObject(message);
+            return Encoding.ASCII.GetBytes(json);
+
+        }
+```
+
+This method serializes an object into a byte array ready for transmission.
+First, it determines the length of the message to ensure that it's read in its entirety,
+promoting safer communication.
+
+```cs
+ private void BroadcastToAllClients(byte[] messageBytes)
+        {
+            byte[] lengthBytes = BitConverter.GetBytes(messageBytes.Length);
+            foreach (var client in connectedClients.Values)
+            {
+                NetworkStream clientStream = client.GetStream();
+                clientStream.Write(lengthBytes, 0, lengthBytes.Length);
+                clientStream.Write(messageBytes, 0, messageBytes.Length);
+            }
+        }
+```
+
+This method takes the created bytes and writes them to the stream
 
 ```cs
   private string ReadMessageFromStream(NetworkStream stream)
@@ -156,7 +200,101 @@ Here is a short overview of the most important methods:
         }
 ```
 
-The app contains 5 projects in the solution
+This method retrieves messages from the given stream, ensuring data completeness by first determining the message length.
+Then the retrieved message is simply deserialized from JSON ond processed.
+
+## Short classes description
+
+The solution consists of 5 projects.
+
+### QuoridorApplication
+
+This console-based application serves as the project's entry point.
+It initializes both the server and the client forms providing console logging and avoiding multiple separate projects runs
 
 ### Server
-Contains only one class `Server` that 
+
+A dedicated library housing the Server class, which:
+
+- Initiates a server at a specific address and port.
+- Manages player connections and data.
+- Constantly listens for new client connections and messages.
+- Implements inner classes for Chat command processing using the Command Design Pattern.
+### Client
+
+This is a Windows Forms project that consists of 2 forms:
+
+- MenuForm
+    - Showcases the Game Menu and initializes the Client Form.
+    - Initializes the Client Form
+- Client
+    - connects to the server
+    - processes server updates
+    - presents the main game UI, facilitating user interactions.
+
+### Common
+
+Classes
+
+- TransferMessage - defines the data exchange format
+- TransferType - enumerated transfer types
+- JsonSerialization - settings for JSON serialization
+- Move - format for board moves
+- MoveMapper - mapping from UI objects to Game objects and vice-versa
+
+### Quoridor
+
+This library holds all game logic and public methods to interact with the game:
+
+#### Game
+
+Maintains the game state, including the board and player data.
+
+#### Board
+
+Represents the game board, realized as a 2D array of GameEntity subclass objects:ts
+
+```c#
+  public abstract class GameEntity { }
+  
+  public class Player : GameEntity { }
+  
+  public class EmptySquare : GameEntity { }
+  
+  public class EmptyWall : GameEntity { }
+  
+  public class Wall : GameEntity { }
+  
+```
+
+The board employs the FlyWeight design pattern, with EmptySquare and EmptyWall classes acting as singletons due to their immutable state.
+
+The game provides several public methods to interact with the game state, here are the most important ones:
+
+```cs
+ public bool Start()
+```
+
+Initiates the game, returning true if player count and positions allow the game to start.
+
+cs
+
+```cs
+  public MoveType MovePlayer(Player player, int x, int y)
+```
+
+Relocates a player to a new square, provided the move is valid.
+
+```cs
+  public bool PlaceWall(Player player, int x, int y, WallOrientation orientation)
+```
+
+Positions a wall on the board, given valid coordinates.
+
+```cs
+ublic bool SitNorth(Player player) // Variants exist for South, East, and West
+```
+
+Assigns a player to a specific cardinal direction in the game setup.
+
+### Diagram
