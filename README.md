@@ -141,7 +141,7 @@ Currently supported commands include
 
 The application uses System.Net.Sockets for communication, utilizing the TcpListener (for the Server)
 and TcpClient (for the Clients) classes over the TCP protocol. Serialization and deserialization are handled
-by the Newtonsoft.Json library, converting data to and from JSON format.
+by the [Newtonsoft.Json](https://www.newtonsoft.com/json/help/html/Introduction.htm) library, converting data to and from JSON format.
 Communication between the server and connected clients is established via reading from and writing
 to the NetworkStream.
 
