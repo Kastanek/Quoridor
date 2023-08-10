@@ -103,21 +103,50 @@ namespace QuoridorClient
         /// <param name="port">server Port<server/param>
         public void ConnectToServer(string address, int port = 1234)
         {
-
-            client = new TcpClient(address, port);
-            stream = client.GetStream();
-            SendMessageToServer(TransferType.PLAYER_INFO, new Player(clientId, name));
-            if (admin)
+            try
             {
-                SendMessageToServer(TransferType.ADMIN, clientId);
+
+
+                client = new TcpClient(address, port);
+                stream = client.GetStream();
+                SendMessageToServer(TransferType.PLAYER_INFO, new Player(clientId, name));
+                if (admin)
+                {
+                    SendMessageToServer(TransferType.ADMIN, clientId);
+                }
+
+                Console.WriteLine("Connected to server.");
+
+                //Start listening for server updates
+
+                Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
+                serverListenThread.Start();
             }
+            catch (ArgumentNullException)
+            {
+                throw new ClientConnectionException("Could not connect to server");
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                throw new ClientConnectionException("Could not connect to server: selected Port is out of range");
+            }
+            catch (SocketException)
+            {
+                throw new ClientConnectionException("Could not connect to server: there is no server available on selected Address and Port");
+            }
+            catch (IOException)
+            {
+                throw new ClientConnectionException("Unexpected Client error: ");
 
-            Console.WriteLine("Connected to server.");
-
-            //Start listening for server updates
-
-            Thread serverListenThread = new Thread(new ThreadStart(ListenForServerUpdates));
-            serverListenThread.Start();
+            }
+            catch (ObjectDisposedException)
+            {
+                throw new ClientConnectionException("Unexpected Client error: client disconnected");
+            }
+            catch (Exception e)
+            {
+                throw new ClientConnectionException("Unexpected Client error" + e.Message);
+            }
         }
 
         private byte[] CreateMessageBytes<T>(TransferType type, T? data = default)

@@ -197,7 +197,7 @@ namespace QuoridorClient
         /// <param name="e"></param>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            Shutdown = true;
+            Environment.Exit(0);
             base.OnFormClosing(e);
         }
         #endregion
